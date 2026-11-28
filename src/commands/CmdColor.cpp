@@ -34,7 +34,7 @@
 #include <format.h>
 #include <shared.h>
 
-#include <fmt/color-ostream.h>
+#include <tjg/color.hpp>
 
 #include <sstream>
 
@@ -114,7 +114,7 @@ int CmdColor::execute(std::string& output) {
         swatch += *word;
       }
 
-      fmt::print(out,
+      tjg::color::print(out, Color{},
 "\nUse this command to see how colors are displayed by your terminal.\n"
 "\n\n"
 "16-color usage (supports underline, bold text, bright foreground/background):\n"
@@ -128,22 +128,22 @@ int CmdColor::execute(std::string& output) {
 "  {}\n"
 "\n"
 "Your sample:\n\n"
-"  {}\n\n", fmt::styled("task color " + spec1 , style1),
-            fmt::styled("task color " + spec2 , style2),
-            fmt::styled("task color " + spec3 , style3),
-            fmt::styled("task color " + spec4 , style4),
-            fmt::styled("task color " + spec5 , style5),
-            fmt::styled("task color " + spec6 , style6),
-            fmt::styled("task color " + swatch, Style::Parse(swatch)));
+"  {}\n\n", tjg::color::styled("task color " + spec1 , style1),
+            tjg::color::styled("task color " + spec2 , style2),
+            tjg::color::styled("task color " + spec3 , style3),
+            tjg::color::styled("task color " + spec4 , style4),
+            tjg::color::styled("task color " + spec5 , style5),
+            tjg::color::styled("task color " + spec6 , style6),
+            tjg::color::styled("task color " + swatch, Style::Parse(swatch)));
     }
 
     // Show all supported colors.  Possibly show some unsupported ones too.
     else {
-      using Term     = fmt::term_color;
+      using Term     = tjg::color::term_color;
 
-      constexpr auto bold_red   = fmt::fg(Term::red)  .bold();
-      constexpr auto bold_green = fmt::fg(Term::green).bold();
-      constexpr auto bold_blue  = fmt::fg(Term::blue) .bold();
+      constexpr auto bold_red   = tjg::color::fg(Term::red)  .bold();
+      constexpr auto bold_green = tjg::color::fg(Term::green).bold();
+      constexpr auto bold_blue  = tjg::color::fg(Term::blue) .bold();
 
       constexpr std::string_view color_names[8] = {
         "black", "red", "blue", "green", "magenta", "cyan", "yellow", "white"
@@ -157,7 +157,7 @@ int CmdColor::execute(std::string& output) {
       out << "\nBasic colors\n";
       for (int i = 0; i < 8; ++i) {
         out << ' ';
-        fmt::print(out, Color{colors[i]}, " {} ", color_names[i]);
+        tjg::color::print(out, Color{colors[i]}, " {} ", color_names[i]);
       }
       out << '\n';
 
@@ -166,7 +166,7 @@ int CmdColor::execute(std::string& output) {
         // Use white text before green, then black text for the remaining backgrounds.
         if (i == 3) base.fg(Term::black);
         out << ' ';
-        fmt::print(out, overlay(base, bg(colors[i])), " {} ", color_names[i]);
+        tjg::color::print(out, overlay(base, bg(colors[i])), " {} ", color_names[i]);
       }
       out << "\n\n";
 
@@ -179,7 +179,7 @@ int CmdColor::execute(std::string& output) {
       for (int i = 0; i < 6; ++i) {
         out << ' ';
         base = (i == 3 || i == 4) ? Color{Term::black} : Color{};
-        fmt::print(out, overlay(base, Style::Parse(color_specs[i])),
+        tjg::color::print(out, overlay(base, Style::Parse(color_specs[i])),
                    " {} ", color_specs[i]);
       }
       out << "\n\n";
@@ -190,7 +190,7 @@ int CmdColor::execute(std::string& output) {
         out << "  ";
         for (int i = 0; i < 8; ++i) {
           auto background = static_cast<Term>(r * 8 + i);
-          fmt::print(out, fmt::bg(background), "  ");
+          tjg::color::print(out, tjg::color::bg(background), "  ");
         }
 
         out << '\n';
@@ -199,12 +199,12 @@ int CmdColor::execute(std::string& output) {
       out << "          . . . 15\n\n";
 
       // Color cube.
-      out << "Color cube rgb" << fmt::styled("0", bold_red)
-          << fmt::styled("0", bold_green) << fmt::styled("0", bold_blue) << " - rgb"
-          << fmt::styled("5", bold_red)   << fmt::styled("5", bold_green)
-          << fmt::styled("5", bold_blue)  << " (also color16 - color231)" << '\n'
+      out << "Color cube rgb" << tjg::color::styled("0", bold_red)
+          << tjg::color::styled("0", bold_green) << tjg::color::styled("0", bold_blue) << " - rgb"
+          << tjg::color::styled("5", bold_red)   << tjg::color::styled("5", bold_green)
+          << tjg::color::styled("5", bold_blue)  << " (also color16 - color231)" << '\n'
           << "  "
-          << fmt::styled("0            "
+          << tjg::color::styled("0            "
                          "1            "
                          "2            "
                          "3            "
@@ -212,7 +212,7 @@ int CmdColor::execute(std::string& output) {
                          "5", bold_red)
           << '\n'
           << "  "
-          << fmt::styled("0 1 2 3 4 5  "
+          << tjg::color::styled("0 1 2 3 4 5  "
                          "0 1 2 3 4 5  "
                          "0 1 2 3 4 5  "
                          "0 1 2 3 4 5  "
@@ -221,10 +221,10 @@ int CmdColor::execute(std::string& output) {
           << '\n';
 
       for (int g = 0; g < 6; ++g) {
-        fmt::print(out, bold_green, " {}", g);
+        tjg::color::print(out, bold_green, " {}", g);
         for (int r = 0; r < 6; ++r) {
           for (int b = 0; b < 6; ++b)
-            out << fmt::styled("  ", bg(fmt::cube_color{r, g, b}));
+            out << tjg::color::styled("  ", bg(tjg::color::cube_color{r, g, b}));
           out << ' ';
         }
 
@@ -238,7 +238,7 @@ int CmdColor::execute(std::string& output) {
           << "  0 1 2 . . .                             . . . 23\n"
           << "  ";
       for (int g = 0; g < 24; ++g)
-        out << fmt::styled("  ", bg(fmt::gray_color{g}));
+        out << tjg::color::styled("  ", bg(tjg::color::gray_color{g}));
 
       out << "\n\n"
           << "Try running 'task color white on red'.\n"

@@ -38,12 +38,14 @@
 #include <shared.h>
 #include <util.h>
 
-#include <fmt/color-ostream.h>
+#include <tjg/color.hpp>
 
 #include <cmath>
 #include <csignal>
 #include <iostream>
 #include <iterator>
+#include <format>
+#include <print>
 
 namespace { // Color alias and escape constants
 
@@ -90,7 +92,7 @@ static void signal_handler(int s) {
 
     std::cout << "\n\nCome back and read about new features later!\n";
 
-    fmt::println(std::cout, footnote, "{}",
+    tjg::color::println(std::cout, footnote, "{}",
         "\nIf you enjoy Taskwarrior, please consider supporting the project at:\n"
         "    https://github.com/sponsors/GothenburgBitFactory/");
     exit(1);
@@ -138,32 +140,32 @@ void NewsItem::render() {
     if (config.has("color.footnote")) footnote = Style::Parse(config.get("color.footnote"));
   }
 
-  fmt::println(std::cout, fmt::overlay(header, bold), "{} ({})", _title,
+  tjg::color::println(std::cout, tjg::color::overlay(header, bold), "{} ({})", _title,
                                                          std::string(_version));
   if (_background.size()) {
     if (_bg_title.empty()) _bg_title = "Background";
 
-    fmt::println(std::cout, "\n  {}\n{}", fmt::styled(_bg_title, underline), _background);
+    tjg::color::println(std::cout, Color{}, "\n  {}\n{}", tjg::color::styled(_bg_title, underline), _background);
   }
 
   wait_for_enter();
 
   std::cout << "  ";
-  fmt::println(std::cout, underline, "What changed in {}?", std::string(_version));
-  if (_punchline.size()) fmt::println(std::cout, footnote, "{}", _punchline);
+  tjg::color::println(std::cout, underline, "What changed in {}?", std::string(_version));
+  if (_punchline.size()) tjg::color::println(std::cout, footnote, "{}", _punchline);
 
   if (_update.size()) std::cout << _update << '\n';
 
   wait_for_enter();
 
   if (_reasoning.size()) {
-    fmt::println(std::cout, "  {}", fmt::styled("What was the motivation behind this feature?", underline));
+    tjg::color::println(std::cout, Color{}, "  {}", tjg::color::styled("What was the motivation behind this feature?", underline));
     std::cout << _reasoning << '\n';
     wait_for_enter();
   }
 
   if (_actions.size()) {
-    fmt::println(std::cout, "  {}", fmt::styled("What do I have to do?", underline));
+    tjg::color::println(std::cout, Color{}, "  {}", tjg::color::styled("What do I have to do?", underline));
     std::cout << _actions << '\n';
     wait_for_enter();
   }
@@ -214,14 +216,14 @@ void NewsItem::version2_6_0(std::vector<NewsItem>& items) {
                  [&](auto& name) { return config.has("context." + name); });
 
     if (old_style.size()) {
-      fmt::format_to(append, "  You have {} defined contexts, out of which {} are old-style:\n",
+      std::format_to(append, "  You have {} defined contexts, out of which {} are old-style:\n",
                        defined.size(),
                        std::count_if(defined.begin(), defined.end(),
                                      [&](auto& name) { return config.has("context." + name); }));
 
       for (auto context : defined) {
         std::string old_definition = config.get("context." + context);
-        if (old_definition != "") fmt::format_to(append, "  * {}: {}\n", context, old_definition);
+        if (old_definition != "") std::format_to(append, "  * {}: {}\n", context, old_definition);
       }
 
       advice += "\n"
@@ -231,7 +233,7 @@ void NewsItem::version2_6_0(std::vector<NewsItem>& items) {
       for (auto context : defined) {
         std::string old_definition = config.get("context." + context);
         if (old_definition != "")
-          fmt::format_to(append, "  $ task context define {} '{}'\n", context, old_definition);
+          std::format_to(append, "  $ task context define {} '{}'\n", context, old_definition);
       }
 
       advice += "\n"
@@ -617,19 +619,19 @@ int CmdNews::execute(std::string& output) {
                              [&](const NewsItem& n) { return n._version <= news_version; }),
               items.end());
 
-  auto bold = fmt::bold();
+  auto bold = tjg::color::bold();
   if (items.empty()) {
-    fmt::println(std::cout, bold, "You are up to date!");
+    tjg::color::println(std::cout, bold, "You are up to date!");
   } else {
     // Print release notes
-    fmt::println(std::cout, bold, "\n"
+    tjg::color::println(std::cout, bold, "\n"
                "================================================\n"
                "Taskwarrior {} through {} Release Highlights\n"
                "================================================",
                std::string{news_version}, std::string{current_version});
 
     for (unsigned short i = 0; i < items.size(); i++) {
-      fmt::print(std::cout, "\n({}/{}) ", i + 1, items.size());
+      std::print(std::cout, "\n({}/{}) ", i + 1, items.size());
       items[i].render();
     }
     std::cout << "Thank you for catching up on the new features!\n";

@@ -53,6 +53,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <format>
 
 #define STRING_UTIL_CONFIRM_YES "yes"
 #define STRING_UTIL_CONFIRM_YES_U "Yes"
@@ -247,14 +248,14 @@ void setHeaderUnderline(Table& table) {
     const auto header_style =
                   Style::Parse(Context::getContext().config.get("color.label"));
     if (fontunderline) {
-      table.colorHeader(fmt::underline(header_style));
+      table.colorHeader(tjg::color::underline(header_style));
     } else {
       table.colorHeader(header_style);
       table.underlineHeaders();
     }
   } else {
     if (fontunderline)
-      table.colorHeader(fmt::emphasis::underline);
+      table.colorHeader(tjg::color::emphasis::underline);
     else
       table.underlineHeaders();
   }
@@ -265,5 +266,5 @@ void setHeaderUnderline(Table& table) {
 //
 bool extractLongInteger(const std::string& input, long& output) {
   output = strtol(input.c_str(), nullptr, 10);
-  return (fmt::format("{}", output) == input);
+  return (std::format("{}", output) == input);
 }

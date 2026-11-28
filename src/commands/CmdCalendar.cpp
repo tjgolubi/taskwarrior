@@ -39,10 +39,11 @@
 #include <utf8.h>
 #include <util.h>
 
-#include <fmt/color-ostream.h>
+#include <tjg/color.hpp>
 
 #include <iomanip>
 #include <sstream>
+#include <format>
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdCalendar::CmdCalendar() {
@@ -139,18 +140,18 @@ int CmdCalendar::execute(std::string& output) {
     // MM.
     else if (Lexer::isAllDigits(arg) && arg.length() <= 2) {
       argMonth = strtol(arg.c_str(), nullptr, 10);
-      if (argMonth < 1 || argMonth > 12) throw fmt::format("Argument '{}' is not a valid month.", arg);
+      if (argMonth < 1 || argMonth > 12) throw std::format("Argument '{}' is not a valid month.", arg);
     }
 
     // "January" etc.
     else if (autoComplete(Lexer::lowerCase(arg), monthNames, matches,
                           config.getInteger("abbreviation.minimum")) == 1) {
       argMonth = Datetime::monthOfYear(matches[0]);
-      if (argMonth == -1) throw fmt::format("Argument '{}' is not a valid month.", arg);
+      if (argMonth == -1) throw std::format("Argument '{}' is not a valid month.", arg);
     }
 
     else
-      throw fmt::format("Could not recognize argument '{}'.", arg);
+      throw std::format("Could not recognize argument '{}'.", arg);
   }
 
   // Supported combinations:
@@ -276,22 +277,22 @@ int CmdCalendar::execute(std::string& output) {
   auto color_weeknumber = Style::Parse(config.get("color.calendar.weeknumber"));
 
   if (Context::getContext().color() && config.getBoolean("calendar.legend")) {
-    fmt::print(out, "Legend: {}, {}, ", fmt::styled("today"  , color_today),
-                                        fmt::styled("weekend", color_weekend));
+    tjg::color::print(out, Color{}, "Legend: {}, {}, ", tjg::color::styled("today"  , color_today),
+                                        tjg::color::styled("weekend", color_weekend));
 
     // If colorizing due dates, print legend
     if (config.get("calendar.details") != "none")
-      fmt::print(out, "{}, {}, {}, {}, ",
-                 fmt::styled("due"      , color_due),
-                 fmt::styled("due-today", color_duetoday),
-                 fmt::styled("overdue"  , color_overdue),
-                 fmt::styled("scheduled", color_scheduled));
+      tjg::color::print(out, Color{}, "{}, {}, {}, {}, ",
+                 tjg::color::styled("due"      , color_due),
+                 tjg::color::styled("due-today", color_duetoday),
+                 tjg::color::styled("overdue"  , color_overdue),
+                 tjg::color::styled("scheduled", color_scheduled));
 
     // If colorizing holidays, print legend
     if (config.get("calendar.holidays") != "none")
-      fmt::print(out, "{}, ", fmt::styled("holiday", color_holiday));
+      tjg::color::print(out, Color{}, "{}, ", tjg::color::styled("holiday", color_holiday));
 
-    fmt::print(out, "{}.{}\n", fmt::styled("weeknumber", color_weeknumber),
+    tjg::color::print(out, Color{}, "{}.{}\n", tjg::color::styled("weeknumber", color_weeknumber),
                                optionalBlankLine());
   }
 
@@ -489,7 +490,7 @@ std::string CmdCalendar::renderMonths(int firstMonth, int firstYear, const Datet
       if (config.getBoolean("displayweeknumber"))
         view.set(row, (8 * mpl),
                  // Make sure the week number is always 4 columns, space-padded.
-                 fmt::format("{:>4}", woy), color_weeknumber);
+                 std::format("{:>4}", woy), color_weeknumber);
 
       // Calculate column id.
       auto thisCol = dow +                       // 0 = Sunday

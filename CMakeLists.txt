@@ -38,9 +38,6 @@ if (NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/libshared/ext/fmt/CMakeLists.txt
   message (FATAL_ERROR "Initialize FmtColor with: git submodule update --init --recursive")
 endif ()
 add_subdirectory (src/libshared/ext/fmt ext/fmt)
-if (CMAKE_SYSTEM_NAME STREQUAL "MSYS")
-  target_compile_definitions (fmt PRIVATE _POSIX_C_SOURCE=200809L)
-endif ()
 
 message ("-- Looking for SHA1 references")
 if (EXISTS ${CMAKE_SOURCE_DIR}/.git/index)

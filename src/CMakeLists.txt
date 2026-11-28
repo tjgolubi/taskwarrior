@@ -47,9 +47,8 @@ add_library (libshared STATIC libshared/src/Color.cpp
                        libshared/src/unicode.cpp
                        libshared/src/utf8.cpp)
 
-# Shared rendering interfaces expose fmt styles to consumers.
-target_link_libraries (libshared PUBLIC fmt::fmt)
-target_compile_definitions (libshared PUBLIC FMT_COLOR_COMPACT_SGR=1)
+# Shared rendering interfaces expose color styles to consumers.
+target_link_libraries (libshared PUBLIC tjg::tjg)
 
 add_executable (task_executable main.cpp)
 add_executable (calc_executable calc.cpp)

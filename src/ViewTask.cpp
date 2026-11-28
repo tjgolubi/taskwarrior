@@ -35,6 +35,7 @@
 #include <util.h>
 
 #include <numeric>
+#include <format>
 
 ////////////////////////////////////////////////////////////////////////////////
 ViewTask::ViewTask()
@@ -175,7 +176,7 @@ std::string ViewTask::render(std::vector<Task>& data, std::vector<int>& sequence
 
   // Calculate final column widths.
   int overage = _width - sum_minimal - all_extra;
-  Context::getContext().debug(fmt::format("ViewTask::render min={} ideal={} overage={} width={}",
+  Context::getContext().debug(std::format("ViewTask::render min={} ideal={} overage={} width={}",
                                      sum_minimal + all_extra, sum_ideal + all_extra, overage,
                                      _width));
 
@@ -222,7 +223,7 @@ std::string ViewTask::render(std::vector<Task>& data, std::vector<int>& sequence
         widths[second_longest] += half_overage;
       } else
         // If reducing two of the longest solumns to 2 characters is not sufficient, then give up.
-        Context::getContext().error(fmt::format(
+        Context::getContext().error(std::format(
             "The report has a minimum width of {} and does not fit in the available width of {}.",
             sum_minimal + all_extra, _width));
     }
@@ -266,10 +267,10 @@ std::string ViewTask::render(std::vector<Task>& data, std::vector<int>& sequence
   std::string extra = std::string(_extra_padding, ' ');
   std::string intra = std::string(_intra_padding, ' ');
 
-  std::string extra_odd  = Context::getContext().color() ? fmt::wrap_sgr(_extra_odd , extra) : extra;
-  std::string extra_even = Context::getContext().color() ? fmt::wrap_sgr(_extra_even, extra) : extra;
-  std::string intra_odd  = Context::getContext().color() ? fmt::wrap_sgr(_intra_odd , intra) : intra;
-  std::string intra_even = Context::getContext().color() ? fmt::wrap_sgr(_intra_even, intra) : intra;
+  std::string extra_odd  = Context::getContext().color() ? tjg::color::wrap_sgr(_extra_odd , extra) : extra;
+  std::string extra_even = Context::getContext().color() ? tjg::color::wrap_sgr(_extra_even, extra) : extra;
+  std::string intra_odd  = Context::getContext().color() ? tjg::color::wrap_sgr(_intra_odd , intra) : intra;
+  std::string intra_even = Context::getContext().color() ? tjg::color::wrap_sgr(_intra_even, intra) : intra;
 
   std::string out;
   auto append = std::back_inserter(out);
@@ -281,7 +282,7 @@ std::string ViewTask::render(std::vector<Task>& data, std::vector<int>& sequence
       if (c) out += intra;
 
       if (headers[c].size() < max_lines - i)
-        fmt::format_to(append, _header, "{:{}}", "", widths[c]);
+        tjg::color::format_to(append, _header, "{:{}}", "", widths[c]);
       else
         out += headers[c][i];
     }
@@ -347,7 +348,7 @@ std::string ViewTask::render(std::vector<Task>& data, std::vector<int>& sequence
       for (unsigned int c = 0; c < _columns.size(); ++c) {
         if (c) {
           if (!row_color.empty())
-            fmt::format_to(append, row_color, "{}", intra);
+            tjg::color::format_to(append, row_color, "{}", intra);
           else
             out += (odd ? intra_odd : intra_even);
         }
@@ -355,7 +356,7 @@ std::string ViewTask::render(std::vector<Task>& data, std::vector<int>& sequence
         if (i < cells[c].size())
           out += cells[c][i];
         else
-          fmt::format_to(append, row_color, "{:{}}", "", widths[c]);
+          tjg::color::format_to(append, row_color, "{:{}}", "", widths[c]);
       }
 
       out += (odd ? extra_odd : extra_even);

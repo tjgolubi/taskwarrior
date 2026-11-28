@@ -80,12 +80,12 @@ int CmdVersion::execute(std::string& output) {
 
   Datetime now;
 
-  auto bold = fmt::bold(Context::getContext().color());
+  auto bold = tjg::color::bold(Context::getContext().color());
 
-  out << '\n'
-      << fmt::format("{} {} built for ", fmt::styled(PACKAGE, bold), fmt::styled(VERSION, bold)) << osName()
-      << '\n'
-      << "Copyright (C) 2006 - " << now.year() << " T. Babej, P. Beckingham, F. Hernandez." << '\n'
+  tjg::color::print(out, Color{}, "\n{} {} built for {}\n",
+                    tjg::color::styled(PACKAGE, bold),
+                    tjg::color::styled(VERSION, bold), osName());
+  out << "Copyright (C) 2006 - " << now.year() << " T. Babej, P. Beckingham, F. Hernandez." << '\n'
       << '\n'
       << disclaimer.render() << '\n'
       << link.render() << '\n';

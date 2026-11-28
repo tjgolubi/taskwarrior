@@ -44,10 +44,11 @@
 #include <taskchampion-cpp/lib.h>
 #include <util.h>
 
-#include <fmt/color-ostream.h>
+#include <tjg/color.hpp>
 
 #include <algorithm>
 #include <sstream>
+#include <print>
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdInfo::CmdInfo() {
@@ -110,7 +111,7 @@ int CmdInfo::execute(std::string& output) {
     // id
     auto row = view.addRow();
     view.set(row, 0, "ID");
-    view.set(row, 1, (task.id ? format(task.id) : "-"));
+    view.set(row, 1, (task.id ? ::format(task.id) : "-"));
 
     std::string status = Lexer::ucFirst(Task::statusToText(task.getStatus()));
 
@@ -386,7 +387,7 @@ int CmdInfo::execute(std::string& output) {
     // Task::urgency
     row = view.addRow();
     view.set(row, 0, "Urgency");
-    view.set(row, 1, Lexer::trimLeft(format(task.urgency(), 4, 4)));
+    view.set(row, 1, Lexer::trimLeft(::format(task.urgency(), 4, 4)));
 
     // Show any UDAs
     auto all = task.all();
@@ -520,7 +521,7 @@ int CmdInfo::execute(std::string& output) {
       row = urgencyDetails.addRow();
       urgencyDetails.set(row, 5, rightJustify("------", 6));
       row = urgencyDetails.addRow();
-      urgencyDetails.set(row, 5, rightJustify(format(task.urgency(), 4, 4), 6));
+      urgencyDetails.set(row, 5, rightJustify(::format(task.urgency(), 4, 4), 6));
     }
 
     // Create a third table, containing undo log change details.
@@ -598,11 +599,11 @@ void CmdInfo::urgencyTerm(Table& view, const std::string& label, float measure,
   if (value != 0.0) {
     auto row = view.addRow();
     view.set(row, 0, "    " + label);
-    view.set(row, 1, rightJustify(format(measure, 5, 3), 6));
+    view.set(row, 1, rightJustify(::format(measure, 5, 3), 6));
     view.set(row, 2, "*");
-    view.set(row, 3, rightJustify(format(coefficient, 4, 2), 4));
+    view.set(row, 3, rightJustify(::format(coefficient, 4, 2), 4));
     view.set(row, 4, "=");
-    view.set(row, 5, rightJustify(format(value, 5, 3), 6));
+    view.set(row, 5, rightJustify(::format(value, 5, 3), 6));
   }
 }
 
@@ -630,11 +631,11 @@ std::optional<std::string> CmdInfo::formatForInfo(const std::vector<Operation>& 
     // Handle property deletions
     if (!value && old_value) {
       if (Task::isAnnotationAttr(prop)) {
-        fmt::print(out, "Annotation '{}' deleted.\n", *old_value);
+        std::print(out, "Annotation '{}' deleted.\n", *old_value);
       } else if (Task::isTagAttr(prop)) {
-        fmt::print(out, "Tag '{}' deleted.\n", Task::attr2Tag(prop));
+        std::print(out, "Tag '{}' deleted.\n", Task::attr2Tag(prop));
       } else if (Task::isDepAttr(prop)) {
-        fmt::print(out, "Dependency on '{}' deleted.\n", Task::attr2Dep(prop));
+        std::print(out, "Dependency on '{}' deleted.\n", Task::attr2Dep(prop));
       } else if (prop == "start") {
         Datetime started(last_start);
         Datetime stopped = timestamp;
@@ -655,21 +656,21 @@ std::optional<std::string> CmdInfo::formatForInfo(const std::vector<Operation>& 
           }
         }
 
-        fmt::println(out, "{} deleted (duration: {}).", Lexer::ucFirst(prop),
+        std::println(out, "{} deleted (duration: {}).", Lexer::ucFirst(prop),
                       Duration(stopped - started).format());
       } else {
-        fmt::print(out, "{} deleted.\n", Lexer::ucFirst(prop));
+        std::print(out, "{} deleted.\n", Lexer::ucFirst(prop));
       }
     }
 
     // Handle property additions.
     if (value && !old_value) {
       if (Task::isAnnotationAttr(prop)) {
-        fmt::print(out, "Annotation of '{}' added.\n", *value);
+        std::print(out, "Annotation of '{}' added.\n", *value);
       } else if (Task::isTagAttr(prop)) {
-        fmt::print(out, "Tag '{}' added.\n", Task::attr2Tag(prop));
+        std::print(out, "Tag '{}' added.\n", Task::attr2Tag(prop));
       } else if (Task::isDepAttr(prop)) {
-        fmt::print(out, "Dependency on '{}' added.\n", Task::attr2Dep(prop));
+        std::print(out, "Dependency on '{}' added.\n", Task::attr2Dep(prop));
       } else {
         // Record the last start time for later duration calculation.
         if (prop == "start") {
@@ -680,7 +681,7 @@ std::optional<std::string> CmdInfo::formatForInfo(const std::vector<Operation>& 
           }
         }
 
-        fmt::println(out, "{} set to '{}'.", Lexer::ucFirst(prop),
+        std::println(out, "{} set to '{}'.", Lexer::ucFirst(prop),
                       renderAttribute(prop, *value, dateformat));
       }
     }
@@ -690,14 +691,14 @@ std::optional<std::string> CmdInfo::formatForInfo(const std::vector<Operation>& 
       if (Task::isTagAttr(prop) || Task::isDepAttr(prop)) {
         // Dependencies and tags do not have meaningful values.
       } else if (Task::isAnnotationAttr(prop)) {
-        fmt::print(out, "Annotation changed to '{}'.\n", *value);
+        std::print(out, "Annotation changed to '{}'.\n", *value);
       } else {
         // Record the last start time for later duration calculation.
         if (prop == "start") {
           last_start = Datetime(value.value()).toEpoch();
         }
 
-        fmt::println(out, "{} changed from '{}' to '{}'.", Lexer::ucFirst(prop),
+        std::println(out, "{} changed from '{}' to '{}'.", Lexer::ucFirst(prop),
                       renderAttribute(prop, *old_value, dateformat),
                       renderAttribute(prop, *value, dateformat));
       }

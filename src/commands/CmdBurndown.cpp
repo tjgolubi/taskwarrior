@@ -460,17 +460,17 @@ std::string Chart::render() {
     if (pos + 1 < grid.size()) {
       char c1 = grid[pos], c2 = grid[pos + 1];
       if (c1 == 'P' && c2 == 'P') {
-        result += use_color ? fmt::wrap_sgr(color_pending, "  ") : " X";
+        result += use_color ? tjg::color::wrap_sgr(color_pending, "  ") : " X";
         pos += 2;
         continue;
       }
       if (c1 == 'S' && c2 == 'S') {
-        result += use_color ? fmt::wrap_sgr(color_started, "  ") : " +";
+        result += use_color ? tjg::color::wrap_sgr(color_started, "  ") : " +";
         pos += 2;
         continue;
       }
       if (c1 == 'D' && c2 == 'D') {
-        result += use_color ? fmt::wrap_sgr(color_done, "  ") : " .";
+        result += use_color ? tjg::color::wrap_sgr(color_done, "  ") : " .";
         pos += 2;
         continue;
       }

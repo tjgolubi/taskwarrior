@@ -36,6 +36,7 @@
 #include <shared.h>
 
 #include <map>
+#include <format>
 
 ////////////////////////////////////////////////////////////////////////////////
 // Supported operators, borrowed from C++, particularly the precedence.
@@ -218,7 +219,7 @@ void Eval::evaluatePostfixStack(const std::vector<std::pair<std::string, Lexer::
       Variant result = !right;
       values.push_back(result);
       if (_debug)
-        Context::getContext().debug(fmt::format("Eval {} ↓'{}' → ↑'{}'", token.first,
+        Context::getContext().debug(std::format("Eval {} ↓'{}' → ↑'{}'", token.first,
                                            (std::string)right, (std::string)result));
     } else if (token.second == Lexer::Type::op && token.first == "_neg_") {
       if (values.size() < 1) throw std::string("The expression could not be evaluated.");
@@ -231,12 +232,12 @@ void Eval::evaluatePostfixStack(const std::vector<std::pair<std::string, Lexer::
       values.push_back(result);
 
       if (_debug)
-        Context::getContext().debug(fmt::format("Eval {} ↓'{}' → ↑'{}'", token.first,
+        Context::getContext().debug(std::format("Eval {} ↓'{}' → ↑'{}'", token.first,
                                            (std::string)right, (std::string)result));
     } else if (token.second == Lexer::Type::op && token.first == "_pos_") {
       // The _pos_ operator is a NOP.
       if (_debug)
-        Context::getContext().debug(fmt::format("[{}] eval op {} NOP", values.size(), token.first));
+        Context::getContext().debug(std::format("[{}] eval op {} NOP", values.size(), token.first));
     }
 
     // Binary operators.
@@ -301,14 +302,14 @@ void Eval::evaluatePostfixStack(const std::vector<std::pair<std::string, Lexer::
         else if (token.first == "_notag_")
           result = left.operator_notag(right, *contextTask);
         else
-          throw fmt::format("Unsupported operator '{}'.", token.first);
+          throw std::format("Unsupported operator '{}'.", token.first);
       } else
-        throw fmt::format("Unsupported operator '{}'.", token.first);
+        throw std::format("Unsupported operator '{}'.", token.first);
 
       values.push_back(result);
 
       if (_debug)
-        Context::getContext().debug(fmt::format("Eval ↓'{}' {} ↓'{}' → ↑'{}'", (std::string)left,
+        Context::getContext().debug(std::format("Eval ↓'{}' {} ↓'{}' → ↑'{}'", (std::string)left,
                                            token.first, (std::string)right, (std::string)result));
     }
 
@@ -320,11 +321,11 @@ void Eval::evaluatePostfixStack(const std::vector<std::pair<std::string, Lexer::
           if (Lexer::isAllDigits(token.first)) {
             v.cast(Variant::type_integer);
             if (_debug)
-              Context::getContext().debug(fmt::format("Eval literal number ↑'{}'", (std::string)v));
+              Context::getContext().debug(std::format("Eval literal number ↑'{}'", (std::string)v));
           } else {
             v.cast(Variant::type_real);
             if (_debug)
-              Context::getContext().debug(fmt::format("Eval literal decimal ↑'{}'", (std::string)v));
+              Context::getContext().debug(std::format("Eval literal decimal ↑'{}'", (std::string)v));
           }
           break;
 
@@ -339,7 +340,7 @@ void Eval::evaluatePostfixStack(const std::vector<std::pair<std::string, Lexer::
             if (source(token.first, v)) {
               if (_debug)
                 Context::getContext().debug(
-                    fmt::format("Eval identifier source '{}' → ↑'{}'", token.first, (std::string)v));
+                    std::format("Eval identifier source '{}' → ↑'{}'", token.first, (std::string)v));
               found = true;
               break;
             }
@@ -350,27 +351,27 @@ void Eval::evaluatePostfixStack(const std::vector<std::pair<std::string, Lexer::
             v.cast(Variant::type_string);
             if (_debug)
               Context::getContext().debug(
-                  fmt::format("Eval identifier source failed '{}'", token.first));
+                  std::format("Eval identifier source failed '{}'", token.first));
           }
         } break;
 
         case Lexer::Type::date:
           v.cast(Variant::type_date);
           if (_debug)
-            Context::getContext().debug(fmt::format("Eval literal date ↑'{}'", (std::string)v));
+            Context::getContext().debug(std::format("Eval literal date ↑'{}'", (std::string)v));
           break;
 
         case Lexer::Type::duration:
           v.cast(Variant::type_duration);
           if (_debug)
-            Context::getContext().debug(fmt::format("Eval literal duration ↑'{}'", (std::string)v));
+            Context::getContext().debug(std::format("Eval literal duration ↑'{}'", (std::string)v));
           break;
 
         // Nothing to do.
         case Lexer::Type::string:
         default:
           if (_debug)
-            Context::getContext().debug(fmt::format("Eval literal string ↑'{}'", (std::string)v));
+            Context::getContext().debug(std::format("Eval literal string ↑'{}'", (std::string)v));
           break;
       }
 
@@ -703,8 +704,8 @@ bool Eval::identifyOperator(const std::string& op, char& type, unsigned int& pre
 
 ////////////////////////////////////////////////////////////////////////////////
 std::string Eval::dump(std::vector<std::pair<std::string, Lexer::Type>>& tokens) const {
-  using Gray  = fmt::gray_color;
-  using Cube  = fmt::cube_color;
+  using Gray  = tjg::color::gray_color;
+  using Cube  = tjg::color::cube_color;
   // Set up a color mapping.
   std::map<Lexer::Type, Color> color_map;
   color_map[Lexer::Type::op]         = Color{Gray{14}  , Gray{6}};
@@ -726,7 +727,7 @@ std::string Eval::dump(std::vector<std::pair<std::string, Lexer::Type>>& tokens)
     else
       c = Color{Cube{0,0,0}, Gray{6}};
 
-    output += fmt::wrap_sgr(c, i->first);
+    output += tjg::color::wrap_sgr(c, i->first);
   }
 
   return output;

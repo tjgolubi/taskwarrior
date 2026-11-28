@@ -37,13 +37,14 @@
 #include <stdlib.h>
 #include <time.h>
 
-#include <fmt/color-ostream.h>
+#include <tjg/color.hpp>
 
 #include <algorithm>
 #include <iomanip>
 #include <sstream>
 #ifdef HAVE_COMMIT
 #include <commit.h>
+#include <print>
 #endif
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -68,15 +69,15 @@ CmdDiagnostics::CmdDiagnostics() {
 // Although this will change over time, initially this command will answer the
 // kind of questions we always have to ask whenever something is wrong.
 int CmdDiagnostics::execute(std::string& output) {
-  auto bold = fmt::bold(Context::getContext().color());
+  auto bold = tjg::color::bold(Context::getContext().color());
 
   std::stringstream out;
-  out << '\n' << fmt::styled(PACKAGE_STRING, bold) << '\n';
+  out << '\n' << tjg::color::styled(PACKAGE_STRING, bold) << '\n';
 
   out << "   Platform: " << osName() << "\n\n";
 
   // Compiler.
-  out << fmt::styled("Compiler", bold) << '\n'
+  out << tjg::color::styled("Compiler", bold) << '\n'
 #ifdef __VERSION__
       << "    Version: " << __VERSION__ << '\n'
 #endif
@@ -108,7 +109,7 @@ int CmdDiagnostics::execute(std::string& output) {
   // Compiler compliance level.
   out << " Compliance: " << cppCompliance() << "\n\n";
 
-  out << fmt::styled("Build Features", bold) << '\n'
+  out << tjg::color::styled("Build Features", bold) << '\n'
 
 #ifdef HAVE_COMMIT
       << "     Commit: " << COMMIT << '\n'
@@ -133,7 +134,7 @@ int CmdDiagnostics::execute(std::string& output) {
 
   // Config: .taskrc found, readable, writable
   File rcFile(Context::getContext().config.file());
-  out << fmt::styled("Configuration", bold) << '\n'
+  out << tjg::color::styled("Configuration", bold) << '\n'
       << "       File: " << rcFile._data << ' ' << (rcFile.exists() ? "(found)" : "(missing)")
       << ", " << rcFile.size() << ' ' << "bytes"
       << ", mode " << std::setbase(8) << rcFile.mode() << '\n';
@@ -171,7 +172,7 @@ int CmdDiagnostics::execute(std::string& output) {
     hookLocation += "hooks";
   }
 
-  out << fmt::styled("Hooks", bold) << '\n'
+  out << tjg::color::styled("Hooks", bold) << '\n'
       << "     System: "
       << (Context::getContext().config.getBoolean("hooks") ? "Enabled" : "Disabled") << '\n'
       << "   Location: " << static_cast<std::string>(hookLocation) << '\n';
@@ -234,7 +235,7 @@ int CmdDiagnostics::execute(std::string& output) {
   out << '\n';
 
   // Verify UUIDs are all unique.
-  out << fmt::styled("Tests", bold) << '\n';
+  out << tjg::color::styled("Tests", bold) << '\n';
 
   // Report terminal dimensions.
   out << "   Terminal: " << Context::getContext().getWidth() << 'x'
@@ -244,13 +245,13 @@ int CmdDiagnostics::execute(std::string& output) {
   auto all = Context::getContext().tdb2.all_tasks();
 
   bool noBrokenRefs = true;
-  fmt::println(out, " Broken ref: Scanned {} tasks for broken references:", all.size());
+  std::println(out, " Broken ref: Scanned {} tasks for broken references:", all.size());
 
   for (auto& task : all) {
     // Check dependencies
     for (auto& uuid : task.getDependencyUUIDs()) {
       if (!Context::getContext().tdb2.has(uuid)) {
-        fmt::println(out, "             Task {} depends on nonexistent task: {}", task.get("uuid"), uuid);
+        std::println(out, "             Task {} depends on nonexistent task: {}", task.get("uuid"), uuid);
         noBrokenRefs = false;
       }
     }
@@ -259,7 +260,7 @@ int CmdDiagnostics::execute(std::string& output) {
     auto parentUUID = task.get("parent");
 
     if (parentUUID != "" && !Context::getContext().tdb2.has(parentUUID)) {
-      fmt::println(out, "             Task {} has nonexistent recurrence template {}", task.get("uuid"),
+      std::println(out, "             Task {} has nonexistent recurrence template {}", task.get("uuid"),
                    parentUUID);
       noBrokenRefs = false;
     }

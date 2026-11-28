@@ -38,6 +38,7 @@
 
 #include <sstream>
 #include <vector>
+#include <format>
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdTags::CmdTags() {
@@ -92,7 +93,7 @@ int CmdTags::execute(std::string& output) {
     view.add("Count", false);
     setHeaderUnderline(view);
 
-    auto bold = fmt::bold(Context::getContext().color());
+    auto bold = tjg::color::bold(Context::getContext().color());
 
     bool special = false;
     for (auto& i : unique) {
@@ -112,12 +113,12 @@ int CmdTags::execute(std::string& output) {
     if (unique.size() == 1)
       Context::getContext().footnote("1 tag");
     else
-      Context::getContext().footnote(fmt::format("{} tags", unique.size()));
+      Context::getContext().footnote(std::format("{} tags", unique.size()));
 
     if (quantity == 1)
       Context::getContext().footnote("(1 task)");
     else
-      Context::getContext().footnote(fmt::format("({} tasks)", quantity));
+      Context::getContext().footnote(std::format("({} tasks)", quantity));
 
     out << '\n';
   } else {

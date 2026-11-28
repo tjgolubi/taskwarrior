@@ -34,13 +34,14 @@
 #include <FS.h>
 #include <Table.h>
 #include <format.h>
-#include <fmt/color-ostream.h>
+#include <tjg/color.hpp>
 #include <legacy.h>
 #include <util.h>
 
 #include <algorithm>
 #include <sstream>
 #include <vector>
+#include <print>
 
 #define STRING_CMD_SHOW_DIFFER_COLOR "These are highlighted in {} above."
 #define STRING_CMD_SHOW_CONFIG_ERROR \
@@ -340,7 +341,8 @@ int CmdShow::execute(std::string& output) {
     out << "Some of your .taskrc variables differ from the default values.\n";
 
     if (Context::getContext().color() && !warning.empty())
-      out << "  " << fmt::format(STRING_CMD_SHOW_DIFFER_COLOR, fmt::styled("color", warning)) << "\n\n";
+      tjg::color::print(out, Color{}, "  " STRING_CMD_SHOW_DIFFER_COLOR "\n\n",
+                        tjg::color::styled("color", warning));
   }
 
   // Display the unrecognized variables.
@@ -355,7 +357,8 @@ int CmdShow::execute(std::string& output) {
              "urgency.user.tag.<tag>.coefficient.\n";
 
     if (Context::getContext().color() && !error.empty())
-      out << '\n' << fmt::format(STRING_CMD_SHOW_DIFFER_COLOR, fmt::styled("color", error));
+      tjg::color::print(out, Color{}, "\n" STRING_CMD_SHOW_DIFFER_COLOR,
+                        tjg::color::styled("color", error));
 
     out << "\n\n";
   }
@@ -369,12 +372,12 @@ int CmdShow::execute(std::string& output) {
   // Check for bad values in rc.calendar.details.
   std::string calendardetails = Context::getContext().config.get("calendar.details");
   if (calendardetails != "full" && calendardetails != "sparse" && calendardetails != "none")
-    fmt::println(out, STRING_CMD_SHOW_CONFIG_ERROR, "calendar.details", calendardetails);
+    std::println(out, STRING_CMD_SHOW_CONFIG_ERROR, "calendar.details", calendardetails);
 
   // Check for bad values in rc.calendar.holidays.
   std::string calendarholidays = Context::getContext().config.get("calendar.holidays");
   if (calendarholidays != "full" && calendarholidays != "sparse" && calendarholidays != "none")
-    fmt::println(out, STRING_CMD_SHOW_CONFIG_ERROR, "calendar.holidays", calendarholidays);
+    std::println(out, STRING_CMD_SHOW_CONFIG_ERROR, "calendar.holidays", calendarholidays);
 
   // Verify installation.  This is mentioned in the documentation as the way
   // to ensure everything is properly installed.

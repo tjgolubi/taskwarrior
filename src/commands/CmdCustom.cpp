@@ -38,7 +38,7 @@
 #include <ViewTask.h>
 #include <feedback.h>
 #include <format.h>
-#include <fmt/color-ostream.h>
+#include <tjg/color.hpp>
 #include <legacy.h>
 #include <shared.h>
 #include <sort.h>
@@ -48,6 +48,8 @@
 #include <iostream>
 #include <sstream>
 #include <vector>
+#include <format>
+#include <print>
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdCustom::CmdCustom(const std::string& keyword, const std::string& usage,
@@ -96,7 +98,7 @@ int CmdCustom::execute(std::string& output) {
   auto labels = split(reportLabels, ',');
 
   if (columns.size() != labels.size() && labels.size() != 0)
-    throw fmt::format("There are different numbers of columns and labels for report '{}'.", _keyword);
+    throw std::format("There are different numbers of columns and labels for report '{}'.", _keyword);
 
   auto sortOrder = split(reportSort, ',');
   if (sortOrder.size() != 0 && sortOrder[0] != "none") validateSortColumns(sortOrder);
@@ -208,12 +210,12 @@ int CmdCustom::execute(std::string& output) {
 
     // Print the number of rendered tasks
     if (Context::getContext().verbose("affected")) {
-      out << (filtered.size() == 1 ? "1 task" : fmt::format("{} tasks", filtered.size()));
+      out << (filtered.size() == 1 ? "1 task" : std::format("{} tasks", filtered.size()));
 
-      if (maxrows && maxrows < (int)filtered.size()) fmt::print(out, ", {} shown", maxrows);
+      if (maxrows && maxrows < (int)filtered.size()) std::print(out, ", {} shown", maxrows);
 
       if (maxlines && maxlines < (int)filtered.size())
-        fmt::print(out, ", truncated to {} lines", maxlines - table_header);
+        std::print(out, ", truncated to {} lines", maxlines - table_header);
 
       out << '\n';
     }
@@ -239,7 +241,7 @@ int CmdCustom::execute(std::string& output) {
   File pending_data = File(location + "/pending.data");
   if (pending_data.exists()) {
     auto warning = Style::Parse(Context::getContext().config.get("color.warning"));
-    fmt::println(std::cerr, warning, "Found existing '*.data' files in {}", location);
+    tjg::color::println(std::cerr, warning, "Found existing '*.data' files in {}", location);
     std::cerr << "  Taskwarrior's storage format changed in 3.0, requiring a manual migration.\n";
     std::cerr << "  See https://taskwarrior.org/docs/upgrade-3/. Run `task import-v2` to import\n";
     std::cerr << "  the tasks into the Taskwarrior-3.x format\n";

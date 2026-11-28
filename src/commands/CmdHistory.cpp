@@ -37,7 +37,7 @@
 #include <format.h>
 #include <util.h>
 
-#include <fmt/color-ostream.h>
+#include <tjg/color.hpp>
 
 #include <sstream>
 
@@ -115,26 +115,26 @@ void CmdHistoryBase<HistoryStrategy>::outputGraphical(std::string& output) {
       if (Context::getContext().color()) {
         std::string aBar;
         if (addedGroup[i.first]) {
-          aBar = format(addedGroup[i.first]);
+          aBar = ::format(addedGroup[i.first]);
           while (aBar.length() < addedBar) aBar = ' ' + aBar;
         }
 
         std::string cBar;
         if (completedGroup[i.first]) {
-          cBar = format(completedGroup[i.first]);
+          cBar = ::format(completedGroup[i.first]);
           while (cBar.length() < completedBar) cBar = ' ' + cBar;
         }
 
         std::string dBar;
         if (deletedGroup[i.first]) {
-          dBar = format(deletedGroup[i.first]);
+          dBar = ::format(deletedGroup[i.first]);
           while (dBar.length() < deletedBar) dBar = ' ' + dBar;
         }
 
         bar += std::string(leftOffset - aBar.length(), ' ');
-        bar += fmt::wrap_sgr(color_add,    aBar);
-        bar += fmt::wrap_sgr(color_done,   cBar);
-        bar += fmt::wrap_sgr(color_delete, dBar);
+        bar += tjg::color::wrap_sgr(color_add,    aBar);
+        bar += tjg::color::wrap_sgr(color_done,   cBar);
+        bar += tjg::color::wrap_sgr(color_delete, dBar);
       } else {
         std::string aBar;
         while (aBar.length() < addedBar) aBar += '+';
@@ -156,10 +156,10 @@ void CmdHistoryBase<HistoryStrategy>::outputGraphical(std::string& output) {
     out << optionalBlankLine() << view.render() << '\n';
 
     if (Context::getContext().color())
-      fmt::print(out, "Legend: {}, {}, {}{}\n",
-                 fmt::styled(STRING_CMD_HISTORY_ADDED, color_add),
-                 fmt::styled(STRING_CMD_HISTORY_COMP , color_done),
-                 fmt::styled(STRING_CMD_HISTORY_DEL  , color_delete),
+      tjg::color::print(out, Color{}, "Legend: {}, {}, {}{}\n",
+                 tjg::color::styled(STRING_CMD_HISTORY_ADDED, color_add),
+                 tjg::color::styled(STRING_CMD_HISTORY_COMP , color_done),
+                 tjg::color::styled(STRING_CMD_HISTORY_DEL  , color_delete),
                  optionalBlankLine());
     else
       out << "Legend: + Added, X Completed, - Deleted\n";
@@ -220,7 +220,7 @@ void CmdHistoryBase<HistoryStrategy>::outputTabular(std::string& output) {
 
     Color net_color;
     if (Context::getContext().color() && net)
-      net_color = fmt::fg((net > 0) ? fmt::term_color::red : fmt::term_color::green);
+      net_color = tjg::color::fg((net > 0) ? tjg::color::term_color::red : tjg::color::term_color::green);
 
     view.set(row, HistoryStrategy::dateFieldCount + 3, net, net_color);
   }
@@ -230,7 +230,7 @@ void CmdHistoryBase<HistoryStrategy>::outputTabular(std::string& output) {
     view.set(row, 1, " ");
     row = view.addRow();
 
-    auto row_color = fmt::bold(Context::getContext().color());
+    auto row_color = tjg::color::bold(Context::getContext().color());
 
     view.set(row, HistoryStrategy::dateFieldCount - 1, "Average", row_color);
     view.set(row, HistoryStrategy::dateFieldCount + 0, totalAdded / (view.rows() - 2), row_color);

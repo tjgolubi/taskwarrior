@@ -39,10 +39,11 @@
 #include <stdlib.h>
 #include <util.h>
 
-#include <fmt/color-ostream.h>
+#include <tjg/color.hpp>
 
 #include <list>
 #include <sstream>
+#include <print>
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdSummary::CmdSummary() {
@@ -162,8 +163,8 @@ int CmdSummary::execute(std::string& output) {
     std::string bar;
     std::string subbar;
     if (Context::getContext().color()) {
-      bar += fmt::wrap_sgr(bar_color, std::string(completedBar, ' '));
-      bar += fmt::wrap_sgr(bg_color, std::string(barWidth - completedBar, ' '));
+      bar += tjg::color::wrap_sgr(bar_color, std::string(completedBar, ' '));
+      bar += tjg::color::wrap_sgr(bg_color, std::string(barWidth - completedBar, ' '));
     } else {
       bar += std::string(completedBar, '=') + std::string(barWidth - completedBar, ' ');
     }
@@ -178,7 +179,7 @@ int CmdSummary::execute(std::string& output) {
   if (view.rows()) {
     out << optionalBlankLine() << view.render() << optionalBlankLine();
 
-    fmt::println(out, "{} projects", view.rows());
+    std::println(out, "{} projects", view.rows());
   } else {
     out << "No projects.\n";
     rc = 1;

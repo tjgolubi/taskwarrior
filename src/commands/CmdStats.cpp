@@ -41,6 +41,7 @@
 
 #include <iomanip>
 #include <sstream>
+#include <format>
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdStats::CmdStats() {
@@ -267,7 +268,7 @@ int CmdStats::execute(std::string& output) {
   if (totalT) {
     row = view.addRow();
     view.set(row, 0, "Average desc length");
-    view.set(row, 1, fmt::format("{} characters", (int)(descLength / totalT)));
+    view.set(row, 1, std::format("{} characters", (int)(descLength / totalT)));
   }
 
   // If an alternating row color is specified, notify the table.

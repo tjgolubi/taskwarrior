@@ -118,9 +118,9 @@ int TEST_NAME(int, char**) {
     sort_tasks(data, sequence, "description+,id-");
 
     // Create colors.
-    Color header_color = fmt::fg(fmt::term_color::yellow);
-    Color odd_color    = fmt::bg(fmt::gray_color{1});
-    Color even_color   = fmt::bg(fmt::gray_color{0});
+    Color header_color = tjg::color::fg(tjg::color::term_color::yellow);
+    Color odd_color    = tjg::color::bg(tjg::color::gray_color{1});
+    Color even_color   = tjg::color::bg(tjg::color::gray_color{0});
 
     // Create a view.
     std::string report = "view.t";
