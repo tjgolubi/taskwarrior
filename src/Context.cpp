@@ -952,6 +952,8 @@ bool Context::color() {
     if (config.getBoolean("_forcecolor")) {
       config.set("color", "on");
       use_color = true;
+      tjg::color::detail::enable_sgr(true);
+      tjg::color::detail::force_tty(true);
     }
 
     // No need to go through this again.
