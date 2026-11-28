@@ -166,7 +166,7 @@ int CmdColor::execute(std::string& output) {
         // Use white text before green, then black text for the remaining backgrounds.
         if (i == 3) base.fg(Term::black);
         out << ' ';
-        tjg::color::print(out, overlay(base, bg(colors[i])), " {} ", color_names[i]);
+        tjg::color::print(out, underlay(bg(colors[i]), base), " {} ", color_names[i]);
       }
       out << "\n\n";
 
@@ -179,7 +179,7 @@ int CmdColor::execute(std::string& output) {
       for (int i = 0; i < 6; ++i) {
         out << ' ';
         base = (i == 3 || i == 4) ? Color{Term::black} : Color{};
-        tjg::color::print(out, overlay(base, Style::Parse(color_specs[i])),
+        tjg::color::print(out, underlay(Style::Parse(color_specs[i]), base),
                    " {} ", color_specs[i]);
       }
       out << "\n\n";
@@ -224,7 +224,7 @@ int CmdColor::execute(std::string& output) {
         tjg::color::print(out, bold_green, " {}", g);
         for (int r = 0; r < 6; ++r) {
           for (int b = 0; b < 6; ++b)
-            out << tjg::color::styled("  ", bg(tjg::color::cube_color{r, g, b}));
+            out << tjg::color::styled("  ", bg(tjg::color::cube{r, g, b}));
           out << ' ';
         }
 
@@ -238,7 +238,7 @@ int CmdColor::execute(std::string& output) {
           << "  0 1 2 . . .                             . . . 23\n"
           << "  ";
       for (int g = 0; g < 24; ++g)
-        out << tjg::color::styled("  ", bg(tjg::color::gray_color{g}));
+        out << tjg::color::styled("  ", bg(tjg::color::gray{g}));
 
       out << "\n\n"
           << "Try running 'task color white on red'.\n"

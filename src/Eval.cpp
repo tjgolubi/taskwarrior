@@ -704,8 +704,8 @@ bool Eval::identifyOperator(const std::string& op, char& type, unsigned int& pre
 
 ////////////////////////////////////////////////////////////////////////////////
 std::string Eval::dump(std::vector<std::pair<std::string, Lexer::Type>>& tokens) const {
-  using Gray  = tjg::color::gray_color;
-  using Cube  = tjg::color::cube_color;
+  using Gray  = tjg::color::gray;
+  using Cube  = tjg::color::cube;
   // Set up a color mapping.
   std::map<Lexer::Type, Color> color_map;
   color_map[Lexer::Type::op]         = Color{Gray{14}  , Gray{6}};

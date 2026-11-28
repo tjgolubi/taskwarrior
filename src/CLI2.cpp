@@ -615,7 +615,7 @@ const std::vector<std::string> CLI2::getWords() {
     if (a.hasTag("MISCELLANEOUS")) words.push_back(a.attribute("raw"));
 
   if (Context::getContext().config.getInteger("debug.parser") >= 2) {
-    auto colorOrigArgs = Color{tjg::color::gray_color{10}, tjg::color::gray_color{4}};
+    auto colorOrigArgs = Color{tjg::color::gray{10}, tjg::color::gray{4}};
     std::string message = " ";
     for (const auto& word : words)
       tjg::color::format_to(std::back_inserter(message), colorOrigArgs, "{} ", word);
@@ -699,8 +699,8 @@ const std::string CLI2::dump(const std::string& title) const {
   std::format_to(append, "{}\n  _original_args\n    ",
                  tjg::color::styled(title, tjg::color::bold()));
 
-  auto colorArgs   = Color{tjg::color::gray_color{10}, tjg::color::gray_color{4}};
-  auto colorFilter = Color{tjg::color::term_color::black, tjg::color::cube_color{3,1,1}};
+  auto colorArgs   = Color{tjg::color::gray{10}, tjg::color::gray{4}};
+  auto colorFilter = Color{tjg::color::term_color::black, tjg::color::cube{3,1,1}};
   for (auto i = _original_args.begin(); i != _original_args.end(); ++i) {
     if (i != _original_args.begin()) out += ' ';
 

@@ -505,7 +505,7 @@ std::string CmdCalendar::renderMonths(int firstMonth, int firstYear, const Datet
         Color cellColor;
 
         // colorize weekends
-        if (dow == 0 || dow == 6) cellColor.overlay(color_weekend);
+        if (dow == 0 || dow == 6) cellColor = underlay(color_weekend, cellColor);
 
         // colorize holidays
         if (config.get("calendar.holidays") != "none") {
@@ -515,7 +515,7 @@ std::string CmdCalendar::renderMonths(int firstMonth, int firstYear, const Datet
               if (hol.first.substr(hol.first.size() - 4) == "date") {
                 auto value = hol.second;
                 Datetime holDate(value.c_str(), dateFormat);
-                if (holDate.sameDay(date)) cellColor.overlay(color_holiday);
+                if (holDate.sameDay(date)) cellColor = underlay(color_holiday, cellColor);
               }
 
               if (hol.first.substr(hol.first.size() - 5) == "start" &&
@@ -525,14 +525,14 @@ std::string CmdCalendar::renderMonths(int firstMonth, int firstYear, const Datet
                     config.get("holiday." + hol.first.substr(8, hol.first.size() - 14) + ".end");
                 Datetime holStart(start.c_str(), dateFormat);
                 Datetime holEnd(end.c_str(), dateFormat);
-                if (holStart <= date && date <= holEnd) cellColor.overlay(color_holiday);
+                if (holStart <= date && date <= holEnd) cellColor = underlay(color_holiday, cellColor);
               }
             }
           }
         }
 
         // colorize today
-        if (today.sameDay(date)) cellColor.overlay(color_today);
+        if (today.sameDay(date)) cellColor = underlay(color_today, cellColor);
 
         // colorize due and scheduled tasks
         if (config.get("calendar.details") != "none") {
@@ -548,7 +548,7 @@ std::string CmdCalendar::renderMonths(int firstMonth, int firstYear, const Datet
                 Datetime scheduleddmy(strtoll(scheduled.c_str(), nullptr, 10));
 
                 if (scheduleddmy.sameDay(date)) {
-                  cellColor.overlay(color_scheduled);
+                  cellColor = underlay(color_scheduled, cellColor);
                 }
               }
               if (task.has("due")) {
@@ -562,16 +562,16 @@ std::string CmdCalendar::renderMonths(int firstMonth, int firstYear, const Datet
                       break;
 
                     case Task::dateAfterToday:
-                      cellColor.overlay(color_due);
+                      cellColor = underlay(color_due, cellColor);
                       break;
 
                     case Task::dateLaterToday:
-                      cellColor.overlay(color_duetoday);
+                      cellColor = underlay(color_duetoday, cellColor);
                       break;
 
                     case Task::dateEarlierToday:
                     case Task::dateBeforeToday:
-                      cellColor.overlay(color_overdue);
+                      cellColor = underlay(color_overdue, cellColor);
                       break;
                   }
                 }

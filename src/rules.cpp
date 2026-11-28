@@ -81,7 +81,7 @@ void initializeColorRules() {
 ////////////////////////////////////////////////////////////////////////////////
 static void applyColor(const Color& base, Color& c, bool merge) {
   if (merge)
-    c.overlay(base);
+    c = underlay(base, c);
   else
     c = base;
 }

@@ -1,4 +1,4 @@
-cmake_minimum_required (VERSION 3.24...4.0)
+cmake_minimum_required (VERSION 3.31...4.0)
 enable_testing()
 
 set (CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -34,10 +34,10 @@ else (EXISTS ${CMAKE_SOURCE_DIR}/src/libshared/src)
                    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 endif (EXISTS ${CMAKE_SOURCE_DIR}/src/libshared/src AND EXISTS ${CMAKE_SOURCE_DIR}/src/taskchampion-cpp/corrosion)
 
-if (NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/libshared/ext/fmt/CMakeLists.txt")
-  message (FATAL_ERROR "Initialize FmtColor with: git submodule update --init --recursive")
+if (NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/libshared/ext/color/CMakeLists.txt")
+  message (FATAL_ERROR "Initialize the color submodule with: git submodule update --init --recursive")
 endif ()
-add_subdirectory (src/libshared/ext/fmt ext/fmt)
+add_subdirectory (src/libshared/ext/color ext/color)
 
 message ("-- Looking for SHA1 references")
 if (EXISTS ${CMAKE_SOURCE_DIR}/.git/index)

@@ -4,7 +4,7 @@ Please follow the instructions below to build and install Taskwarrior from sourc
 
 # Dependencies
 
-You will need the CMake 3.0+ build system installed in order to build Taskwarrior from source.
+You will need CMake 3.31 or later to build Taskwarrior from source.
 More information on CMake can be obtained at https://cmake.org
 
 You will also need:
@@ -16,9 +16,9 @@ You will need a C++23 compiler and standard library with support for
 You will need the following libraries:
   - libuuid (not needed for OSX)
 
-The standalone C++23 color library is supplied as libshared's ext/fmt
-submodule, at src/libshared/ext/fmt within Taskwarrior. CMake uses the pinned
-headers from that checkout.
+The standalone C++23 color library is supplied as libshared's ext/color
+submodule, at src/libshared/ext/color within Taskwarrior. CMake builds the
+library from that pinned checkout.
 
 For a Git checkout, initialize all submodules before configuring:
 ```shell

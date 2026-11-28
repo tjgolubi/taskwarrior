@@ -140,7 +140,7 @@ void NewsItem::render() {
     if (config.has("color.footnote")) footnote = Style::Parse(config.get("color.footnote"));
   }
 
-  tjg::color::println(std::cout, tjg::color::overlay(header, bold), "{} ({})", _title,
+  tjg::color::println(std::cout, tjg::color::underlay(bold, header), "{} ({})", _title,
                                                          std::string(_version));
   if (_background.size()) {
     if (_bg_title.empty()) _bg_title = "Background";

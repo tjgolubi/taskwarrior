@@ -314,7 +314,7 @@ std::string ViewTask::render(std::vector<Task>& data, std::vector<int>& sequence
     bool odd = (s % 2) ? true : false;
     Color row_color;
     if (Context::getContext().color()) {
-      row_color = overlay(odd ? _odd : _even, rule_color);
+      row_color = underlay(rule_color, odd ? _odd : _even);
     }
 
     for (unsigned int c = 0; c < _columns.size(); ++c) {
