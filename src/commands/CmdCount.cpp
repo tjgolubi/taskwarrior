@@ -31,6 +31,8 @@
 #include <Filter.h>
 #include <format.h>
 
+#include <format>
+
 ////////////////////////////////////////////////////////////////////////////////
 CmdCount::CmdCount() {
   _keyword = "count";
@@ -57,7 +59,7 @@ int CmdCount::execute(not_null<styled_text*> output) {
   // Find number of matching tasks.  Skip recurring parent tasks.
   int count = std::count_if(filtered.begin(), filtered.end(),
                             [](const auto& task) { return task.getStatus() != Task::recurring; });
-  *output = ::format(count) + '\n';
+  *output = std::format("{}", count) + '\n';
   return 0;
 }
 

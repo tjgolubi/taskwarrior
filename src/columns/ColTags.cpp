@@ -38,6 +38,7 @@
 #include <utf8.h>
 
 #include <algorithm>
+#include <format>
 
 ////////////////////////////////////////////////////////////////////////////////
 ColumnTags::ColumnTags() {
@@ -103,7 +104,8 @@ void ColumnTags::render(std::vector<std::string>& lines, Task& task, int width, 
     } else if (_style == "indicator") {
       renderStringRight(lines, width, color, Context::getContext().config.get("tag.indicator"));
     } else if (_style == "count") {
-      renderStringRight(lines, width, color, '[' + ::format(static_cast<int>(all.size())) + ']');
+      renderStringRight(lines, width, color,
+                        '[' + std::format("{}", static_cast<int>(all.size())) + ']');
     }
   }
 }
@@ -133,7 +135,7 @@ void ColumnTags::modify(Task& task, const std::string& value) {
     tags.push_back((std::string)tag);
     Context::getContext().debug(label + "tags <-- '" + tag + '\'');
 
-    feedback_special_tags(task, tag);
+    feedback_special_tags(tag);
   }
 
   task.setTags(tags);

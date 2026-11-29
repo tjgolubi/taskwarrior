@@ -36,9 +36,10 @@
 #include <recur.h>
 #include <shared.h>
 
+#include <format>
 #include <iostream>
 
-#define STRING_CMD_DELETE_TASK_R "Deleting recurring task {1} '{2}'."
+#define STRING_CMD_DELETE_TASK_R "Deleting recurring task {} '{}'."
 #define STRING_CMD_DELETE_CONFIRM_R \
   "This is a recurring task.  Do you want to delete all pending recurrences of this same task?"
 
@@ -77,7 +78,7 @@ int CmdDelete::execute(not_null<styled_text*>) {
   std::map<std::string, std::string> projectChanges;
 
   if (filtered.size() > 1) {
-    feedback_affected("This command will alter {1} tasks.", filtered.size());
+    feedback_affected("This command will alter {} tasks.", filtered.size());
   }
   for (auto& task : filtered) {
     Task before(task);
@@ -85,7 +86,8 @@ int CmdDelete::execute(not_null<styled_text*>) {
     if (task.getStatus() != Task::deleted) {
       // Delete the specified task.
       std::string question;
-      question = ::format("Delete task {1} '{2}'?", task.identifier(true), task.get("description"));
+      question =
+          std::format("Delete task {} '{}'?", task.identifier(true), task.get("description"));
 
       task.modify(Task::modAnnotate);
       task.setStatus(Task::deleted);
@@ -95,7 +97,7 @@ int CmdDelete::execute(not_null<styled_text*>) {
         updateRecurrenceMask(task);
         ++count;
         Context::getContext().tdb2.modify(task);
-        feedback_affected("Deleting task {1} '{2}'.", task);
+        feedback_affected("Deleting task {} '{}'.", task);
         feedback_unblocked(task);
         dependencyChainOnComplete(task);
         if (Context::getContext().verbose("project"))
@@ -155,8 +157,8 @@ int CmdDelete::execute(not_null<styled_text*>) {
         if (_permission_quit) break;
       }
     } else {
-      std::cout << ::format("Task {1} '{2}' is not deletable.", task.identifier(true),
-                          task.get("description"))
+      std::cout << std::format("Task {} '{}' is not deletable.", task.identifier(true),
+                               task.get("description"))
                 << '\n';
       rc = 1;
     }
@@ -166,7 +168,7 @@ int CmdDelete::execute(not_null<styled_text*>) {
   for (const auto& change : projectChanges)
     if (change.first != "") Context::getContext().footnote(change.second);
 
-  feedback_affected(count == 1 ? "Deleted {1} task." : "Deleted {1} tasks.", count);
+  feedback_affected("Deleted {} task.", "Deleted {} tasks.", count);
 
   return rc;
 }

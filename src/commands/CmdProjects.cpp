@@ -35,6 +35,7 @@
 #include <sort.h>
 #include <util.h>
 
+#include <format>
 #include <list>
 #include <sstream>
 
@@ -119,9 +120,11 @@ int CmdProjects::execute(not_null<styled_text*> output) {
     if (no_project) --number_projects;
 
     out << optionalBlankLine() << view.render() << optionalBlankLine()
-        << (number_projects == 1 ? ::format("{1} project", number_projects)
-                                 : ::format("{1} projects", number_projects))
-        << ' ' << (quantity == 1 ? ::format("({1} task)", quantity) : ::format("({1} tasks)", quantity))
+        << (number_projects == 1 ? std::format("{} project", number_projects)
+                                 : std::format("{} projects", number_projects))
+        << ' '
+        << (quantity == 1 ? std::format("({} task)", quantity)
+                          : std::format("({} tasks)", quantity))
         << '\n';
   } else {
     out << "No projects.\n";

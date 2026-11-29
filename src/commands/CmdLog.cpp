@@ -32,6 +32,8 @@
 #include <feedback.h>
 #include <format.h>
 
+#include <format>
+
 ////////////////////////////////////////////////////////////////////////////////
 CmdLog::CmdLog() {
   _keyword = "log";
@@ -67,7 +69,7 @@ int CmdLog::execute(not_null<styled_text*> output) {
     Context::getContext().footnote(onProjectChange(task));
 
   if (Context::getContext().verbose("new-uuid"))
-    *output = ::format("Logged task {1}.\n", task.get("uuid"));
+    *output = std::format("Logged task {}.\n", task.get("uuid"));
 
   return 0;
 }

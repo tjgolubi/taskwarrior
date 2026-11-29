@@ -37,6 +37,8 @@
 #include <shared.h>
 #include <util.h>
 
+#include <format>
+
 #define STRING_TDB2_REVERTED "Modified task reverted."
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -157,7 +159,7 @@ void TF2::load_tasks() {
   }
 
   catch (const std::string& e) {
-    throw e + ::format(" in {1} at line {2}", _file._data, line_number);
+    throw e + std::format(" in {} at line {}", _file._data, line_number);
   }
 
   Context::getContext().time_load_us += timer.total_us();

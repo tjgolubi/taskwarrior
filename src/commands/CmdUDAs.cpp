@@ -37,6 +37,7 @@
 #include <util.h>
 
 #include <algorithm>
+#include <format>
 #include <sstream>
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -110,8 +111,8 @@ int CmdUDAs::execute(not_null<styled_text*> output) {
     }
 
     out << optionalBlankLine() << table.render() << optionalBlankLine()
-        << (udas.size() == 1 ? ::format("{1} UDA defined", udas.size())
-                             : ::format("{1} UDAs defined", udas.size()))
+        << (udas.size() == 1 ? std::format("{} UDA defined", udas.size())
+                             : std::format("{} UDAs defined", udas.size()))
         << '\n';
   } else {
     out << "No UDAs defined.\n";
@@ -139,8 +140,8 @@ int CmdUDAs::execute(not_null<styled_text*> output) {
     }
 
     out << optionalBlankLine() << orphanTable.render() << optionalBlankLine()
-        << (udas.size() == 1 ? ::format("{1} Orphan UDA", orphans.size())
-                             : ::format("{1} Orphan UDAs", orphans.size()))
+        << (udas.size() == 1 ? std::format("{} Orphan UDA", orphans.size())
+                             : std::format("{} Orphan UDAs", orphans.size()))
         << '\n';
   }
 

@@ -35,11 +35,12 @@
 #include <shared.h>
 #include <util.h>
 
+#include <format>
 #include <iostream>
 
 #define STRING_CMD_DENO_NO "Task not denotated."
-#define STRING_CMD_DENO_1 "Denotated {1} task."
-#define STRING_CMD_DENO_N "Denotated {1} tasks."
+#define STRING_CMD_DENO_1 "Denotated {} task."
+#define STRING_CMD_DENO_N "Denotated {} tasks."
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdDenotate::CmdDenotate() {
@@ -86,7 +87,7 @@ int CmdDenotate::execute(not_null<styled_text*>) {
   std::map<std::string, std::string> projectChanges;
 
   if (filtered.size() > 1) {
-    feedback_affected("This command will alter {1} tasks.", filtered.size());
+    feedback_affected("This command will alter {} tasks.", filtered.size());
   }
   for (auto& task : filtered) {
     Task before(task);
@@ -122,12 +123,12 @@ int CmdDenotate::execute(not_null<styled_text*>) {
 
     if (before.getAnnotations() != task.getAnnotations()) {
       auto question =
-          ::format("Denotate task {1} '{2}'?", task.identifier(true), task.get("description"));
+          std::format("Denotate task {} '{}'?", task.identifier(true), task.get("description"));
 
       if (permission(before.diff(task) + question, filtered.size())) {
         ++count;
         Context::getContext().tdb2.modify(task);
-        feedback_affected(::format("Found annotation '{1}' and deleted it.", anno));
+        feedback_affected(std::format("Found annotation '{}' and deleted it.", anno));
         if (Context::getContext().verbose("project"))
           projectChanges[task.get("project")] = onProjectChange(task, false);
       } else {
@@ -136,8 +137,8 @@ int CmdDenotate::execute(not_null<styled_text*>) {
         if (_permission_quit) break;
       }
     } else {
-      std::cout << ::format("Did not find any matching annotation to be deleted for '{1}'.\n",
-                          pattern);
+      std::cout << std::format("Did not find any matching annotation to be deleted for '{}'.\n",
+                               pattern);
       rc = 1;
     }
   }
@@ -146,7 +147,7 @@ int CmdDenotate::execute(not_null<styled_text*>) {
   for (const auto& change : projectChanges)
     if (change.first != "") Context::getContext().footnote(change.second);
 
-  feedback_affected(count == 1 ? STRING_CMD_DENO_1 : STRING_CMD_DENO_N, count);
+  feedback_affected(STRING_CMD_DENO_1, STRING_CMD_DENO_N, count);
   return rc;
 }
 

@@ -35,6 +35,7 @@
 #include <shared.h>
 #include <util.h>
 
+#include <format>
 #include <iostream>
 #include <unordered_map>
 
@@ -77,7 +78,7 @@ int CmdImportV2::execute(not_null<styled_text*>) {
   auto count = import(task_data);
 
   Context::getContext().footnote(
-      ::format("Imported {1} tasks from `*.data` files. You may now delete these files.", count));
+      std::format("Imported {} tasks from `*.data` files. You may now delete these files.", count));
   return 0;
 }
 

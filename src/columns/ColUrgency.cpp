@@ -29,6 +29,9 @@
 
 #include <ColUrgency.h>
 #include <format.h>
+#include <util.h>
+
+#include <format>
 
 ////////////////////////////////////////////////////////////////////////////////
 ColumnUrgency::ColumnUrgency() {
@@ -44,10 +47,10 @@ ColumnUrgency::ColumnUrgency() {
 // Set the minimum and maximum widths for the value.
 void ColumnUrgency::measure(Task& task, unsigned int& minimum, unsigned int& maximum) {
   if (_style == "default" || _style == "real")
-    minimum = maximum = ::format(task.urgency(), 4, 3).length();
+    minimum = maximum = std::format("{:4.3g}", round_for_report(task.urgency(), 4)).length();
 
   else if (_style == "integer")
-    minimum = maximum = ::format((int)task.urgency()).length();
+    minimum = maximum = std::format("{}", (int)task.urgency()).length();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

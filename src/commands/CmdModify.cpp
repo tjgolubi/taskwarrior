@@ -35,9 +35,10 @@
 #include <recur.h>
 #include <shared.h>
 
+#include <format>
 #include <iostream>
 
-#define STRING_CMD_MODIFY_TASK_R "Modifying recurring task {1} '{2}'."
+#define STRING_CMD_MODIFY_TASK_R "Modifying recurring task {} '{}'."
 #define STRING_CMD_MODIFY_RECUR \
   "This is a recurring task.  Do you want to modify all pending recurrences of this same task?"
 
@@ -75,7 +76,7 @@ int CmdModify::execute(not_null<styled_text*>) {
 
   auto count = 0;
   if (filtered.size() > 1) {
-    feedback_affected("This command will alter {1} tasks.", filtered.size());
+    feedback_affected("This command will alter {} tasks.", filtered.size());
   }
   for (auto& task : filtered) {
     Task before(task);
@@ -88,15 +89,15 @@ int CmdModify::execute(not_null<styled_text*>) {
       // Clearing `iter` ends the series, so confirm it like a delete.
       if (before.getStatus() == Task::iterative && task.get("iter") == "" &&
           Context::getContext().config.getBoolean("confirmation") &&
-          !confirm(::format("End the iterative series for task {1} '{2}'?", task.identifier(true),
-                          task.get("description")))) {
+          !confirm(std::format("End the iterative series for task {} '{}'?", task.identifier(true),
+                               task.get("description")))) {
         std::cout << "Task not modified.\n";
         rc = 1;
         continue;
       }
 
       auto question =
-          ::format("Modify task {1} '{2}'?", task.identifier(true), task.get("description"));
+          std::format("Modify task {} '{}'?", task.identifier(true), task.get("description"));
 
       if (permission(before.diff(task) + question, filtered.size())) {
         count += modifyAndUpdate(before, task, &projectChanges);
@@ -112,7 +113,7 @@ int CmdModify::execute(not_null<styled_text*>) {
   for (const auto& change : projectChanges)
     if (change.first != "") Context::getContext().footnote(change.second);
 
-  feedback_affected(count == 1 ? "Modified {1} task." : "Modified {1} tasks.", count);
+  feedback_affected("Modified {} task.", "Modified {} tasks.", count);
   return rc;
 }
 
@@ -139,8 +140,8 @@ void CmdModify::checkConsistency(Task& before, Task& after) {
 
   if (before.is_pending() && after.is_pending() && (before.get("end") == "") &&
       (after.get("end") != ""))
-    throw ::format("Could not modify task {1}. You cannot set an end date on a pending task.",
-                 before.identifier(true));
+    throw std::format("Could not modify task {}. You cannot set an end date on a pending task.",
+                      before.identifier(true));
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -150,7 +151,7 @@ int CmdModify::modifyAndUpdate(Task& before, Task& after,
   auto count = 1;
 
   updateRecurrenceMask(after);
-  feedback_affected("Modifying task {1} '{2}'.", after);
+  feedback_affected("Modifying task {} '{}'.", after);
   feedback_unblocked(after);
   Context::getContext().tdb2.modify(after);
   if (Context::getContext().verbose("project") && projectChanges)

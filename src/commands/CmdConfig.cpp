@@ -34,6 +34,7 @@
 #include <shared.h>
 
 #include <algorithm>
+#include <format>
 #include <sstream>
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -74,8 +75,9 @@ bool CmdConfig::setConfigVariable(const std::string& name, const std::string& va
     if (pos == 0) {
       found = true;
       if (!confirmation ||
-          confirm(::format("Are you sure you want to change the value of '{1}' from '{2}' to '{3}'?",
-                         name, Context::getContext().config.get(name), value))) {
+          confirm(
+              std::format("Are you sure you want to change the value of '{}' from '{}' to '{}'?",
+                          name, Context::getContext().config.get(name), value))) {
         auto new_line = line.substr(0, pos + name.length() + 1) + json::encode(value);
 
         // Preserve the comment
@@ -89,16 +91,16 @@ bool CmdConfig::setConfigVariable(const std::string& name, const std::string& va
   }
 
   // Not found, so append instead.
-  if (!found &&
-      (!confirmation ||
-       confirm(::format("Are you sure you want to add '{1}' with a value of '{2}'?", name, value)))) {
+  if (!found && (!confirmation ||
+                 confirm(std::format("Are you sure you want to add '{}' with a value of '{}'?",
+                                     name, value)))) {
     contents.push_back(name + '=' + json::encode(value));
     change = true;
   }
 
   if (change)
     if (!File::write(Context::getContext().config.file(), contents))
-      throw ::format("Could not write to '{1}'.", Context::getContext().config.file());
+      throw std::format("Could not write to '{}'.", Context::getContext().config.file());
 
   return change;
 }
@@ -125,7 +127,7 @@ int CmdConfig::unsetConfigVariable(const std::string& name, bool confirmation /*
       found = true;
 
       // Remove name
-      if (!confirmation || confirm(::format("Are you sure you want to remove '{1}'?", name))) {
+      if (!confirmation || confirm(std::format("Are you sure you want to remove '{}'?", name))) {
         // vector::erase method returns a valid iterator to the next object
         line = contents.erase(line);
         lineDeleted = true;
@@ -138,7 +140,7 @@ int CmdConfig::unsetConfigVariable(const std::string& name, bool confirmation /*
 
   if (change)
     if (!File::write(Context::getContext().config.file(), contents))
-      throw ::format("Could not write to '{1}'.", Context::getContext().config.file());
+      throw std::format("Could not write to '{}'.", Context::getContext().config.file());
 
   if (change && found)
     return 0;
@@ -192,12 +194,12 @@ int CmdConfig::execute(not_null<styled_text*> output) {
         } else if (rc == 1)
           found = true;
 
-        if (!found) throw ::format("No entry named '{1}' found.", name);
+        if (!found) throw std::format("No entry named '{}' found.", name);
       }
 
       // Show feedback depending on whether .taskrc has been rewritten
       if (change) {
-        out << ::format("Config file {1} modified.", Context::getContext().config.file()) << '\n';
+        out << std::format("Config file {} modified.", Context::getContext().config.file()) << '\n';
       } else
         out << "No changes made.\n";
     } else

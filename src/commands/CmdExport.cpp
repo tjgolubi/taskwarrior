@@ -35,6 +35,8 @@
 #include <shared.h>
 #include <sort.h>
 
+#include <format>
+
 ////////////////////////////////////////////////////////////////////////////////
 CmdExport::CmdExport() {
   _keyword = "export";
@@ -69,7 +71,7 @@ int CmdExport::execute(not_null<styled_text*> output) {
     }
 
     if (selectedReport.empty()) {
-      throw ::format("Unable to find report that matches '{1}'.", words[0]);
+      throw std::format("Unable to find report that matches '{}'.", words[0]);
     }
   }
 

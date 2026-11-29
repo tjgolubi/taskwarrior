@@ -34,6 +34,8 @@
 #include <format.h>
 #include <shared.h>
 
+#include <format>
+
 ////////////////////////////////////////////////////////////////////////////////
 CmdPurge::CmdPurge() {
   _keyword = "purge";
@@ -93,8 +95,8 @@ void CmdPurge::handleChildren(Task& task, std::vector<Task>& tasks) {
     if (child.get("parent") == uuid) {
       if (child.getStatus() != Task::deleted)
         // In case any child task is not deleted, bail out
-        throw ::format(
-            "Task '{1}' is a recurrence template. Its child task {2} must be deleted before it can "
+        throw std::format(
+            "Task '{}' is a recurrence template. Its child task {} must be deleted before it can "
             "be purged.",
             task.get("description"), child.identifier(true));
       else
@@ -106,8 +108,8 @@ void CmdPurge::handleChildren(Task& task, std::vector<Task>& tasks) {
   if (children.empty()) return;
 
   // Ask for confirmation to purge them, if needed
-  std::string question = ::format(
-      "Task '{1}' is a recurrence template. All its {2} deleted children tasks will be purged as "
+  std::string question = std::format(
+      "Task '{}' is a recurrence template. All its {} deleted children tasks will be purged as "
       "well. Continue?",
       task.get("description"), children.size());
 
@@ -146,8 +148,8 @@ int CmdPurge::execute(not_null<styled_text*>) {
       matched_deleted = true;
 
       std::string question;
-      question = ::format("Permanently remove task {1} '{2}'?", task.identifier(true),
-                        task.get("description"));
+      question = std::format("Permanently remove task {} '{}'?", task.identifier(true),
+                             task.get("description"));
 
       if (permission(question, filtered.size())) handleRelations(task, tasks);
     }
@@ -162,7 +164,7 @@ int CmdPurge::execute(not_null<styled_text*>) {
     Context::getContext().footnote(
         "No deleted tasks specified. Maybe you forgot to delete tasks first?");
 
-  feedback_affected(tasks.size() == 1 ? "Purged {1} task." : "Purged {1} tasks.", tasks.size());
+  feedback_affected("Purged {} task.", "Purged {} tasks.", tasks.size());
   return rc;
 }
 

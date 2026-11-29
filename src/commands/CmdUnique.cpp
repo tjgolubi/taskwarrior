@@ -32,6 +32,7 @@
 #include <Filter.h>
 #include <format.h>
 
+#include <format>
 #include <set>
 #include <string>
 
@@ -78,7 +79,7 @@ int CmdUnique::execute(not_null<styled_text*> output) {
       values.insert(task.get(canonical));
     } else if (canonical == "id" && task.getStatus() != Task::deleted &&
                task.getStatus() != Task::completed) {
-      values.insert(::format(task.id));
+      values.insert(std::format("{}", task.id));
     }
   }
 

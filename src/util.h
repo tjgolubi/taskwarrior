@@ -32,6 +32,8 @@
 
 #include <sys/types.h>
 
+#include <cmath>
+#include <concepts>
 #include <string>
 #include <vector>
 #if defined(FREEBSD) || defined(OPENBSD)
@@ -58,6 +60,17 @@ bool nontrivial(const std::string&);
 const char* optionalBlankLine();
 void setHeaderUnderline(Table&);
 bool extractLongInteger(const std::string&, long&);
+
+// Keep the report columns' width-based rounding for positive fractions.
+template <std::floating_point T>
+T round_for_report(T value, int width) {
+  if (value > 0 && value < 1) {
+    double factor = 1;
+    for (int i = 2; i < width; ++i) factor *= 10;
+    return static_cast<T>(std::round(static_cast<T>(value * factor)) / factor);
+  }
+  return value;
+}
 
 #endif
 ////////////////////////////////////////////////////////////////////////////////

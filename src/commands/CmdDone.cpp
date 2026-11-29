@@ -37,6 +37,7 @@
 #include <recur.h>
 #include <util.h>
 
+#include <format>
 #include <iostream>
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -73,7 +74,7 @@ int CmdDone::execute(not_null<styled_text*>) {
   std::map<std::string, std::string> projectChanges;
 
   if (filtered.size() > 1) {
-    feedback_affected("This command will alter {1} tasks.", filtered.size());
+    feedback_affected("This command will alter {} tasks.", filtered.size());
   }
 
   std::vector<Task> modified;
@@ -83,7 +84,7 @@ int CmdDone::execute(not_null<styled_text*>) {
     if (task.is_open()) {
       // Complete the specified task.
       std::string question =
-          ::format("Complete task {1} '{2}'?", task.identifier(true), task.get("description"));
+          std::format("Complete task {} '{}'?", task.identifier(true), task.get("description"));
 
       task.modify(Task::modAnnotate);
       task.setStatus(Task::completed);
@@ -100,7 +101,7 @@ int CmdDone::execute(not_null<styled_text*>) {
         updateRecurrenceMask(task);
         Context::getContext().tdb2.modify(task);
         ++count;
-        feedback_affected("Completed task {1} '{2}'.", task);
+        feedback_affected("Completed task {} '{}'.", task);
         feedback_unblocked(task);
         dependencyChainOnComplete(task);
         if (Context::getContext().verbose("project"))
@@ -114,8 +115,8 @@ int CmdDone::execute(not_null<styled_text*>) {
         if (_permission_quit) break;
       }
     } else {
-      std::cout << ::format("Task {1} '{2}' is neither pending nor waiting.", task.identifier(true),
-                          task.get("description"))
+      std::cout << std::format("Task {} '{}' is neither pending nor waiting.",
+                               task.identifier(true), task.get("description"))
                 << '\n';
       rc = 1;
     }
@@ -127,7 +128,7 @@ int CmdDone::execute(not_null<styled_text*>) {
   for (const auto& change : projectChanges)
     if (change.first != "") Context::getContext().footnote(change.second);
 
-  feedback_affected(count == 1 ? "Completed {1} task." : "Completed {1} tasks.", count);
+  feedback_affected("Completed {} task.", "Completed {} tasks.", count);
   return rc;
 }
 

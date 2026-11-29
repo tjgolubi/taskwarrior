@@ -33,6 +33,7 @@
 #include <Lexer.h>
 #include <format.h>
 
+#include <format>
 #include <sstream>
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -66,7 +67,7 @@ int CmdUrgency::execute(not_null<styled_text*> output) {
   // Display urgency for the selected tasks.
   std::stringstream out;
   for (auto& task : filtered) {
-    out << ::format("task {1} urgency {2}", task.identifier(), task.urgency()) << '\n';
+    out << std::format("task {} urgency {:.6g}", task.identifier(), task.urgency()) << '\n';
   }
 
   *output = out.str();

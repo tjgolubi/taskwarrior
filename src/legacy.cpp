@@ -30,9 +30,10 @@
 #include <Context.h>
 #include <format.h>
 
+#include <format>
 #include <sstream>
 
-#define STRING_LEGACY_PRIORITY "Legacy attribute found.  Please change '{1}' to '{2}'."
+#define STRING_LEGACY_PRIORITY "Legacy attribute found.  Please change '{}' to '{}'."
 
 ////////////////////////////////////////////////////////////////////////////////
 void legacyColumnMap(std::string& name) {
@@ -55,7 +56,7 @@ void legacyColumnMap(std::string& name) {
   // If a legacy column was used, complain about it, but modify it anyway.
   auto found = legacyMap.find(name);
   if (found != legacyMap.end()) {
-    Context::getContext().footnote(::format(STRING_LEGACY_PRIORITY, name, found->second));
+    Context::getContext().footnote(std::format(STRING_LEGACY_PRIORITY, name, found->second));
     name = found->second;
   }
 }
@@ -81,7 +82,7 @@ void legacySortColumnMap(std::string& name) {
   // If a legacy column was used, complain about it, but modify it anyway.
   auto found = legacyMap.find(name);
   if (found != legacyMap.end()) {
-    Context::getContext().footnote(::format(STRING_LEGACY_PRIORITY, name, found->second));
+    Context::getContext().footnote(std::format(STRING_LEGACY_PRIORITY, name, found->second));
     name = found->second;
   }
 }

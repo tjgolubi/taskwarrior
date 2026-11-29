@@ -37,6 +37,7 @@
 #include <recur.h>
 #include <util.h>
 
+#include <format>
 #include <iostream>
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -73,7 +74,7 @@ int CmdStart::execute(not_null<styled_text*>) {
   std::map<std::string, std::string> projectChanges;
 
   if (filtered.size() > 1) {
-    feedback_affected("This command will alter {1} tasks.", filtered.size());
+    feedback_affected("This command will alter {} tasks.", filtered.size());
   }
 
   std::vector<Task> modified;
@@ -83,7 +84,7 @@ int CmdStart::execute(not_null<styled_text*>) {
 
       // Start the specified task.
       std::string question =
-          ::format("Start task {1} '{2}'?", task.identifier(true), task.get("description"));
+          std::format("Start task {} '{}'?", task.identifier(true), task.get("description"));
       task.setAsNow("start");
 
       Task::status status = task.getStatus();
@@ -100,7 +101,7 @@ int CmdStart::execute(not_null<styled_text*>) {
         updateRecurrenceMask(task);
         Context::getContext().tdb2.modify(task);
         ++count;
-        feedback_affected("Starting task {1} '{2}'.", task);
+        feedback_affected("Starting task {} '{}'.", task);
         dependencyChainOnStart(task);
         if (Context::getContext().verbose("project"))
           projectChanges[task.get("project")] = onProjectChange(task, false);
@@ -113,7 +114,7 @@ int CmdStart::execute(not_null<styled_text*>) {
         if (_permission_quit) break;
       }
     } else {
-      std::cout << ::format("Task {1} '{2}' already started.", task.id, task.get("description"))
+      std::cout << std::format("Task {} '{}' already started.", task.id, task.get("description"))
                 << '\n';
       rc = 1;
     }
@@ -125,7 +126,7 @@ int CmdStart::execute(not_null<styled_text*>) {
   for (auto& change : projectChanges)
     if (change.first != "") Context::getContext().footnote(change.second);
 
-  feedback_affected(count == 1 ? "Started {1} task." : "Started {1} tasks.", count);
+  feedback_affected("Started {} task.", "Started {} tasks.", count);
   return rc;
 }
 

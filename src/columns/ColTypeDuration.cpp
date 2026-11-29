@@ -34,6 +34,8 @@
 #include <Variant.h>
 #include <format.h>
 
+#include <format>
+
 ////////////////////////////////////////////////////////////////////////////////
 ColumnTypeDuration::ColumnTypeDuration() { _type = "duration"; }
 
@@ -63,7 +65,7 @@ void ColumnTypeDuration::modify(Task& task, const std::string& value) {
                                 value + '\'');
     task.set(_name, evaluatedValue);
   } else
-    throw ::format("The duration value '{1}' is not supported.", value);
+    throw std::format("The duration value '{}' is not supported.", value);
 }
 
 ////////////////////////////////////////////////////////////////////////////////

@@ -39,6 +39,7 @@
 
 #include <tjg/color.hpp>
 
+#include <format>
 #include <sstream>
 
 #define STRING_CMD_HISTORY_YEAR "Year"
@@ -115,19 +116,19 @@ void CmdHistoryBase<HistoryStrategy>::outputGraphical(styled_text& output) {
       if (Context::getContext().color()) {
         std::string aBar;
         if (addedGroup[i.first]) {
-          aBar = ::format(addedGroup[i.first]);
+          aBar = std::format("{}", addedGroup[i.first]);
           while (aBar.length() < addedBar) aBar = ' ' + aBar;
         }
 
         std::string cBar;
         if (completedGroup[i.first]) {
-          cBar = ::format(completedGroup[i.first]);
+          cBar = std::format("{}", completedGroup[i.first]);
           while (cBar.length() < completedBar) cBar = ' ' + cBar;
         }
 
         std::string dBar;
         if (deletedGroup[i.first]) {
-          dBar = ::format(deletedGroup[i.first]);
+          dBar = std::format("{}", deletedGroup[i.first]);
           while (dBar.length() < deletedBar) dBar = ' ' + dBar;
         }
 
