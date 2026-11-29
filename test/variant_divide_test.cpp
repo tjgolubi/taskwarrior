@@ -306,7 +306,8 @@ int TEST_NAME(int, char**) {
   t.is(v55.type(), Variant::type_real, "1200 / 1200 --> real");
   t.is(v55.get_real(), 1.0, "1200 / 1200 --> 1.0");
   t.is((v5 / v52).get_real(), 3.14136, EPSILON, "1200 / 382 --> 3.14136");
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

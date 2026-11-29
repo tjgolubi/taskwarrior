@@ -89,7 +89,8 @@ int TEST_NAME(int, char**) {
   v = dom.get("missing");
   t.is(v.get_string(), "", "DOM get 'missing' --> ''");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

@@ -97,7 +97,8 @@ int TEST_NAME(int, char**) {
   t.ok(!checked_add_datetime(dt, 0x100000000).has_value(), "delta > 32bit");
   t.ok(!checked_add_datetime(max, 1).has_value(), "huge base time");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

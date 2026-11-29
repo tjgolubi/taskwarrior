@@ -128,7 +128,8 @@ int TEST_NAME(int, char**) {
   unlink("./undo.data");
   unlink("./backlog.data");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

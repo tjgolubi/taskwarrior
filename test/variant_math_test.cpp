@@ -42,7 +42,8 @@ int TEST_NAME(int, char**) {
   v0.sqrt();
   t.is(v0.get_real(), 3.1622, EPSILON, "math sqrt 10 -> 3.1622");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

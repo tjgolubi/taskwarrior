@@ -197,7 +197,8 @@ int TEST_NAME(int, char**) {
   t.is(v57.type(), Variant::type_boolean, "'2009-02-13' == 1234522800 --> boolean");
   t.is(v57.get_bool(), true, "'2009-02-13' == 1234522800 --> true");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

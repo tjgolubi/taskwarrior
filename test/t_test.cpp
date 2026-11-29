@@ -164,7 +164,8 @@ int TEST_NAME(int, char**) {
           R"({"description":"DESC","entry":"20130602T224000Z","tags":["tag1","tag2"]})",
           "JSON good");
 
-  return 0;
+  test.print_results();
+  return !test.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

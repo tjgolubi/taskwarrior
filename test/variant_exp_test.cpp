@@ -325,7 +325,8 @@ int TEST_NAME(int, char**) {
     t.pass("1200 ^ 1200 --> error");
   }
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

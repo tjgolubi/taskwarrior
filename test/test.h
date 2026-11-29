@@ -24,47 +24,72 @@
 //
 ////////////////////////////////////////////////////////////////////////////////
 
-#ifndef INCLUDED_UNITTEST
-#define INCLUDED_UNITTEST
+#pragma once
 
 #include <string>
+#include <string_view>
+#include <functional>
 
 class UnitTest {
+ private:
+  int _planned = 0;
+  int _counter = 0;
+  int _passed  = 0;
+  int _failed  = 0;
+  int _skipped = 0;
+
  public:
-  UnitTest();
-  UnitTest(int);
-  ~UnitTest();
+  using fail_fn = std::function<std::string()>;
 
-  void plan(int);
-  void planMore(int);
-  void ok(bool, const std::string&, bool expfail = false);
-  void notok(bool, const std::string&, bool expfail = false);
-  void is(bool, bool, const std::string&, bool expfail = false);
-  void is(size_t, size_t, const std::string&, bool expfail = false);
-  void is(int, int, const std::string&, bool expfail = false);
-  void is(double, double, const std::string&, bool expfail = false);
-  void is(double, double, double, const std::string&, bool expfail = false);
-  void is(unsigned char, unsigned char, const std::string&, bool expfail = false);
-  void is(const std::string&, const std::string&, const std::string&, bool expfail = false);
-  void is(const char*, const char*, const std::string&, bool expfail = false);
-  void diag(const std::string&);
-  void pass(const std::string&);
-  void fail(const std::string&);
-  void skip(const std::string&);
+  UnitTest() = default;
+  UnitTest(const UnitTest&) = default;
+  ~UnitTest() = default;
 
- private:
-  std::string red(const std::string&);
-  std::string green(const std::string&);
-  std::string yellow(const std::string&);
+  explicit UnitTest(int);
 
- private:
-  int _planned;
-  int _counter;
-  int _passed;
-  int _failed;
-  int _skipped;
-};
+  bool success() { return (_failed == 0); }
 
-#endif
+  void plan(int planned) { *this = UnitTest{planned}; }
+  void planMore(int planned);
+
+private:
+
+  template<typename T>
+  void compare(const T& actual, const T& expect,
+               std::string_view name, bool expfail);
+
+public:
+  void ok(bool condition, std::string_view name, bool expfail = false,
+          fail_fn on_fail = {});
+
+  void notok(bool condition, std::string_view name, bool expfail = false)
+  { ok(!condition, name, expfail); }
+
+  void is(bool actual, bool expect, std::string_view name,
+          bool expfail = false);
+  void is(std::size_t actual, std::size_t expect, std::string_view name,
+          bool expfail = false);
+  void is(int actual, int expect, std::string_view name,
+          bool expfail = false);
+  void is(double actual, double expect, std::string_view name,
+          bool expfail = false);
+  void is(double actual, double expect, double tolerance, std::string_view name,
+          bool expfail = false);
+  void is(unsigned char actual, unsigned char expect, std::string_view name,
+          bool expfail = false);
+  void is(std::string_view actual, std::string_view expect, std::string_view name,
+          bool expfail = false);
+
+  void is(const char* actual, const char* expect, std::string_view name,
+          bool expfail = false)
+  { is(std::string_view{actual}, std::string_view{expect}, name, expfail); }
+
+  void diag(std::string_view name);
+  void pass(std::string_view name);
+  void fail(std::string_view name);
+  void skip(std::string_view name);
+
+  void print_results();
+}; // UnitTest
 
 ////////////////////////////////////////////////////////////////////////////////

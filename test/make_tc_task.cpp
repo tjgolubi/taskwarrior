@@ -30,27 +30,26 @@
 #include <CmdInfo.h>
 #include <stdlib.h>
 #include <taskchampion-cpp/lib.h>
-#include <test.h>
 #include <util.h>
 
-#include <iostream>
+#include <print>
 
 namespace {
 
 ////////////////////////////////////////////////////////////////////////////////
 int usage() {
-  std::cerr << "USAGE: make_tc_task DATADIR KEY=VALUE ..\n";
+  std::println(stderr, "USAGE: make_tc_task DATADIR KEY=VALUE ..");
   return 1;
 }
 
-}  // namespace
+} // local
 
 ////////////////////////////////////////////////////////////////////////////////
-int main(int argc, char** argv) {
-  if (!--argc) {
+int main(int argc, const char* argv[]) {
+  if (!--argc)
     return usage();
-  }
-  char* datadir = *++argv;
+
+  auto datadir = *++argv;
 
   auto replica = tc::new_replica_on_disk(datadir, /*create_if_missing=*/true, /*read_write=*/true);
   auto uuid = tc::uuid_v4();
@@ -58,18 +57,17 @@ int main(int argc, char** argv) {
   auto task = tc::create_task(uuid, operations);
 
   while (--argc) {
-    std::string arg = *++argv;
-    size_t eq_idx = arg.find('=');
-    if (eq_idx == std::string::npos) {
+    auto arg = std::string{*++argv};
+    std::size_t eq_idx = arg.find('=');
+    if (eq_idx == std::string::npos)
       return usage();
-    }
-    std::string property = arg.substr(0, eq_idx);
-    std::string value = arg.substr(eq_idx + 1);
+    auto property = arg.substr(0, eq_idx);
+    auto value    = arg.substr(eq_idx + 1);
     task->update(property, value, operations);
   }
   replica->commit_operations(std::move(operations));
 
-  std::cout << static_cast<std::string>(uuid.to_string()) << "\n";
+  std::println("{}", std::string{uuid.to_string()});
   return 0;
 }
 

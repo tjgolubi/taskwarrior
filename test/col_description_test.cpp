@@ -167,5 +167,6 @@ int TEST_NAME(int, char**) {
     test.ok(lines == item.expected, item.name + ": oneline renders at measured width");
   }
 
-  return 0;
+  test.print_results();
+  return !test.success();
 }

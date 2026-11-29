@@ -154,7 +154,8 @@ int TEST_NAME(int, char**) {
          "error message contains sqlite text");
   }
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

@@ -1016,7 +1016,8 @@ int TEST_NAME(int, char**) {
   t.is(Lexer::trim("  \t xxx \t  "), "\t xxx \t", R"(Lexer::trim '  \t xxx \t  ' -> '\t xxx \t')");
   t.is(Lexer::trim("  \t xxx \t  ", " \t"), "xxx", "Lexer::trim '  \\t xxx \\t  ' -> 'xxx'");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////
