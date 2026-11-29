@@ -98,11 +98,11 @@ int TEST_NAME(int, char**) {
     t.is((int)completed.size(), 0, "TDB2 after set, 0 completed tasks");
     t.is((int)num_reverts_possible, 1, "TDB2 after set, 1 revert possible");
 
-    // At this point, there may be 8 or 9 local changes, depending on whether
-    // the `modified` property changed between the `add` and `modify`
-    // invocation. That only happens if the clock ticks over to the next second
-    // between those invocations.
-    t.ok(num_local_changes == 8 || num_local_changes == 9, "TDB2 after set, 8 or 9 local changes");
+    // The description update also makes TaskChampion record a modified timestamp.
+    // Taskwarrior records its own modified update if the second has changed
+    // since add(), bringing the total from 9 to 10.
+    t.ok(num_local_changes == 9 || num_local_changes == 10,
+         "TDB2 after set, 9 or 10 local changes");
 
     // Reset for reuse.
     cleardb();
