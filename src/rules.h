@@ -38,10 +38,8 @@
 
 void initializeColorRules();
 void autoColorize(Task& task, Color& c);
-std::string colorizeHeader(const std::string& input);
+Color messageStyle(const std::string& name);
 std::string colorizeFootnote(const std::string& input);
-std::string colorizeError(const std::string& input);
-std::string colorizeDebug(const std::string& input);
 
 #endif
 

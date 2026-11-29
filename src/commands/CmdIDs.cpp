@@ -33,7 +33,10 @@
 #include <shared.h>
 
 #include <algorithm>
+#include <tjg/color.hpp>
 #include <sstream>
+
+namespace clr = tjg::color;
 
 std::string zshColonReplacement = ",";
 
@@ -92,22 +95,22 @@ std::string CmdIDs::compressIds(const std::vector<int>& ids) {
 
   for (unsigned int i = 0; i < ids.size(); ++i) {
     if (i + 1 == ids.size()) {
-      if (result.str().length()) result << ' ';
+      if (result.str().length()) clr::print(result, " ");
 
       if (range_start < range_end)
-        result << ids[range_start] << '-' << ids[range_end];
+        clr::print(result, "{}-{}", ids[range_start], ids[range_end]);
       else
-        result << ids[range_start];
+        clr::print(result, "{}", ids[range_start]);
     } else {
       if (ids[range_end] + 1 == ids[i + 1]) {
         ++range_end;
       } else {
-        if (result.str().length()) result << ' ';
+        if (result.str().length()) clr::print(result, " ");
 
         if (range_start < range_end)
-          result << ids[range_start] << '-' << ids[range_end];
+          clr::print(result, "{}-{}", ids[range_start], ids[range_end]);
         else
-          result << ids[range_start];
+          clr::print(result, "{}", ids[range_start]);
 
         range_start = range_end = i + 1;
       }
@@ -178,8 +181,8 @@ int CmdZshCompletionIds::execute(not_null<styled_text*> output) {
   std::stringstream out;
   for (auto& task : filtered)
     if (task.getStatus() != Task::deleted && task.getStatus() != Task::completed)
-      out << task.id << ':' << str_replace(task.get("description"), ":", zshColonReplacement)
-          << '\n';
+      clr::println(out, "{}:{}", task.id,
+                   str_replace(task.get("description"), ":", zshColonReplacement));
 
   *output = out.str();
 
@@ -280,8 +283,8 @@ int CmdZshCompletionUuids::execute(not_null<styled_text*> output) {
 
   std::stringstream out;
   for (auto& task : filtered)
-    out << task.get("uuid") << ':' << str_replace(task.get("description"), ":", zshColonReplacement)
-        << '\n';
+    clr::println(out, "{}:{}", task.get("uuid"),
+                 str_replace(task.get("description"), ":", zshColonReplacement));
 
   *output = out.str();
 

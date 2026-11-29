@@ -43,6 +43,8 @@
 #include <vector>
 #include <print>
 
+namespace clr = tjg::color;
+
 #define STRING_CMD_SHOW_DIFFER_COLOR "These are highlighted in {} above."
 #define STRING_CMD_SHOW_CONFIG_ERROR \
   "Configuration error: {} contains an unrecognized value '{}'."
@@ -333,38 +335,38 @@ int CmdShow::execute(not_null<styled_text*> output) {
     }
   }
 
-  out << '\n'
-      << view.render() << (view.rows() == 0 ? "No matching configuration variables." : "")
-      << (view.rows() == 0 ? "\n\n" : "\n");
+  clr::print(out, "\n{}{}{}", view.render(),
+             (view.rows() == 0 ? "No matching configuration variables." : ""),
+             (view.rows() == 0 ? "\n\n" : "\n"));
 
   if (issue_warning) {
-    out << "Some of your .taskrc variables differ from the default values.\n";
+    clr::println(out, "Some of your .taskrc variables differ from the default values.");
 
     if (Context::getContext().color() && !warning.empty())
-      tjg::color::print(out, Color{}, "  " STRING_CMD_SHOW_DIFFER_COLOR "\n\n",
-                        tjg::color::styled("color", warning));
+      clr::print(out, Color{}, "  " STRING_CMD_SHOW_DIFFER_COLOR "\n\n",
+                 clr::styled("color", warning));
   }
 
   // Display the unrecognized variables.
   if (issue_error) {
-    out << "Your .taskrc file contains these unrecognized variables:\n";
+    clr::println(out, "Your .taskrc file contains these unrecognized variables:");
 
-    for (auto& i : unrecognized) out << "  " << i << '\n';
+    for (auto& i : unrecognized) clr::println(out, "  {}", i);
 
     if (std::any_of(unrecognized.begin(), unrecognized.end(),
                     [](const std::string& i) { return i.substr(0, 12) == "urgency.uda."; }))
-      out << "urgency.uda.<name> coefficients only apply to UDAs. For tags, use "
-             "urgency.user.tag.<tag>.coefficient.\n";
+      clr::println(out,
+                   "urgency.uda.<name> coefficients only apply to UDAs. For tags, use "
+                   "urgency.user.tag.<tag>.coefficient.");
 
     if (Context::getContext().color() && !error.empty())
-      tjg::color::print(out, Color{}, "\n" STRING_CMD_SHOW_DIFFER_COLOR,
-                        tjg::color::styled("color", error));
+      clr::print(out, Color{}, "\n" STRING_CMD_SHOW_DIFFER_COLOR, clr::styled("color", error));
 
-    out << "\n\n";
+    clr::println(out, "\n");
   }
 
-  out << legacyCheckForDeprecatedVariables();
-  out << legacyCheckForDeprecatedColumns();
+  clr::print(out, "{}", legacyCheckForDeprecatedVariables());
+  clr::print(out, "{}", legacyCheckForDeprecatedColumns());
 
   // TODO Check for referenced but missing theme files.
   // TODO Check for referenced but missing string files.
@@ -372,28 +374,29 @@ int CmdShow::execute(not_null<styled_text*> output) {
   // Check for bad values in rc.calendar.details.
   std::string calendardetails = Context::getContext().config.get("calendar.details");
   if (calendardetails != "full" && calendardetails != "sparse" && calendardetails != "none")
-    std::println(out, STRING_CMD_SHOW_CONFIG_ERROR, "calendar.details", calendardetails);
+    clr::println(out, STRING_CMD_SHOW_CONFIG_ERROR, "calendar.details", calendardetails);
 
   // Check for bad values in rc.calendar.holidays.
   std::string calendarholidays = Context::getContext().config.get("calendar.holidays");
   if (calendarholidays != "full" && calendarholidays != "sparse" && calendarholidays != "none")
-    std::println(out, STRING_CMD_SHOW_CONFIG_ERROR, "calendar.holidays", calendarholidays);
+    clr::println(out, STRING_CMD_SHOW_CONFIG_ERROR, "calendar.holidays", calendarholidays);
 
   // Verify installation.  This is mentioned in the documentation as the way
   // to ensure everything is properly installed.
 
   if (Context::getContext().config.size() == 0) {
-    out << "Configuration error: .taskrc contains no entries.\n";
+    clr::println(out, "Configuration error: .taskrc contains no entries.");
     rc = 1;
   } else {
     Directory location(Context::getContext().config.get("data.location"));
 
     if (location._data == "")
-      out << "Configuration error: data.location not specified in .taskrc file.\n";
+      clr::println(out, "Configuration error: data.location not specified in .taskrc file.");
 
     if (!location.exists())
-      out << "Configuration error: data.location contains a directory name that doesn't exist, or "
-             "is unreadable.\n";
+      clr::println(out,
+                   "Configuration error: data.location contains a directory name that doesn't "
+                   "exist, or is unreadable.");
   }
 
   *output = out.str();
@@ -418,7 +421,7 @@ int CmdShowRaw::execute(not_null<styled_text*> output) {
 
   // Display them all.
   std::stringstream out;
-  for (auto& i : all) out << i << '=' << Context::getContext().config.get(i) << '\n';
+  for (auto& i : all) clr::println(out, "{}={}", i, Context::getContext().config.get(i));
 
   *output = out.str();
   return 0;

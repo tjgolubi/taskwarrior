@@ -33,8 +33,11 @@
 #include <Task.h>
 #include <shared.h>
 
+#include <tjg/color.hpp>
 #include <iostream>
 #include <sstream>
+
+namespace clr = tjg::color;
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdUndo::CmdUndo() {
@@ -60,7 +63,7 @@ int CmdUndo::execute(not_null<styled_text*>) {
     // Note that commit_reversed_operations rebuilds the working set, so that
     // need not be done here.
     if (!replica->commit_reversed_operations(std::move(undo_ops))) {
-      std::cout << "Could not undo: other operations have occurred.";
+      clr::print("Could not undo: other operations have occurred.");
     }
   }
   return 0;
@@ -76,11 +79,11 @@ bool CmdUndo::confirm_revert(const std::vector<Operation>& undo_ops) {
     }
   }
   if (ops_count == 0) {
-    std::cout << "No operations to undo.\n";
+    clr::println("No operations to undo.");
     return true;
   }
 
-  std::cout << "The following " << ops_count << " operations would be reverted:\n";
+  clr::println("The following {} operations would be reverted:", ops_count);
 
   Table view;
   if (Context::getContext().config.getBoolean("obfuscate")) view.obfuscate();
@@ -106,36 +109,35 @@ bool CmdUndo::confirm_revert(const std::vector<Operation>& undo_ops) {
     }
 
     if (op.is_create()) {
-      mods << "Create task\n";
+      clr::println(mods, "Create task");
     } else if (op.is_delete()) {
-      mods << "Delete (purge) task";
+      clr::print(mods, "Delete (purge) task");
     } else if (op.is_update()) {
       auto property = op.get_property();
       auto old_value = op.get_old_value();
       auto value = op.get_value();
       if (Task::isTagAttr(property)) {
         if (value && *value == "x") {
-          mods << "Add tag '" << Task::attr2Tag(property) << "'\n";
+          clr::println(mods, "Add tag '{}'", Task::attr2Tag(property));
           continue;
         } else if (!value && old_value && *old_value == "x") {
-          mods << "Remove tag '" << Task::attr2Tag(property) << "'\n";
+          clr::println(mods, "Remove tag '{}'", Task::attr2Tag(property));
           continue;
         }
       }
       if (old_value && value) {
-        mods << "Update property '" << property << "' from '" << *old_value << "' to '" << *value
-             << "'\n";
+        clr::println(mods, "Update property '{}' from '{}' to '{}'", property, *old_value, *value);
       } else if (old_value) {
-        mods << "Delete property '" << property << "' (was '" << *old_value << "')\n";
+        clr::println(mods, "Delete property '{}' (was '{}')", property, *old_value);
       } else if (value) {
-        mods << "Add property '" << property << "' with value '" << *value << "'\n";
+        clr::println(mods, "Add property '{}' with value '{}'", property, *value);
       }
     }
   }
   int row = view.addRow();
   view.set(row, 0, last_uuid);
   view.set(row, 1, mods.str());
-  std::cout << view.render() << "\n";
+  clr::println("{}", view.render());
 
   return !Context::getContext().config.getBoolean("confirmation") ||
          confirm(

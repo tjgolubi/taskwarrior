@@ -37,8 +37,11 @@
 #include <util.h>
 
 #include <algorithm>
+#include <tjg/color.hpp>
 #include <format>
 #include <sstream>
+
+namespace clr = tjg::color;
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdUDAs::CmdUDAs() {
@@ -110,12 +113,11 @@ int CmdUDAs::execute(not_null<styled_text*> output) {
       table.set(row, 5, count);
     }
 
-    out << optionalBlankLine() << table.render() << optionalBlankLine()
-        << (udas.size() == 1 ? std::format("{} UDA defined", udas.size())
-                             : std::format("{} UDAs defined", udas.size()))
-        << '\n';
+    clr::println(out, "{}{}{}{}", optionalBlankLine(), table.render(), optionalBlankLine(),
+                 (udas.size() == 1 ? std::format("{} UDA defined", udas.size())
+                                   : std::format("{} UDAs defined", udas.size())));
   } else {
-    out << "No UDAs defined.\n";
+    clr::println(out, "No UDAs defined.");
     rc = 1;
   }
 
@@ -139,10 +141,9 @@ int CmdUDAs::execute(not_null<styled_text*> output) {
       orphanTable.set(row, 1, o.second);
     }
 
-    out << optionalBlankLine() << orphanTable.render() << optionalBlankLine()
-        << (udas.size() == 1 ? std::format("{} Orphan UDA", orphans.size())
-                             : std::format("{} Orphan UDAs", orphans.size()))
-        << '\n';
+    clr::println(out, "{}{}{}{}", optionalBlankLine(), orphanTable.render(), optionalBlankLine(),
+                 (udas.size() == 1 ? std::format("{} Orphan UDA", orphans.size())
+                                   : std::format("{} Orphan UDAs", orphans.size())));
   }
 
   *output = out.str();

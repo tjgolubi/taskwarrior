@@ -38,6 +38,8 @@
 #include <map>
 #include <format>
 
+namespace clr = tjg::color;
+
 ////////////////////////////////////////////////////////////////////////////////
 // Supported operators, borrowed from C++, particularly the precedence.
 // Note: table is sorted by length of operator string, so searches match
@@ -704,8 +706,8 @@ bool Eval::identifyOperator(const std::string& op, char& type, unsigned int& pre
 
 ////////////////////////////////////////////////////////////////////////////////
 std::string Eval::dump(std::vector<std::pair<std::string, Lexer::Type>>& tokens) const {
-  using Gray  = tjg::color::gray;
-  using Cube  = tjg::color::cube;
+  using Gray = clr::gray;
+  using Cube = clr::cube;
   // Set up a color mapping.
   std::map<Lexer::Type, Color> color_map;
   color_map[Lexer::Type::op]         = Color{Gray{14}  , Gray{6}};
@@ -727,7 +729,7 @@ std::string Eval::dump(std::vector<std::pair<std::string, Lexer::Type>>& tokens)
     else
       c = Color{Cube{0,0,0}, Gray{6}};
 
-    output += tjg::color::wrap_sgr(c, i->first);
+    output += clr::wrap_sgr(c, i->first);
   }
 
   return output;

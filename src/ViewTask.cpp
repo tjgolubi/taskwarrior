@@ -37,6 +37,8 @@
 #include <numeric>
 #include <format>
 
+namespace clr = tjg::color;
+
 ////////////////////////////////////////////////////////////////////////////////
 ViewTask::ViewTask()
     : _width(0),
@@ -267,10 +269,12 @@ std::string ViewTask::render(std::vector<Task>& data, std::vector<int>& sequence
   std::string extra = std::string(_extra_padding, ' ');
   std::string intra = std::string(_intra_padding, ' ');
 
-  std::string extra_odd  = Context::getContext().color() ? tjg::color::wrap_sgr(_extra_odd , extra) : extra;
-  std::string extra_even = Context::getContext().color() ? tjg::color::wrap_sgr(_extra_even, extra) : extra;
-  std::string intra_odd  = Context::getContext().color() ? tjg::color::wrap_sgr(_intra_odd , intra) : intra;
-  std::string intra_even = Context::getContext().color() ? tjg::color::wrap_sgr(_intra_even, intra) : intra;
+  std::string extra_odd = Context::getContext().color() ? clr::wrap_sgr(_extra_odd, extra) : extra;
+  std::string extra_even =
+      Context::getContext().color() ? clr::wrap_sgr(_extra_even, extra) : extra;
+  std::string intra_odd = Context::getContext().color() ? clr::wrap_sgr(_intra_odd, intra) : intra;
+  std::string intra_even =
+      Context::getContext().color() ? clr::wrap_sgr(_intra_even, intra) : intra;
 
   std::string out;
   auto append = std::back_inserter(out);
@@ -282,7 +286,7 @@ std::string ViewTask::render(std::vector<Task>& data, std::vector<int>& sequence
       if (c) out += intra;
 
       if (headers[c].size() < max_lines - i)
-        tjg::color::format_to(append, _header, "{:{}}", "", widths[c]);
+        clr::format_to(append, _header, "{:{}}", "", widths[c]);
       else
         out += headers[c][i];
     }
@@ -348,7 +352,7 @@ std::string ViewTask::render(std::vector<Task>& data, std::vector<int>& sequence
       for (unsigned int c = 0; c < _columns.size(); ++c) {
         if (c) {
           if (!row_color.empty())
-            tjg::color::format_to(append, row_color, "{}", intra);
+            clr::format_to(append, row_color, "{}", intra);
           else
             out += (odd ? intra_odd : intra_even);
         }
@@ -356,7 +360,7 @@ std::string ViewTask::render(std::vector<Task>& data, std::vector<int>& sequence
         if (i < cells[c].size())
           out += cells[c][i];
         else
-          tjg::color::format_to(append, row_color, "{:{}}", "", widths[c]);
+          clr::format_to(append, row_color, "{:{}}", "", widths[c]);
       }
 
       out += (odd ? extra_odd : extra_even);

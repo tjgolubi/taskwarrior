@@ -37,6 +37,7 @@
 #include <recur.h>
 #include <util.h>
 
+#include <tjg/color.hpp>
 #include <format>
 #include <iostream>
 
@@ -110,14 +111,13 @@ int CmdDone::execute(not_null<styled_text*>) {
         // Save unmodified task for potential nagging later
         modified.push_back(before);
       } else {
-        std::cout << "Task not completed.\n";
+        tjg::color::println("Task not completed.");
         rc = 1;
         if (_permission_quit) break;
       }
     } else {
-      std::cout << std::format("Task {} '{}' is neither pending nor waiting.",
-                               task.identifier(true), task.get("description"))
-                << '\n';
+      tjg::color::println("Task {} '{}' is neither pending nor waiting.", task.identifier(true),
+                          task.get("description"));
       rc = 1;
     }
   }

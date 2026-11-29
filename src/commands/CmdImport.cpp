@@ -34,9 +34,12 @@
 #include <shared.h>
 #include <util.h>
 
+#include <tjg/color.hpp>
 #include <format>
 #include <iostream>
 #include <unordered_map>
+
+namespace clr = tjg::color;
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdImport::CmdImport() {
@@ -62,7 +65,7 @@ int CmdImport::execute(not_null<styled_text*>) {
   // Get filenames from command line arguments.
   auto words = Context::getContext().cli2.getWords();
   if (!words.size() || (words.size() == 1 && words[0] == "-")) {
-    std::cout << std::format("Importing '{}'\n", "STDIN");
+    clr::println("Importing '{}'", "STDIN");
 
     std::string json;
     std::string line;
@@ -75,7 +78,7 @@ int CmdImport::execute(not_null<styled_text*>) {
       File incoming(word);
       if (!incoming.exists()) throw std::format("File '{}' not found.", word);
 
-      std::cout << std::format("Importing '{}'\n", word);
+      clr::println("Importing '{}'", word);
 
       // Load the file.
       std::string json;
@@ -214,16 +217,16 @@ void CmdImport::importSingleTask(json::object* obj) {
       CmdModify modHelper;
       modHelper.checkConsistency(before, task);
       modHelper.modifyAndUpdate(before, task);
-      std::cout << " mod  ";
+      clr::print(" mod  ");
     } else {
-      std::cout << " skip ";
+      clr::print(" skip ");
     }
   } else {
     Context::getContext().tdb2.add(task);
-    std::cout << " add  ";
+    clr::print(" add  ");
   }
 
-  std::cout << task.get("uuid") << ' ' << task.get("description") << '\n';
+  clr::println("{} {}", task.get("uuid"), task.get("description"));
 }
 
 ////////////////////////////////////////////////////////////////////////////////

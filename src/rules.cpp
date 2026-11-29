@@ -277,11 +277,9 @@ void autoColorize(Task& task, Color& c) {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-std::string colorizeHeader(const std::string& input) {
-  namespace clr = tjg::color;
-  if (!gsColor["color.header"].empty())
-    return std::format("{}", clr::styled(input, gsColor["color.header"]));
-  return input;
+Color messageStyle(const std::string& name) {
+  const auto style = gsColor.find(name);
+  return style == gsColor.end() ? Color{} : style->second;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -289,22 +287,6 @@ std::string colorizeFootnote(const std::string& input) {
   namespace clr = tjg::color;
   if (!gsColor["color.footnote"].empty())
     return std::format("{}", clr::styled(input, gsColor["color.footnote"]));
-  return input;
-}
-
-////////////////////////////////////////////////////////////////////////////////
-std::string colorizeError(const std::string& input) {
-  namespace clr = tjg::color;
-  if (!gsColor["color.error"].empty())
-    return std::format("{}", styled(input, gsColor["color.error"]));
-  return input;
-}
-
-////////////////////////////////////////////////////////////////////////////////
-std::string colorizeDebug(const std::string& input) {
-  namespace clr = tjg::color;
-  if (!gsColor["color.debug"].empty())
-    return std::format("{}", clr::styled(input, gsColor["color.debug"]));
   return input;
 }
 

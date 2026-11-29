@@ -30,8 +30,11 @@
 #include <Context.h>
 #include <format.h>
 
+#include <tjg/color.hpp>
 #include <format>
 #include <sstream>
+
+namespace clr = tjg::color;
 
 #define STRING_LEGACY_PRIORITY "Legacy attribute found.  Please change '{}' to '{}'."
 
@@ -110,11 +113,11 @@ std::string legacyCheckForDeprecatedVariables() {
 
   std::stringstream out;
   if (deprecated.size()) {
-    out << "Your .taskrc file contains variables that are deprecated:\n";
+    clr::println(out, "Your .taskrc file contains variables that are deprecated:");
 
-    for (const auto& dep : deprecated) out << "  " << dep << "\n";
+    for (const auto& dep : deprecated) clr::println(out, "  {}", dep);
 
-    out << "\n";
+    clr::println(out, "");
   }
 
   return out.str();
@@ -135,16 +138,17 @@ std::string legacyCheckForDeprecatedColumns() {
   }
 
   std::stringstream out;
-  out << "\n";
+  clr::println(out, "");
 
   if (deprecated.size()) {
-    out << "Your .taskrc file contains reports with deprecated columns.  Please check for "
-           "entry_time, start_time or end_time in:\n";
+    clr::println(out,
+                 "Your .taskrc file contains reports with deprecated columns.  Please check for "
+                 "entry_time, start_time or end_time in:");
 
     for (const auto& dep : deprecated)
-      out << "  " << dep << "=" << Context::getContext().config.get(dep) << "\n";
+      clr::println(out, "  {}={}", dep, Context::getContext().config.get(dep));
 
-    out << "\n";
+    clr::println(out, "");
   }
 
   return out.str();

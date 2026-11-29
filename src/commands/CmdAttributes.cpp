@@ -32,6 +32,7 @@
 #include <Context.h>
 
 #include <algorithm>
+#include <tjg/color.hpp>
 #include <sstream>
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -57,7 +58,7 @@ int CmdZshAttributes::execute(not_null<styled_text*> output) {
   std::sort(columns.begin(), columns.end());
 
   std::stringstream out;
-  for (const auto& col : columns) out << col << ':' << col << '\n';
+  for (const auto& col : columns) tjg::color::println(out, "{}:{}", col, col);
 
   *output = out.str();
   return 0;

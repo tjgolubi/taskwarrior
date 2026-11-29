@@ -36,6 +36,7 @@
 #include <recur.h>
 #include <shared.h>
 
+#include <tjg/color.hpp>
 #include <format>
 #include <iostream>
 
@@ -152,14 +153,13 @@ int CmdDelete::execute(not_null<styled_text*>) {
           }
         }
       } else {
-        std::cout << "Task not deleted.\n";
+        tjg::color::println("Task not deleted.");
         rc = 1;
         if (_permission_quit) break;
       }
     } else {
-      std::cout << std::format("Task {} '{}' is not deletable.", task.identifier(true),
-                               task.get("description"))
-                << '\n';
+      tjg::color::println("Task {} '{}' is not deletable.", task.identifier(true),
+                          task.get("description"));
       rc = 1;
     }
   }

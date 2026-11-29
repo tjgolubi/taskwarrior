@@ -34,8 +34,11 @@
 #include <format.h>
 #include <util.h>
 
+#include <tjg/color.hpp>
 #include <format>
 #include <iostream>
+
+namespace clr = tjg::color;
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdDuplicate::CmdDuplicate() {
@@ -86,18 +89,15 @@ int CmdDuplicate::execute(not_null<styled_text*>) {
       dup.remove("recur");
       dup.remove("until");
       dup.remove("imask");
-      std::cout << std::format("Note: task {} was a recurring task.  The duplicated task is not.",
-                               task.identifier())
-                << '\n';
+      clr::println("Note: task {} was a recurring task.  The duplicated task is not.",
+                   task.identifier());
     }
 
     // When duplicating a parent task, create a new parent task.
     else if (dup.getStatus() == Task::recurring) {
       dup.remove("mask");
-      std::cout << std::format(
-                       "Note: task {} was a parent recurring task.  The duplicated task is too.",
-                       task.identifier())
-                << '\n';
+      clr::println("Note: task {} was a parent recurring task.  The duplicated task is too.",
+                   task.identifier());
     }
 
     dup.setStatus(Task::pending);  // Does not inherit status.
@@ -114,15 +114,15 @@ int CmdDuplicate::execute(not_null<styled_text*>) {
 
       auto status = dup.getStatus();
       if (Context::getContext().verbose("new-id") && dup.is_open())
-        std::cout << std::format("Created task {}.\n", dup.id);
+        clr::println("Created task {}.", dup.id);
 
       else if (Context::getContext().verbose("new-uuid") && status != Task::recurring)
-        std::cout << std::format("Created task {}.\n", dup.get("uuid"));
+        clr::println("Created task {}.", dup.get("uuid"));
 
       if (Context::getContext().verbose("project"))
         projectChanges[task.get("project")] = onProjectChange(task);
     } else {
-      std::cout << "Task not duplicated.\n";
+      clr::println("Task not duplicated.");
       rc = 1;
       if (_permission_quit) break;
     }

@@ -48,6 +48,8 @@
 #include <commit.h>
 #endif
 
+namespace clr = tjg::color;
+
 ////////////////////////////////////////////////////////////////////////////////
 CmdDiagnostics::CmdDiagnostics() {
   _keyword = "diagnostics";
@@ -70,7 +72,7 @@ CmdDiagnostics::CmdDiagnostics() {
 // Although this will change over time, initially this command will answer the
 // kind of questions we always have to ask whenever something is wrong.
 int CmdDiagnostics::execute(not_null<styled_text*> output) {
-  auto bold = tjg::color::bold(Context::getContext().color());
+  auto bold = clr::bold(Context::getContext().color());
 
   styled_text report;
   std::stringstream out;
@@ -78,99 +80,94 @@ int CmdDiagnostics::execute(not_null<styled_text*> output) {
     report += out.str();
     out.str(std::string{});
     report += styled_text{text, bold};
-    out << '\n';
+    clr::println(out, "");
   };
 
-  out << '\n';
+  clr::println(out, "");
   heading(PACKAGE_STRING);
 
-  out << "   Platform: " << osName() << "\n\n";
+  clr::println(out, "   Platform: {}\n", osName());
 
   // Compiler.
   heading("Compiler");
 #ifdef __VERSION__
-  out << "    Version: " << __VERSION__ << '\n';
+  clr::println(out, "    Version: {}", __VERSION__);
 #endif
-  out << "       Caps:"
+  clr::print(out, "       Caps:");
 #ifdef __STDC__
-      << " +stdc"
+  clr::print(out, " +stdc");
 #endif
 #ifdef __STDC_HOSTED__
-      << " +stdc_hosted"
+  clr::print(out, " +stdc_hosted");
 #endif
 #ifdef __STDC_VERSION__
-      << " +" << __STDC_VERSION__
+  clr::print(out, " +{}", __STDC_VERSION__);
 #endif
 #ifdef _POSIX_VERSION
-      << " +" << _POSIX_VERSION
+  clr::print(out, " +{}", _POSIX_VERSION);
 #endif
 #ifdef _POSIX2_C_VERSION
-      << " +" << _POSIX2_C_VERSION
+  clr::print(out, " +{}", _POSIX2_C_VERSION);
 #endif
 #ifdef _ILP32
-      << " +ILP32"
+  clr::print(out, " +ILP32");
 #endif
 #ifdef _LP64
-      << " +LP64"
+  clr::print(out, " +LP64");
 #endif
-      << " +c" << 8 * sizeof(char) << " +i" << 8 * sizeof(int) << " +l" << 8 * sizeof(long)
-      << " +vp" << 8 * sizeof(void*) << " +time_t" << 8 * sizeof(time_t) << '\n';
+  clr::println(out, " +c{} +i{} +l{} +vp{} +time_t{}", 8 * sizeof(char), 8 * sizeof(int),
+               8 * sizeof(long), 8 * sizeof(void*), 8 * sizeof(time_t));
 
   // Compiler compliance level.
-  out << " Compliance: " << cppCompliance() << "\n\n";
+  clr::println(out, " Compliance: {}\n", cppCompliance());
 
   heading("Build Features");
 #ifdef HAVE_COMMIT
-  out << "     Commit: " << COMMIT << '\n';
+  clr::println(out, "     Commit: {}", COMMIT);
 #endif
-  out << "      CMake: " << CMAKE_VERSION << '\n';
+  clr::println(out, "      CMake: {}", CMAKE_VERSION);
 
-  out << "    libuuid: "
 #ifdef HAVE_UUID_UNPARSE_LOWER
-      << "libuuid + uuid_unparse_lower"
+  clr::println(out, "    libuuid: libuuid + uuid_unparse_lower");
 #else
-      << "libuuid, no uuid_unparse_lower"
+  clr::println(out, "    libuuid: libuuid, no uuid_unparse_lower");
 #endif
-      << '\n';
 
-  out << " Build type: "
 #ifdef CMAKE_BUILD_TYPE
-      << CMAKE_BUILD_TYPE
+  clr::println(out, " Build type: {}\n", CMAKE_BUILD_TYPE);
 #else
-      << '-'
+  clr::println(out, " Build type: -\n");
 #endif
-      << "\n\n";
 
   // Config: .taskrc found, readable, writable
   File rcFile(Context::getContext().config.file());
   heading("Configuration");
-  out << "       File: " << rcFile._data << ' ' << (rcFile.exists() ? "(found)" : "(missing)")
-      << ", " << rcFile.size() << ' ' << "bytes"
-      << ", mode " << std::setbase(8) << rcFile.mode() << '\n';
+  clr::println(out, "       File: {} {}, {} bytes, mode {:o}", rcFile._data,
+               (rcFile.exists() ? "(found)" : "(missing)"), rcFile.size(), rcFile.mode());
 
   // Config: data.location found, readable, writable
   File location(Context::getContext().config.get("data.location"));
-  out << "       Data: " << location._data << ' ' << (location.exists() ? "(found)" : "(missing)")
-      << ", " << (location.is_directory() ? "dir" : "?") << ", mode " << std::setbase(8)
-      << location.mode() << '\n';
+  clr::println(out, "       Data: {} {}, {}, mode {:o}", location._data,
+               (location.exists() ? "(found)" : "(missing)"),
+               (location.is_directory() ? "dir" : "?"), location.mode());
 
   char* env = getenv("TASKRC");
-  if (env) out << "     TASKRC: " << env << '\n';
+  if (env) clr::println(out, "     TASKRC: {}", env);
 
   env = getenv("TASKDATA");
-  if (env) out << "   TASKDATA: " << env << '\n';
+  if (env) clr::println(out, "   TASKDATA: {}", env);
 
-  out << "         GC: " << (Context::getContext().config.getBoolean("gc") ? "Enabled" : "Disabled")
-      << '\n';
+  clr::println(out, "         GC: {}",
+               (Context::getContext().config.getBoolean("gc") ? "Enabled" : "Disabled"));
 
   // Determine rc.editor/$EDITOR/$VISUAL.
   char* peditor;
   if (Context::getContext().config.get("editor") != "")
-    out << "  rc.editor: " << Context::getContext().config.get("editor") << '\n';
+    clr::println(out, "  rc.editor: {}", Context::getContext().config.get("editor"));
   else if ((peditor = getenv("VISUAL")) != nullptr)
-    out << "    $VISUAL: " << peditor << '\n';
+    clr::println(out, "    $VISUAL: {}", peditor);
   else if ((peditor = getenv("EDITOR")) != nullptr)
-    out << "    $EDITOR: " << peditor << '\n';
+    clr::println(out, "    $EDITOR: {}", peditor);
 
   // Display hook status.
   Path hookLocation;
@@ -182,9 +179,9 @@ int CmdDiagnostics::execute(not_null<styled_text*> output) {
   }
 
   heading("Hooks");
-  out << "     System: "
-      << (Context::getContext().config.getBoolean("hooks") ? "Enabled" : "Disabled") << '\n'
-      << "   Location: " << static_cast<std::string>(hookLocation) << '\n';
+  clr::println(out, "     System: {}\n   Location: {}",
+               (Context::getContext().config.getBoolean("hooks") ? "Enabled" : "Disabled"),
+               static_cast<std::string>(hookLocation));
 
   auto hooks = Context::getContext().hooks.list();
   if (hooks.size()) {
@@ -193,7 +190,7 @@ int CmdDiagnostics::execute(not_null<styled_text*> output) {
       if (hook.length() > longest) longest = hook.length();
     longest -= hookLocation._data.length() + 1;
 
-    out << "     Active: ";
+    clr::print(out, "     Active: ");
     int count = 0;
     for (auto& hook : hooks) {
       Path p(hook);
@@ -203,17 +200,17 @@ int CmdDiagnostics::execute(not_null<styled_text*> output) {
         if (p.executable() &&
             (name.substr(0, 6) == "on-add" || name.substr(0, 9) == "on-modify" ||
              name.substr(0, 9) == "on-launch" || name.substr(0, 7) == "on-exit")) {
-          out << (count++ ? "             " : "");
+          clr::print(out, "{}", (count++ ? "             " : ""));
 
-          out.width(longest);
-          out << std::left << name << " (executable)" << (p.is_link() ? " (symlink)" : "") << '\n';
+          clr::println(out, "{:<{}} (executable){}", name, longest,
+                       p.is_link() ? " (symlink)" : "");
         }
       }
     }
 
-    if (!count) out << '\n';
+    if (!count) clr::println(out, "");
 
-    out << "   Inactive: ";
+    clr::print(out, "   Inactive: ");
     count = 0;
     for (auto& hook : hooks) {
       Path p(hook);
@@ -223,44 +220,42 @@ int CmdDiagnostics::execute(not_null<styled_text*> output) {
         if (!p.executable() ||
             (name.substr(0, 6) != "on-add" && name.substr(0, 9) != "on-modify" &&
              name.substr(0, 9) != "on-launch" && name.substr(0, 7) != "on-exit")) {
-          out << (count++ ? "             " : "");
+          clr::print(out, "{}", (count++ ? "             " : ""));
 
-          out.width(longest);
-          out << std::left << name << (p.executable() ? " (executable)" : " (not executable)")
-              << (p.is_link() ? " (symlink)" : "")
-              << ((name.substr(0, 6) == "on-add" || name.substr(0, 9) == "on-modify" ||
-                   name.substr(0, 9) == "on-launch" || name.substr(0, 7) == "on-exit")
-                      ? ""
-                      : "unrecognized hook name")
-              << '\n';
+          const bool recognized = name.starts_with("on-add") || name.starts_with("on-modify") ||
+                                  name.starts_with("on-launch") || name.starts_with("on-exit");
+          clr::println(out, "{:<{}}{}{}{}", name, longest,
+                       p.executable() ? " (executable)" : " (not executable)",
+                       p.is_link() ? " (symlink)" : "", recognized ? "" : "unrecognized hook name");
         }
       }
     }
 
-    if (!count) out << '\n';
+    if (!count) clr::println(out, "");
   } else
-    out << "             (-none-)\n";
+    clr::println(out, "             (-none-)");
 
-  out << '\n';
+  clr::println(out, "");
 
   // Verify UUIDs are all unique.
   heading("Tests");
 
   // Report terminal dimensions.
-  out << "   Terminal: " << Context::getContext().getWidth() << 'x'
-      << Context::getContext().getHeight() << '\n';
+  clr::println(out, "   Terminal: {:o}x{:o}", Context::getContext().getWidth(),
+               Context::getContext().getHeight());
 
   // Check all the UUID references
   auto all = Context::getContext().tdb2.all_tasks();
 
   bool noBrokenRefs = true;
-  std::println(out, " Broken ref: Scanned {} tasks for broken references:", all.size());
+  clr::println(out, " Broken ref: Scanned {} tasks for broken references:", all.size());
 
   for (auto& task : all) {
     // Check dependencies
     for (auto& uuid : task.getDependencyUUIDs()) {
       if (!Context::getContext().tdb2.has(uuid)) {
-        std::println(out, "             Task {} depends on nonexistent task: {}", task.get("uuid"), uuid);
+        clr::println(out, "             Task {} depends on nonexistent task: {}", task.get("uuid"),
+                     uuid);
         noBrokenRefs = false;
       }
     }
@@ -269,15 +264,15 @@ int CmdDiagnostics::execute(not_null<styled_text*> output) {
     auto parentUUID = task.get("parent");
 
     if (parentUUID != "" && !Context::getContext().tdb2.has(parentUUID)) {
-      std::println(out, "             Task {} has nonexistent recurrence template {}", task.get("uuid"),
-                   parentUUID);
+      clr::println(out, "             Task {} has nonexistent recurrence template {}",
+                   task.get("uuid"), parentUUID);
       noBrokenRefs = false;
     }
   }
 
-  if (noBrokenRefs) out << "             No broken references found\n";
+  if (noBrokenRefs) clr::println(out, "             No broken references found");
 
-  out << '\n';
+  clr::println(out, "");
   report += out.str();
   *output = std::move(report);
   return 0;

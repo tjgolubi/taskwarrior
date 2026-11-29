@@ -42,6 +42,8 @@
 #include <format>
 #include <sstream>
 
+namespace clr = tjg::color;
+
 #define STRING_CMD_HISTORY_YEAR "Year"
 #define STRING_CMD_HISTORY_MONTH "Month"
 #define STRING_CMD_HISTORY_DAY "Day"
@@ -133,9 +135,9 @@ void CmdHistoryBase<HistoryStrategy>::outputGraphical(styled_text& output) {
         }
 
         bar += std::string(leftOffset - aBar.length(), ' ');
-        bar += tjg::color::wrap_sgr(color_add,    aBar);
-        bar += tjg::color::wrap_sgr(color_done,   cBar);
-        bar += tjg::color::wrap_sgr(color_delete, dBar);
+        bar += clr::wrap_sgr(color_add, aBar);
+        bar += clr::wrap_sgr(color_done, cBar);
+        bar += clr::wrap_sgr(color_delete, dBar);
       } else {
         std::string aBar;
         while (aBar.length() < addedBar) aBar += '+';
@@ -154,16 +156,15 @@ void CmdHistoryBase<HistoryStrategy>::outputGraphical(styled_text& output) {
 
   std::stringstream out;
   if (view.rows()) {
-    out << optionalBlankLine() << view.render() << '\n';
+    clr::println(out, "{}{}", optionalBlankLine(), view.render());
 
     if (Context::getContext().color())
-      tjg::color::print(out, Color{}, "Legend: {}, {}, {}{}\n",
-                 tjg::color::styled(STRING_CMD_HISTORY_ADDED, color_add),
-                 tjg::color::styled(STRING_CMD_HISTORY_COMP , color_done),
-                 tjg::color::styled(STRING_CMD_HISTORY_DEL  , color_delete),
-                 optionalBlankLine());
+      clr::print(out, Color{}, "Legend: {}, {}, {}{}\n",
+                 clr::styled(STRING_CMD_HISTORY_ADDED, color_add),
+                 clr::styled(STRING_CMD_HISTORY_COMP, color_done),
+                 clr::styled(STRING_CMD_HISTORY_DEL, color_delete), optionalBlankLine());
     else
-      out << "Legend: + Added, X Completed, - Deleted\n";
+      clr::println(out, "Legend: + Added, X Completed, - Deleted");
   } else {
     Context::getContext().footnote("No tasks.");
     rc = 1;
@@ -221,7 +222,7 @@ void CmdHistoryBase<HistoryStrategy>::outputTabular(styled_text& output) {
 
     Color net_color;
     if (Context::getContext().color() && net)
-      net_color = tjg::color::fg((net > 0) ? tjg::color::term_color::red : tjg::color::term_color::green);
+      net_color = clr::fg((net > 0) ? clr::term_color::red : clr::term_color::green);
 
     view.set(row, HistoryStrategy::dateFieldCount + 3, net, net_color);
   }
@@ -231,7 +232,7 @@ void CmdHistoryBase<HistoryStrategy>::outputTabular(styled_text& output) {
     view.set(row, 1, " ");
     row = view.addRow();
 
-    auto row_color = tjg::color::bold(Context::getContext().color());
+    auto row_color = clr::bold(Context::getContext().color());
 
     view.set(row, HistoryStrategy::dateFieldCount - 1, "Average", row_color);
     view.set(row, HistoryStrategy::dateFieldCount + 0, totalAdded / (view.rows() - 2), row_color);
@@ -244,7 +245,7 @@ void CmdHistoryBase<HistoryStrategy>::outputTabular(styled_text& output) {
 
   std::stringstream out;
   if (view.rows())
-    out << optionalBlankLine() << view.render() << '\n';
+    clr::println(out, "{}{}", optionalBlankLine(), view.render());
   else {
     Context::getContext().footnote("No tasks.");
     rc = 1;

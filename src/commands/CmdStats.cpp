@@ -40,6 +40,7 @@
 #include <util.h>
 
 #include <iomanip>
+#include <tjg/color.hpp>
 #include <sstream>
 #include <format>
 
@@ -219,7 +220,7 @@ int CmdStats::execute(not_null<styled_text*> output) {
     view.set(row, 0, "Tasks tagged");
 
     std::stringstream value;
-    value << std::setprecision(3) << (100.0 * taggedT / totalT) << '%';
+    tjg::color::print(value, "{:.3g}%", 100.0 * taggedT / totalT);
     view.set(row, 1, value.str());
   }
 
@@ -281,7 +282,7 @@ int CmdStats::execute(not_null<styled_text*> output) {
     }
   }
 
-  out << optionalBlankLine() << view.render() << optionalBlankLine();
+  tjg::color::print(out, "{}{}{}", optionalBlankLine(), view.render(), optionalBlankLine());
 
   *output = out.str();
   return rc;

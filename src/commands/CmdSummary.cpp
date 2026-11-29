@@ -45,6 +45,8 @@
 #include <sstream>
 #include <print>
 
+namespace clr = tjg::color;
+
 ////////////////////////////////////////////////////////////////////////////////
 CmdSummary::CmdSummary() {
   _keyword = "summary";
@@ -163,8 +165,8 @@ int CmdSummary::execute(not_null<styled_text*> output) {
     std::string bar;
     std::string subbar;
     if (Context::getContext().color()) {
-      bar += tjg::color::wrap_sgr(bar_color, std::string(completedBar, ' '));
-      bar += tjg::color::wrap_sgr(bg_color, std::string(barWidth - completedBar, ' '));
+      bar += clr::wrap_sgr(bar_color, std::string(completedBar, ' '));
+      bar += clr::wrap_sgr(bg_color, std::string(barWidth - completedBar, ' '));
     } else {
       bar += std::string(completedBar, '=') + std::string(barWidth - completedBar, ' ');
     }
@@ -177,11 +179,11 @@ int CmdSummary::execute(not_null<styled_text*> output) {
 
   std::stringstream out;
   if (view.rows()) {
-    out << optionalBlankLine() << view.render() << optionalBlankLine();
+    clr::print(out, "{}{}{}", optionalBlankLine(), view.render(), optionalBlankLine());
 
-    std::println(out, "{} projects", view.rows());
+    clr::println(out, "{} projects", view.rows());
   } else {
-    out << "No projects.\n";
+    clr::println(out, "No projects.");
     rc = 1;
   }
 

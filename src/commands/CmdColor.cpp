@@ -39,6 +39,8 @@
 #include <format>
 #include <utility>
 
+namespace clr = tjg::color;
+
 ////////////////////////////////////////////////////////////////////////////////
 CmdColor::CmdColor() {
   _keyword = "colors";
@@ -140,11 +142,11 @@ int CmdColor::execute(not_null<styled_text*> output) {
 
     // Show all supported colors.  Possibly show some unsupported ones too.
     else {
-      using Term = tjg::color::term_color;
+      using Term = clr::term_color;
 
-      constexpr auto bold_red   = tjg::color::fg(Term::red)  .bold();
-      constexpr auto bold_green = tjg::color::fg(Term::green).bold();
-      constexpr auto bold_blue  = tjg::color::fg(Term::blue) .bold();
+      constexpr auto bold_red = clr::fg(Term::red).bold();
+      constexpr auto bold_green = clr::fg(Term::green).bold();
+      constexpr auto bold_blue = clr::fg(Term::blue).bold();
 
       constexpr std::string_view color_names[8] = {
         "black", "red", "blue", "green", "magenta", "cyan", "yellow", "white"
@@ -192,7 +194,7 @@ int CmdColor::execute(not_null<styled_text*> output) {
         out += "  ";
         for (int i = 0; i < 8; ++i) {
           auto background = static_cast<Term>(r * 8 + i);
-          out += styled_text{"  ", tjg::color::bg(background)};
+          out += styled_text{"  ", clr::bg(background)};
         }
 
         out += "\n";
@@ -229,8 +231,7 @@ int CmdColor::execute(not_null<styled_text*> output) {
       for (int g = 0; g < 6; ++g) {
         out += styled_text{std::format(" {}", g), bold_green};
         for (int r = 0; r < 6; ++r) {
-          for (int b = 0; b < 6; ++b)
-            out += styled_text{"  ", bg(tjg::color::cube{r, g, b})};
+          for (int b = 0; b < 6; ++b) out += styled_text{"  ", bg(clr::cube{r, g, b})};
           out += " ";
         }
 
@@ -243,16 +244,16 @@ int CmdColor::execute(not_null<styled_text*> output) {
       out += "Gray ramp gray0 - gray23 (also color232 - color255)\n"
              "  0 1 2 . . .                             . . . 23\n"
              "  ";
-      for (int g = 0; g < 24; ++g)
-        out += styled_text{"  ", bg(tjg::color::gray{g})};
+      for (int g = 0; g < 24; ++g) out += styled_text{"  ", bg(clr::gray{g})};
 
       out += "\n\nTry running 'task color white on red'.\n\n";
     }
   } else {
-    out += std::format("{:{}}\n", tjg::color::wrapped(
-"Color is currently turned off in your .taskrc file.  "
-"To enable color, remove the line 'color=off', or change the 'off' to 'on'."),
-           Context::getContext().getWidth());
+    out += std::format(
+        "{:{}}\n",
+        clr::wrapped("Color is currently turned off in your .taskrc file.  "
+                     "To enable color, remove the line 'color=off', or change the 'off' to 'on'."),
+        Context::getContext().getWidth());
     rc = 1;
   }
 

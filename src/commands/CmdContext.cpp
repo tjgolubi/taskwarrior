@@ -38,9 +38,12 @@
 #include <util.h>
 
 #include <algorithm>
+#include <tjg/color.hpp>
 #include <format>
 #include <set>
 #include <sstream>
+
+namespace clr = tjg::color;
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdContext::CmdContext() {
@@ -81,7 +84,7 @@ int CmdContext::execute(not_null<styled_text*> output) {
       setContext(words, out);
   } else {
     listContexts(out);
-    out << "Use 'task context none' to unset the current context.\n";
+    clr::println(out, "Use 'task context none' to unset the current context.");
   }
 
   *output = out.str();
@@ -222,16 +225,16 @@ void CmdContext::defineContext(const std::vector<std::string>& words, std::strin
 
     if (!valid_write_context) {
       std::stringstream warning;
-      warning
-          << std::format("The filter '{}' is not a valid modification string, because it {}.",
-                         value, reason)
-          << "\nAs such, value for the write context cannot be set (context will not apply on task "
-             "add / task log).\n\n"
-          << std::format(
-                 "Please use 'task config context.{}.write <default mods>' to set default "
-                 "attribute values for new tasks in this context manually.\n\n",
-                 words[1]);
-      out << colorizeFootnote(warning.str());
+      clr::print(
+          warning,
+          "{}\nAs such, value for the write context cannot be set (context will not apply on task "
+          "add / task log).\n\n{}",
+          std::format("The filter '{}' is not a valid modification string, because it {}.", value,
+                      reason),
+          std::format("Please use 'task config context.{}.write <default mods>' to set default "
+                      "attribute values for new tasks in this context manually.\n\n",
+                      words[1]));
+      clr::print(out, "{}", colorizeFootnote(warning.str()));
     }
 
     // Set context definition config variable
@@ -250,13 +253,13 @@ void CmdContext::defineContext(const std::vector<std::string>& words, std::strin
     if (!read_success and !write_success)
       throw std::format("Context '{}' not defined.", words[1]);
     else if (!read_success)
-      out << std::format("Context '{}' defined (write only).", words[1]);
+      clr::print(out, "Context '{}' defined (write only).", words[1]);
     else if (!write_success)
-      out << std::format("Context '{}' defined (read only).", words[1]);
+      clr::print(out, "Context '{}' defined (read only).", words[1]);
     else
-      out << std::format("Context '{}' defined (read, write).", words[1]);
+      clr::print(out, "Context '{}' defined (read, write).", words[1]);
 
-    out << std::format(" Use 'task context {}' to activate.\n", words[1]);
+    clr::println(out, " Use 'task context {}' to activate.", words[1]);
   } else
     throw std::string("Both context name and its definition must be provided.");
 }
@@ -296,7 +299,7 @@ void CmdContext::deleteContext(const std::vector<std::string>& words, std::strin
     else if (rc == 6)
       throw std::format("Context '{}' not found.", words[1]);
 
-    out << std::format("Context '{}' deleted.\n", words[1]);
+    clr::println(out, "Context '{}' deleted.", words[1]);
   } else
     throw std::string("Context name needs to be specified.");
 }
@@ -341,7 +344,7 @@ void CmdContext::listContexts(std::stringstream& out) {
       table.set(row, 3, active);
     }
 
-    out << optionalBlankLine() << table.render() << optionalBlankLine();
+    clr::print(out, "{}{}{}", optionalBlankLine(), table.render(), optionalBlankLine());
   } else
     throw std::string("No contexts defined.");
 }
@@ -371,7 +374,7 @@ void CmdContext::setContext(const std::vector<std::string>& words, std::stringst
 
   if (!success) throw std::format("Context '{}' not applied.", value);
 
-  out << std::format("Context '{}' set. Use 'task context none' to remove.\n", value);
+  clr::println(out, "Context '{}' set. Use 'task context none' to remove.", value);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -386,13 +389,13 @@ void CmdContext::showContext(std::stringstream& out) {
   auto currentContext = Context::getContext().config.get("context");
 
   if (currentContext == "")
-    out << "No context is currently applied.\n";
+    clr::println(out, "No context is currently applied.");
   else {
-    out << std::format(
-        "Context '{}' with \n\n* read filter: '{}'\n* write filter: '{}'\n\nis currently "
-        "applied.\n",
-        currentContext, Context::getContext().getTaskContext("read", ""),
-        Context::getContext().getTaskContext("write", ""));
+    clr::println(out,
+                 "Context '{}' with \n\n* read filter: '{}'\n* write filter: '{}'\n\nis currently "
+                 "applied.",
+                 currentContext, Context::getContext().getTaskContext("read", ""),
+                 Context::getContext().getTaskContext("write", ""));
   }
 }
 
@@ -409,7 +412,7 @@ void CmdContext::showContext(std::stringstream& out) {
 void CmdContext::unsetContext(std::stringstream& out) {
   if (CmdConfig::unsetConfigVariable("context", false)) throw std::string("Context not unset.");
 
-  out << "Context unset.\n";
+  clr::println(out, "Context unset.");
 }
 
 ////////////////////////////////////////////////////////////////////////////////

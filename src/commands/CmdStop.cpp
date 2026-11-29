@@ -35,6 +35,7 @@
 #include <format.h>
 #include <recur.h>
 
+#include <tjg/color.hpp>
 #include <format>
 #include <iostream>
 
@@ -97,14 +98,13 @@ int CmdStop::execute(not_null<styled_text*>) {
         if (Context::getContext().verbose("project"))
           projectChanges[task.get("project")] = onProjectChange(task, false);
       } else {
-        std::cout << "Task not stopped.\n";
+        tjg::color::println("Task not stopped.");
         rc = 1;
         if (_permission_quit) break;
       }
     } else {
-      std::cout << std::format("Task {} '{}' not started.", task.identifier(true),
-                               task.get("description"))
-                << '\n';
+      tjg::color::println("Task {} '{}' not started.", task.identifier(true),
+                          task.get("description"));
       rc = 1;
     }
   }

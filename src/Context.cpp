@@ -43,6 +43,7 @@
 #include <stdlib.h>
 #include <taskchampion-cpp/lib.h>
 #include <tjg/color.hpp>
+#include <cstdio>
 #include <unistd.h>
 
 #include <algorithm>
@@ -66,6 +67,8 @@
 #include <FindDirectory.h>
 #include <StorageDefs.h>
 #endif
+
+namespace clr = tjg::color;
 
 ////////////////////////////////////////////////////////////////////////////////
 // This string is parsed and used as default values for configuration.
@@ -670,7 +673,7 @@ int Context::initialize(int argc, const char** argv) {
   }
 
   catch (const std::regex_error& e) {
-    std::cout << "regex_error caught: " << e.what() << '\n';
+    clr::println("regex_error caught: {}", e.what());
   } catch (...) {
     error("Unknown error. Please report.");
     rc = 3;
@@ -678,40 +681,32 @@ int Context::initialize(int argc, const char** argv) {
 
   // On initialization failure...
   if (rc) {
+    std::fflush(stdout);
     // Dump all debug messages, controlled by rc.debug.
     if (config.getBoolean("debug")) {
       for (auto& d : debugMessages)
-        if (color())
-          std::cerr << colorizeDebug(d) << '\n';
-        else
-          std::cerr << d << '\n';
+        clr::println(stderr, "{}", clr::styled(d, color() ? messageStyle("color.debug") : Color{}));
     }
 
     // Dump all headers, controlled by 'header' verbosity token.
     if (verbose("header")) {
       for (auto& h : headers)
-        if (color())
-          std::cerr << colorizeHeader(h) << '\n';
-        else
-          std::cerr << h << '\n';
+        clr::println(stderr, "{}",
+                     clr::styled(h, color() ? messageStyle("color.header") : Color{}));
     }
 
     // Dump all footnotes, controlled by 'footnote' verbosity token.
     if (verbose("footnote")) {
       for (auto& f : footnotes)
-        if (color())
-          std::cerr << colorizeFootnote(f) << '\n';
-        else
-          std::cerr << f << '\n';
+        clr::println(stderr, "{}",
+                     clr::styled(f, color() ? messageStyle("color.footnote") : Color{}));
     }
 
     // Dump all errors, non-maskable.
     // Colorized as footnotes.
     for (auto& e : errors)
-      if (color())
-        std::cerr << colorizeFootnote(e) << '\n';
-      else
-        std::cerr << e << '\n';
+      clr::println(stderr, "{}",
+                   clr::styled(e, color() ? messageStyle("color.footnote") : Color{}));
   }
 
   time_init_us += timer_total.total_us();
@@ -731,23 +726,20 @@ int Context::run() {
     timer_total.stop();
     time_total_us += timer_total.total_us();
 
-    std::stringstream s;
-    s << "Perf " << PACKAGE_STRING << ' '
 #ifdef HAVE_COMMIT
-      << COMMIT
+    constexpr auto build_commit = COMMIT;
 #else
-      << '-'
+    constexpr auto build_commit = "-";
 #endif
-      << ' ' << Datetime().toISO()
-
-      << " init:" << time_init_us << " load:" << time_load_us
-      << " gc:" << (time_gc_us > 0 ? time_gc_us - time_load_us : time_gc_us)
-      << " filter:" << time_filter_us << " commit:" << time_commit_us << " sort:" << time_sort_us
-      << " render:" << time_render_us << " hooks:" << time_hooks_us << " other:"
-      << time_total_us - time_init_us - time_gc_us - time_filter_us - time_commit_us -
-             time_sort_us - time_render_us - time_hooks_us
-      << " total:" << time_total_us << '\n';
-    debug(s.str());
+    debug(
+        std::format("Perf {} {} {} init:{} load:{} gc:{} filter:{} commit:{} "
+                    "sort:{} render:{} hooks:{} other:{} total:{}\n",
+                    PACKAGE_STRING, build_commit, Datetime().toISO(), time_init_us, time_load_us,
+                    time_gc_us > 0 ? time_gc_us - time_load_us : time_gc_us, time_filter_us,
+                    time_commit_us, time_sort_us, time_render_us, time_hooks_us,
+                    time_total_us - time_init_us - time_gc_us - time_filter_us - time_commit_us -
+                        time_sort_us - time_render_us - time_hooks_us,
+                    time_total_us));
   }
 
   catch (const std::string& message) {
@@ -770,43 +762,35 @@ int Context::run() {
     rc = 3;
   }
 
+  std::fflush(stdout);
+
   // Dump all debug messages, controlled by rc.debug.
   if (config.getBoolean("debug")) {
     for (auto& d : debugMessages)
-      if (color())
-        std::cerr << colorizeDebug(d) << '\n';
-      else
-        std::cerr << d << '\n';
+      clr::println(stderr, "{}", clr::styled(d, color() ? messageStyle("color.debug") : Color{}));
   }
 
   // Dump all headers, controlled by 'header' verbosity token.
   if (verbose("header")) {
     for (auto& h : headers)
-      if (color())
-        std::cerr << colorizeHeader(h) << '\n';
-      else
-        std::cerr << h << '\n';
+      clr::println(stderr, "{}", clr::styled(h, color() ? messageStyle("color.header") : Color{}));
   }
 
   // Dump the report output.
-  tjg::color::print(stdout, "{}", output);
+  clr::print(stdout, "{}", output);
+  std::fflush(stdout);
 
   // Dump all footnotes, controlled by 'footnote' verbosity token.
   if (verbose("footnote")) {
     for (auto& f : footnotes)
-      if (color())
-        std::cerr << colorizeFootnote(f) << '\n';
-      else
-        std::cerr << f << '\n';
+      clr::println(stderr, "{}",
+                   clr::styled(f, color() ? messageStyle("color.footnote") : Color{}));
   }
 
   // Dump all errors, non-maskable.
   // Colorized as footnotes.
   for (auto& e : errors)
-    if (color())
-      std::cerr << colorizeError(e) << '\n';
-    else
-      std::cerr << e << '\n';
+    clr::println(stderr, "{}", clr::styled(e, color() ? messageStyle("color.error") : Color{}));
 
   return rc;
 }
@@ -955,8 +939,8 @@ bool Context::color() {
     if (config.getBoolean("_forcecolor")) {
       config.set("color", "on");
       use_color = true;
-      tjg::color::detail::enable_sgr(true);
-      tjg::color::detail::force_tty(true);
+      clr::detail::enable_sgr(true);
+      clr::detail::force_tty(true);
     }
 
     // No need to go through this again.
@@ -1162,32 +1146,37 @@ void Context::createDefaultConfig() {
 
     Datetime now;
     std::stringstream contents;
-    contents << "# [Created by " << PACKAGE_STRING << ' ' << now.toString("m/d/Y H:N:S") << "]\n"
-             << "data.location=" << data_dir._original << "\n"
-             << "news.version=" << Version::Current() << "\n"
-             << "\n# To use the default location of the XDG directories,\n"
-             << "# move this configuration file from ~/.taskrc to ~/.config/task/taskrc and update "
-                "location config as follows:\n"
-             << "\n#data.location=~/.local/share/task\n"
-             << "#hooks.location=~/.config/task/hooks\n"
-             << "\n# Color theme (uncomment one to use)\n"
-             << "include default.theme\n"
-             << "#include light-16.theme\n"
-             << "#include light-256.theme\n"
-             << "#include bubblegum-256.theme\n"
-             << "#include dark-16.theme\n"
-             << "#include dark-256.theme\n"
-             << "#include dark-red-256.theme\n"
-             << "#include dark-green-256.theme\n"
-             << "#include dark-blue-256.theme\n"
-             << "#include dark-violets-256.theme\n"
-             << "#include dark-yellow-green.theme\n"
-             << "#include dark-gray-256.theme\n"
-             << "#include dark-gray-blue-256.theme\n"
-             << "#include solarized-dark-256.theme\n"
-             << "#include solarized-light-256.theme\n"
-             << "#include no-color.theme\n"
-             << '\n';
+    clr::println(contents,
+                 "# [Created by {} {}]\n"
+                 "data.location={}\n"
+                 "news.version={}\n"
+                 "\n"
+                 "# To use the default location of the XDG directories,\n"
+                 "# move this configuration file from ~/.taskrc to ~/.config/task/taskrc and "
+                 "update location config as follows:\n"
+                 "\n"
+                 "#data.location=~/.local/share/task\n"
+                 "#hooks.location=~/.config/task/hooks\n"
+                 "\n"
+                 "# Color theme (uncomment one to use)\n"
+                 "include default.theme\n"
+                 "#include light-16.theme\n"
+                 "#include light-256.theme\n"
+                 "#include bubblegum-256.theme\n"
+                 "#include dark-16.theme\n"
+                 "#include dark-256.theme\n"
+                 "#include dark-red-256.theme\n"
+                 "#include dark-green-256.theme\n"
+                 "#include dark-blue-256.theme\n"
+                 "#include dark-violets-256.theme\n"
+                 "#include dark-yellow-green.theme\n"
+                 "#include dark-gray-256.theme\n"
+                 "#include dark-gray-blue-256.theme\n"
+                 "#include solarized-dark-256.theme\n"
+                 "#include solarized-light-256.theme\n"
+                 "#include no-color.theme\n",
+                 PACKAGE_STRING, now.toString("m/d/Y H:N:S"), data_dir._original,
+                 std::string(Version::Current()));
 
     // Create the parent directory if needed, for platforms where ~/ isn't the
     // default config directory.
@@ -1229,10 +1218,7 @@ void Context::decomposeSortField(const std::string& field, std::string& key, boo
 
 ////////////////////////////////////////////////////////////////////////////////
 void Context::debugTiming(const std::string& details, const Timer& timer) {
-  std::stringstream out;
-  out << "Timer " << details << ' ' << std::setprecision(6) << std::fixed
-      << timer.total_us() / 1.0e6 << " sec";
-  debug(out.str());
+  debug(std::format("Timer {} {:.6f} sec", details, timer.total_us() / 1.0e6));
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1252,7 +1238,7 @@ void Context::updateXtermTitle() {
       title += a->attribute("raw");
     }
 
-    std::cout << "]0;task " << command << ' ' << title << "";
+    clr::print("]0;task {} {}", command, title);
   }
 }
 

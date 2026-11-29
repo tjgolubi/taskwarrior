@@ -39,7 +39,11 @@
 #include <util.h>
 
 #include <map>
+#include <cstdint>
+#include <tjg/color.hpp>
 #include <sstream>
+
+namespace clr = tjg::color;
 
 ////////////////////////////////////////////////////////////////////////////////
 // DOM Supported References:
@@ -607,16 +611,16 @@ std::string DOM::Node::dumpNode(const DOM::Node* node, int depth) const {
   std::stringstream out;
 
   // Indent.
-  out << std::string(depth * 2, ' ');
+  clr::print(out, "{}", std::string(depth * 2, ' '));
 
-  out << "\033[31m" << node->_name << "\033[0m";
+  clr::print(out, "\033[31m{}\033[0m", node->_name);
 
-  if (node->_provider) out << " 0x" << std::hex << (long long)(void*)node->_provider;
+  if (node->_provider) clr::print(out, " {:#x}", reinterpret_cast<std::uintptr_t>(node->_provider));
 
-  out << '\n';
+  clr::println(out, "");
 
   // Recurse for branches.
-  for (auto& b : node->_branches) out << dumpNode(b, depth + 1);
+  for (auto& b : node->_branches) clr::print(out, "{}", dumpNode(b, depth + 1));
 
   return out.str();
 }
@@ -624,7 +628,7 @@ std::string DOM::Node::dumpNode(const DOM::Node* node, int depth) const {
 ////////////////////////////////////////////////////////////////////////////////
 std::string DOM::Node::dump() const {
   std::stringstream out;
-  out << "DOM::Node (" << count() << " nodes)\n" << dumpNode(this, 1);
+  clr::print(out, "DOM::Node ({} nodes)\n{}", count(), dumpNode(this, 1));
 
   return out.str();
 }

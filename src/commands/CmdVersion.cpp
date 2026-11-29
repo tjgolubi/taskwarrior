@@ -34,6 +34,7 @@
 #include <Datetime.h>
 #include <Table.h>
 
+#include <tjg/color.hpp>
 #include <sstream>
 #include <utility>
 #ifdef HAVE_COMMIT
@@ -87,11 +88,10 @@ int CmdVersion::execute(not_null<styled_text*> output) {
   banner += styled_text{PACKAGE, bold};
   banner += " ";
   banner += styled_text{VERSION, bold};
-  out << " built for " << osName() << '\n'
-      << "Copyright (C) 2006 - " << now.year() << " T. Babej, P. Beckingham, F. Hernandez." << '\n'
-      << '\n'
-      << disclaimer.render() << '\n'
-      << link.render() << '\n';
+  tjg::color::println(
+      out,
+      " built for {}\nCopyright (C) 2006 - {} T. Babej, P. Beckingham, F. Hernandez.\n\n{}\n{}",
+      osName(), now.year(), disclaimer.render(), link.render());
 
   banner += out.str();
   *output = std::move(banner);

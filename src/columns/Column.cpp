@@ -64,6 +64,8 @@
 #include <set>
 #include <format>
 
+namespace clr = tjg::color;
+
 ////////////////////////////////////////////////////////////////////////////////
 // Supports the complete column definition:
 //
@@ -301,10 +303,10 @@ void Column::renderHeader(std::vector<std::string>& lines, int width, Color& col
     // Now underline the header, or add a dashed line.
     if (Context::getContext().color() && Context::getContext().config.getBoolean("fontunderline")) {
       c.underline();
-      lines.push_back(tjg::color::wrap_sgr(c, leftJustify(header, width)));
+      lines.push_back(clr::wrap_sgr(c, leftJustify(header, width)));
     } else {
-      lines.push_back(tjg::color::wrap_sgr(c, leftJustify(header, width)));
-      lines.push_back(tjg::color::format(c, "{:-<{}}", "", width));
+      lines.push_back(clr::wrap_sgr(c, leftJustify(header, width)));
+      lines.push_back(clr::format(c, "{:-<{}}", "", width));
     }
   }
 }
@@ -320,26 +322,26 @@ void Column::setStyle(const std::string& style) {
 ////////////////////////////////////////////////////////////////////////////////
 // All integer values are right-justified.
 void Column::renderInteger(std::vector<std::string>& lines, int width, Color& color, int value) {
-  lines.push_back(tjg::color::wrap_sgr(color, rightJustify(value, width)));
+  lines.push_back(clr::wrap_sgr(color, rightJustify(value, width)));
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 // All floating point values are right-justified.
 void Column::renderDouble(std::vector<std::string>& lines, int width, Color& color, double value) {
-  lines.push_back(tjg::color::wrap_sgr(
+  lines.push_back(clr::wrap_sgr(
       color, rightJustify(std::format("{:4.3g}", round_for_report(value, 4)), width)));
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 void Column::renderStringLeft(std::vector<std::string>& lines, int width, Color& color,
                               const std::string& value) {
-  lines.push_back(tjg::color::wrap_sgr(color, leftJustify(value, width)));
+  lines.push_back(clr::wrap_sgr(color, leftJustify(value, width)));
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 void Column::renderStringRight(std::vector<std::string>& lines, int width, Color& color,
                                const std::string& value) {
-  lines.push_back(tjg::color::wrap_sgr(color, rightJustify(value, width)));
+  lines.push_back(clr::wrap_sgr(color, rightJustify(value, width)));
 }
 
 ////////////////////////////////////////////////////////////////////////////////

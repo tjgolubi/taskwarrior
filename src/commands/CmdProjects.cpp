@@ -35,6 +35,7 @@
 #include <sort.h>
 #include <util.h>
 
+#include <tjg/color.hpp>
 #include <format>
 #include <list>
 #include <sstream>
@@ -119,15 +120,13 @@ int CmdProjects::execute(not_null<styled_text*> output) {
     int number_projects = unique.size();
     if (no_project) --number_projects;
 
-    out << optionalBlankLine() << view.render() << optionalBlankLine()
-        << (number_projects == 1 ? std::format("{} project", number_projects)
-                                 : std::format("{} projects", number_projects))
-        << ' '
-        << (quantity == 1 ? std::format("({} task)", quantity)
-                          : std::format("({} tasks)", quantity))
-        << '\n';
+    tjg::color::println(
+        out, "{}{}{}{} {}", optionalBlankLine(), view.render(), optionalBlankLine(),
+        (number_projects == 1 ? std::format("{} project", number_projects)
+                              : std::format("{} projects", number_projects)),
+        (quantity == 1 ? std::format("({} task)", quantity) : std::format("({} tasks)", quantity)));
   } else {
-    out << "No projects.\n";
+    tjg::color::println(out, "No projects.");
     rc = 1;
   }
 

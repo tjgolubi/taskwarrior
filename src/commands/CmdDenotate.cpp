@@ -35,6 +35,7 @@
 #include <shared.h>
 #include <util.h>
 
+#include <tjg/color.hpp>
 #include <format>
 #include <iostream>
 
@@ -132,13 +133,12 @@ int CmdDenotate::execute(not_null<styled_text*>) {
         if (Context::getContext().verbose("project"))
           projectChanges[task.get("project")] = onProjectChange(task, false);
       } else {
-        std::cout << STRING_CMD_DENO_NO << '\n';
+        tjg::color::println("{}", STRING_CMD_DENO_NO);
         rc = 1;
         if (_permission_quit) break;
       }
     } else {
-      std::cout << std::format("Did not find any matching annotation to be deleted for '{}'.\n",
-                               pattern);
+      tjg::color::println("Did not find any matching annotation to be deleted for '{}'.", pattern);
       rc = 1;
     }
   }

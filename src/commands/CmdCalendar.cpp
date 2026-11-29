@@ -45,6 +45,8 @@
 #include <sstream>
 #include <format>
 
+namespace clr = tjg::color;
+
 ////////////////////////////////////////////////////////////////////////////////
 CmdCalendar::CmdCalendar() {
   _keyword = "calendar";
@@ -220,7 +222,7 @@ int CmdCalendar::execute(not_null<styled_text*> output) {
   auto details_mFrom = mFrom;
 
   std::stringstream out;
-  out << '\n';
+  clr::println(out, "");
 
   while (yFrom < yTo || (yFrom == yTo && mFrom <= mTo)) {
     auto nextM = mFrom;
@@ -249,7 +251,7 @@ int CmdCalendar::execute(not_null<styled_text*> output) {
       auto leftGap = (totalWidth / 2) - (labelWidth / 2);
       auto rightGap = totalWidth - leftGap - labelWidth;
 
-      out << std::setw(leftGap) << ' ' << month << ' ' << nextY << std::setw(rightGap) << ' ';
+      clr::print(out, "{:>{}}{} {}{:>{}}", ' ', leftGap, month, nextY, ' ', rightGap);
 
       if (++nextM > 12) {
         nextM = 1;
@@ -257,8 +259,8 @@ int CmdCalendar::execute(not_null<styled_text*> output) {
       }
     }
 
-    out << '\n'
-        << optionalBlankLine() << renderMonths(mFrom, yFrom, today, tasks, monthsPerLine) << '\n';
+    clr::println(out, "\n{}{}", optionalBlankLine(),
+                 renderMonths(mFrom, yFrom, today, tasks, monthsPerLine));
 
     mFrom += monthsPerLine;
     if (mFrom > 12) {
@@ -277,23 +279,21 @@ int CmdCalendar::execute(not_null<styled_text*> output) {
   auto color_weeknumber = Style::Parse(config.get("color.calendar.weeknumber"));
 
   if (Context::getContext().color() && config.getBoolean("calendar.legend")) {
-    tjg::color::print(out, Color{}, "Legend: {}, {}, ", tjg::color::styled("today"  , color_today),
-                                        tjg::color::styled("weekend", color_weekend));
+    clr::print(out, Color{}, "Legend: {}, {}, ", clr::styled("today", color_today),
+               clr::styled("weekend", color_weekend));
 
     // If colorizing due dates, print legend
     if (config.get("calendar.details") != "none")
-      tjg::color::print(out, Color{}, "{}, {}, {}, {}, ",
-                 tjg::color::styled("due"      , color_due),
-                 tjg::color::styled("due-today", color_duetoday),
-                 tjg::color::styled("overdue"  , color_overdue),
-                 tjg::color::styled("scheduled", color_scheduled));
+      clr::print(out, Color{}, "{}, {}, {}, {}, ", clr::styled("due", color_due),
+                 clr::styled("due-today", color_duetoday), clr::styled("overdue", color_overdue),
+                 clr::styled("scheduled", color_scheduled));
 
     // If colorizing holidays, print legend
     if (config.get("calendar.holidays") != "none")
-      tjg::color::print(out, Color{}, "{}, ", tjg::color::styled("holiday", color_holiday));
+      clr::print(out, Color{}, "{}, ", clr::styled("holiday", color_holiday));
 
-    tjg::color::print(out, Color{}, "{}.{}\n", tjg::color::styled("weeknumber", color_weeknumber),
-                               optionalBlankLine());
+    clr::print(out, Color{}, "{}.{}\n", clr::styled("weeknumber", color_weeknumber),
+               optionalBlankLine());
   }
 
   if (config.get("calendar.details") == "full" || config.get("calendar.holidays") == "full") {
@@ -344,7 +344,7 @@ int CmdCalendar::execute(not_null<styled_text*> output) {
 
       std::string report_output;
       ::execute(executable, args, "", report_output);
-      out << report_output;
+      clr::print(out, "{}", report_output);
     }
 
     // Table with holiday information
@@ -399,7 +399,7 @@ int CmdCalendar::execute(not_null<styled_text*> output) {
         }
       }
 
-      out << optionalBlankLine() << holTable.render() << '\n';
+      clr::println(out, "{}{}", optionalBlankLine(), holTable.render());
     }
   }
 

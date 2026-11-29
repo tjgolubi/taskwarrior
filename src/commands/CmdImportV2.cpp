@@ -35,9 +35,12 @@
 #include <shared.h>
 #include <util.h>
 
+#include <tjg/color.hpp>
 #include <format>
 #include <iostream>
 #include <unordered_map>
+
+namespace clr = tjg::color;
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdImportV2::CmdImportV2() {
@@ -95,7 +98,7 @@ int CmdImportV2::import(const std::vector<std::map<std::string, std::string>>& t
   for (auto& task : task_data) {
     auto uuid_iter = task.find(uuid_key);
     if (uuid_iter == task.end()) {
-      std::cout << " err  - Task with no UUID\n";
+      clr::println(" err  - Task with no UUID");
       continue;
     }
     auto uuid_str = uuid_iter->second;
@@ -117,17 +120,17 @@ int CmdImportV2::import(const std::vector<std::map<std::string, std::string>>& t
     count++;
 
     if (added_task) {
-      std::cout << " add ";
+      clr::print(" add ");
     } else {
-      std::cout << " mod ";
+      clr::print(" mod ");
     }
-    std::cout << uuid_str << ' ';
+    clr::print("{} ", uuid_str);
     if (auto descr_iter = task.find(descr_key); descr_iter != task.end()) {
-      std::cout << descr_iter->second;
+      clr::print("{}", descr_iter->second);
     } else {
-      std::cout << "(no description)";
+      clr::print("(no description)");
     }
-    std::cout << "\n";
+    clr::println();
   }
 
   replica->commit_operations(std::move(ops));

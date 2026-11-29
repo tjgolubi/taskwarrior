@@ -188,10 +188,10 @@ int CmdTimesheet::execute(not_null<styled_text*> output) {
 
   // Render the table.
   std::stringstream out;
-  if (table.rows()) out << optionalBlankLine() << table.render() << '\n';
+  if (table.rows()) tjg::color::println(out, "{}{}", optionalBlankLine(), table.render());
 
   if (Context::getContext().verbose("affected"))
-    std::println(out, "{} completed, {} started.", num_completed, num_started);
+    tjg::color::println(out, "{} completed, {} started.", num_completed, num_started);
 
   *output = out.str();
   return rc;

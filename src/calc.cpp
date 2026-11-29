@@ -37,9 +37,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <tjg/color.hpp>
 #include <format>
 #include <iostream>
 #include <string>
+
+namespace clr = tjg::color;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Constants.
@@ -75,25 +78,22 @@ int main(int argc, char** argv) {
     std::string expression;
     for (int i = 1; i < argc; i++) {
       if (!strcmp(argv[i], "-h") || !strcmp(argv[i], "--help")) {
-        std::cout << '\n'
-                  << "Usage: " << argv[0] << " [options] '<expression>'\n"
-                  << '\n'
-                  << "Options:\n"
-                  << "  -h|--help         Display this usage\n"
-                  << "  -d|--debug        Debug mode\n"
-                  << "  -i|--infix        Infix expression (default)\n"
-                  << "  -p|--postfix      Postfix expression\n"
-                  << '\n';
+        clr::println(
+            "\nUsage: {} [options] '<expression>'\n\n"
+            "Options:\n"
+            "  -h|--help         Display this usage\n"
+            "  -d|--debug        Debug mode\n"
+            "  -i|--infix        Infix expression (default)\n"
+            "  -p|--postfix      Postfix expression\n",
+            argv[0]);
         exit(1);
       } else if (!strcmp(argv[i], "-v") || !strcmp(argv[i], "--version")) {
-        std::cout << '\n'
-                  << std::format("calc {} built for ", VERSION) << osName() << '\n'
-                  << "Copyright (C) 2006 - 2021 T. Babej, P. Beckingham, F. Hernandez." << '\n'
-                  << '\n'
-                  << "Taskwarrior may be copied only under the terms of the MIT license, which may "
-                     "be found in the Taskwarrior source kit."
-                  << '\n'
-                  << '\n';
+        clr::println(
+            "\ncalc {} built for {}\n"
+            "Copyright (C) 2006 - 2021 T. Babej, P. Beckingham, F. Hernandez.\n\n"
+            "Taskwarrior may be copied only under the terms of the MIT license, which may "
+            "be found in the Taskwarrior source kit.\n",
+            VERSION, osName());
 
         exit(1);
       } else if (!strcmp(argv[i], "-d") || !strcmp(argv[i], "--debug"))
@@ -113,19 +113,19 @@ int main(int argc, char** argv) {
       e.evaluatePostfixExpression(expression, result);
 
     // Show any debug output.
-    for (const auto& i : Context::getContext().debugMessages) std::cout << i << '\n';
+    for (const auto& i : Context::getContext().debugMessages) clr::println("{}", i);
 
     // Show the result in string form.
-    std::cout << (std::string)result << '\n';
+    clr::println("{}", (std::string)result);
   }
 
   catch (const std::string& error) {
-    std::cerr << error << '\n';
+    clr::println(stderr, "{}", error);
     status = -1;
   }
 
   catch (...) {
-    std::cerr << "Unknown error occured.  Oops.\n";
+    clr::println(stderr, "Unknown error occured.  Oops.");
     status = -2;
   }
 

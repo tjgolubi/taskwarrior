@@ -39,6 +39,7 @@
 #include <feedback.h>
 #include <format.h>
 #include <tjg/color.hpp>
+#include <cstdio>
 #include <legacy.h>
 #include <shared.h>
 #include <sort.h>
@@ -50,6 +51,8 @@
 #include <vector>
 #include <format>
 #include <print>
+
+namespace clr = tjg::color;
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdCustom::CmdCustom(const std::string& keyword, const std::string& usage,
@@ -206,18 +209,20 @@ int CmdCustom::execute(not_null<styled_text*> output) {
     view.truncateRows(maxrows);
     view.truncateLines(maxlines);
 
-    out << optionalBlankLine() << view.render(filtered, sequence) << optionalBlankLine();
+    clr::print(out, "{}{}{}", optionalBlankLine(), view.render(filtered, sequence),
+               optionalBlankLine());
 
     // Print the number of rendered tasks
     if (Context::getContext().verbose("affected")) {
-      out << (filtered.size() == 1 ? "1 task" : std::format("{} tasks", filtered.size()));
+      clr::print(out, "{}",
+                 (filtered.size() == 1 ? "1 task" : std::format("{} tasks", filtered.size())));
 
-      if (maxrows && maxrows < (int)filtered.size()) std::print(out, ", {} shown", maxrows);
+      if (maxrows && maxrows < (int)filtered.size()) clr::print(out, ", {} shown", maxrows);
 
       if (maxlines && maxlines < (int)filtered.size())
-        std::print(out, ", truncated to {} lines", maxlines - table_header);
+        clr::print(out, ", truncated to {} lines", maxlines - table_header);
 
-      out << '\n';
+      clr::println(out, "");
     }
   } else {
     Context::getContext().footnote("No matches.");
@@ -227,10 +232,11 @@ int CmdCustom::execute(not_null<styled_text*> output) {
   // Inform user about the new release highlights if not presented yet
   if (CmdNews::should_nag()) {
     std::ostringstream notice;
-    Version current_version = Version::Current();
-    notice << "Recently upgraded to " << current_version
-           << ". "
-              "Please run 'task news' to read highlights about the new release.";
+    const auto current_version = std::string(Version::Current());
+    clr::print(
+        notice,
+        "Recently upgraded to {}. Please run 'task news' to read highlights about the new release.",
+        current_version);
     if (Context::getContext().verbose("footnote"))
       Context::getContext().footnote(notice.str());
     else if (Context::getContext().verbose("header"))
@@ -241,10 +247,13 @@ int CmdCustom::execute(not_null<styled_text*> output) {
   File pending_data = File(location + "/pending.data");
   if (pending_data.exists()) {
     auto warning = Style::Parse(Context::getContext().config.get("color.warning"));
-    tjg::color::println(std::cerr, warning, "Found existing '*.data' files in {}", location);
-    std::cerr << "  Taskwarrior's storage format changed in 3.0, requiring a manual migration.\n";
-    std::cerr << "  See https://taskwarrior.org/docs/upgrade-3/. Run `task import-v2` to import\n";
-    std::cerr << "  the tasks into the Taskwarrior-3.x format\n";
+    std::fflush(stdout);
+    clr::println(stderr, warning, "Found existing '*.data' files in {}", location);
+    clr::println(stderr,
+                 "  Taskwarrior's storage format changed in 3.0, requiring a manual migration.");
+    clr::println(stderr,
+                 "  See https://taskwarrior.org/docs/upgrade-3/. Run `task import-v2` to import");
+    clr::println(stderr, "  the tasks into the Taskwarrior-3.x format");
   }
 
   feedback_backlog();

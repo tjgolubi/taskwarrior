@@ -44,9 +44,13 @@
 #include <cerrno>
 #include <cstdlib>
 #include <cstring>
+#include <tjg/color.hpp>
+#include <cstdio>
 #include <format>
 #include <iostream>
 #include <sstream>
+
+namespace clr = tjg::color;
 
 #define STRING_EDIT_START_MOD "Start date modified."
 #define STRING_EDIT_SCHED_MOD "Scheduled date modified."
@@ -180,85 +184,98 @@ std::string CmdEdit::formatTask(Task task, const std::string& dateformat) {
   auto verbose = Context::getContext().verbose("edit");
 
   if (verbose)
-    before << "# The 'task <id> edit' command allows you to modify all aspects of a task\n"
-              "# using a text editor.  Below is a representation of all the task details.\n"
-              "# Modify what you wish, and when you save and quit your editor,\n"
-              "# Taskwarrior will read this file, determine what changed, and apply\n"
-              "# those changes.  If you exit your editor without saving or making\n"
-              "# modifications, Taskwarrior will do nothing.\n"
-              "#\n"
-              "# Lines that begin with # represent data you cannot change, like ID.\n"
-              "# If you get too creative with your editing, Taskwarrior will send you\n"
-              "# back to the editor to try again.\n"
-              "#\n"
-              "# Should you find yourself in an endless loop, re-editing the same file,\n"
-              "# just quit the editor without making any changes.  Taskwarrior will\n"
-              "# notice this and stop the editing.\n"
-              "#\n";
+    clr::println(before,
+                 "# The 'task <id> edit' command allows you to modify all aspects of a task\n"
+                 "# using a text editor.  Below is a representation of all the task details.\n"
+                 "# Modify what you wish, and when you save and quit your editor,\n"
+                 "# Taskwarrior will read this file, determine what changed, and apply\n"
+                 "# those changes.  If you exit your editor without saving or making\n"
+                 "# modifications, Taskwarrior will do nothing.\n"
+                 "#\n"
+                 "# Lines that begin with # represent data you cannot change, like ID.\n"
+                 "# If you get too creative with your editing, Taskwarrior will send you\n"
+                 "# back to the editor to try again.\n"
+                 "#\n"
+                 "# Should you find yourself in an endless loop, re-editing the same file,\n"
+                 "# just quit the editor without making any changes.  Taskwarrior will\n"
+                 "# notice this and stop the editing.\n"
+                 "#");
 
-  before << "# Name               Editable details\n"
-         << "# -----------------  ----------------------------------------------------\n"
-         << "# ID:                " << task.id << '\n'
-         << "# UUID:              " << task.get("uuid") << '\n'
-         << "# Status:            " << Lexer::ucFirst(Task::statusToText(task.getStatus())) << '\n'
-         << "# Mask:              " << task.get("mask") << '\n'
-         << "# iMask:             " << task.get("imask") << '\n'
-         << "  Project:           " << task.get("project") << '\n';
+  clr::println(before,
+               "# Name               Editable details\n"
+               "# -----------------  ----------------------------------------------------\n"
+               "# ID:                {}\n"
+               "# UUID:              {}\n"
+               "# Status:            {}\n"
+               "# Mask:              {}\n"
+               "# iMask:             {}\n"
+               "  Project:           {}",
+               task.id, task.get("uuid"), Lexer::ucFirst(Task::statusToText(task.getStatus())),
+               task.get("mask"), task.get("imask"), task.get("project"));
 
-  if (verbose) before << "# Separate the tags with spaces, like this: tag1 tag2\n";
+  if (verbose) clr::println(before, "# Separate the tags with spaces, like this: tag1 tag2");
 
-  before << "  Tags:              " << join(" ", task.getTags()) << '\n'
-         << "  Description:       " << task.get("description") << '\n'
-         << "  Created:           " << formatDate(task, "entry", dateformat) << '\n'
-         << "  Started:           " << formatDate(task, "start", dateformat) << '\n'
-         << "  Ended:             " << formatDate(task, "end", dateformat) << '\n'
-         << "  Scheduled:         " << formatDate(task, "scheduled", dateformat) << '\n'
-         << "  Due:               " << formatDate(task, "due", dateformat) << '\n'
-         << "  Until:             " << formatDate(task, "until", dateformat) << '\n'
-         << "  Recur:             " << task.get("recur") << '\n'
-         << "  Iter:              " << task.get("iter") << '\n'
-         << "  Iter type:         " << task.get("iter_type") << '\n'
-         << "  Wait until:        " << formatDate(task, "wait", dateformat) << '\n'
-         << "# Modified:          " << formatDate(task, "modified", dateformat) << '\n'
-         << "  Parent:            " << task.get("parent") << '\n';
+  clr::println(before,
+               "  Tags:              {}\n"
+               "  Description:       {}\n"
+               "  Created:           {}\n"
+               "  Started:           {}\n"
+               "  Ended:             {}\n"
+               "  Scheduled:         {}\n"
+               "  Due:               {}\n"
+               "  Until:             {}\n"
+               "  Recur:             {}\n"
+               "  Iter:              {}\n"
+               "  Iter type:         {}\n"
+               "  Wait until:        {}\n"
+               "# Modified:          {}\n"
+               "  Parent:            {}",
+               join(" ", task.getTags()), task.get("description"),
+               formatDate(task, "entry", dateformat), formatDate(task, "start", dateformat),
+               formatDate(task, "end", dateformat), formatDate(task, "scheduled", dateformat),
+               formatDate(task, "due", dateformat), formatDate(task, "until", dateformat),
+               task.get("recur"), task.get("iter"), task.get("iter_type"),
+               formatDate(task, "wait", dateformat), formatDate(task, "modified", dateformat),
+               task.get("parent"));
 
   if (verbose)
-    before
-        << "# Annotations look like this: <date> -- <text> and there can be any number of them.\n"
-           "# The ' -- ' separator between the date and text field should not be removed.\n"
-           "# Multiline annotations need to be indented up to <date> ("
-        << ANNOTATION_EDIT_MARKER.length() - 1
-        << " spaces).\n"
-           "# A \"blank slot\" for adding an annotation follows for your convenience.\n";
+    clr::println(
+        before,
+        "# Annotations look like this: <date> -- <text> and there can be any number of them.\n"
+        "# The ' -- ' separator between the date and text field should not be removed.\n"
+        "# Multiline annotations need to be indented up to <date> ({} spaces).\n"
+        "# A \"blank slot\" for adding an annotation follows for your convenience.",
+        ANNOTATION_EDIT_MARKER.length() - 1);
 
   for (auto& anno : task.getAnnotations()) {
     Datetime dt(strtoll(anno.first.substr(11).c_str(), nullptr, 10));
-    before << "  Annotation:        " << dt.toString(dateformat) << " -- "
-           << str_replace(anno.second, "\n", ANNOTATION_EDIT_MARKER) << '\n';
+    clr::println(before, "  Annotation:        {} -- {}", dt.toString(dateformat),
+                 str_replace(anno.second, "\n", ANNOTATION_EDIT_MARKER));
   }
 
   Datetime now;
-  before << "  Annotation:        " << now.toString(dateformat) << " -- \n";
+  clr::println(before, "  Annotation:        {} -- ", now.toString(dateformat));
 
   // Add dependencies here.
   auto dependencies = task.getDependencyUUIDs();
   std::stringstream allDeps;
   for (unsigned int i = 0; i < dependencies.size(); ++i) {
-    if (i) allDeps << ",";
+    if (i) clr::print(allDeps, ",");
 
     Task t;
     Context::getContext().tdb2.get(dependencies[i], t);
     if (t.getStatus() == Task::pending || t.getStatus() == Task::waiting)
-      allDeps << t.id;
+      clr::print(allDeps, "{}", t.id);
     else
-      allDeps << dependencies[i];
+      clr::print(allDeps, "{}", dependencies[i]);
   }
 
   if (verbose)
-    before << "# Dependencies should be a comma-separated list of task IDs/UUIDs or ID ranges, "
-              "with no spaces.\n";
+    clr::println(before,
+                 "# Dependencies should be a comma-separated list of task IDs/UUIDs or ID ranges, "
+                 "with no spaces.");
 
-  before << "  Dependencies:      " << allDeps.str() << '\n';
+  clr::println(before, "  Dependencies:      {}", allDeps.str());
 
   // UDAs
   std::vector<std::string> udas;
@@ -267,7 +284,7 @@ std::string CmdEdit::formatTask(Task task, const std::string& dateformat) {
       udas.push_back(col.first);
 
   if (udas.size()) {
-    before << "# User Defined Attributes\n";
+    clr::println(before, "# User Defined Attributes");
     std::sort(udas.begin(), udas.end());
     for (auto& uda : udas) {
       int pad = 13 - uda.length();
@@ -278,29 +295,29 @@ std::string CmdEdit::formatTask(Task task, const std::string& dateformat) {
       if (type == "string" || type == "numeric") {
         auto value = task.get(uda);
         if (type == "string") value = json::encode(value);
-        before << "  UDA " << uda << ": " << padding << value << '\n';
+        clr::println(before, "  UDA {}: {}{}", uda, padding, value);
       } else if (type == "date")
-        before << "  UDA " << uda << ": " << padding << formatDate(task, uda, dateformat) << '\n';
+        clr::println(before, "  UDA {}: {}{}", uda, padding, formatDate(task, uda, dateformat));
       else if (type == "duration")
-        before << "  UDA " << uda << ": " << padding << formatDuration(task, uda) << '\n';
+        clr::println(before, "  UDA {}: {}{}", uda, padding, formatDuration(task, uda));
     }
   }
 
   // UDA orphans
   auto orphans = task.getUDAOrphans();
   if (orphans.size()) {
-    before << "# User Defined Attribute Orphans\n";
+    clr::println(before, "# User Defined Attribute Orphans");
     std::sort(orphans.begin(), orphans.end());
     for (auto& orphan : orphans) {
       int pad = 6 - orphan.length();
       std::string padding = "";
       if (pad > 0) padding = std::string(pad, ' ');
 
-      before << "  UDA Orphan " << orphan << ": " << padding << task.get(orphan) << '\n';
+      clr::println(before, "  UDA Orphan {}: {}{}", orphan, padding, task.get(orphan));
     }
   }
 
-  before << "# End\n";
+  clr::println(before, "# End");
   return before.str();
 }
 
@@ -557,7 +574,7 @@ void CmdEdit::parseTask(Task& task, const std::string& after, const std::string&
 
         do {
           name.str("");  // Clear
-          name << "annotation_" << timestamp;
+          clr::print(name, "annotation_{}", timestamp);
           timestamp++;
         } while (annotations.find(name.str()) != annotations.end());
 
@@ -639,7 +656,7 @@ CmdEdit::editResult CmdEdit::editFile(Task& task) {
 
   // Create a temp file name in data.location.
   std::stringstream file;
-  file << "task." << task.get("uuid").substr(0, 8) << ".task";
+  clr::print(file, "task.{}.task", task.get("uuid").substr(0, 8));
 
   // Determine the output date format, which uses a hierarchy of definitions.
   //   rc.dateformat.edit
@@ -677,14 +694,15 @@ ARE_THESE_REALLY_HARMFUL:
   bool changes = false;  // No changes made.
 
   // Launch the editor.
-  std::cout << std::format("Launching '{}' now...\n", editor);
+  clr::println("Launching '{}' now...", editor);
+  std::fflush(stdout);
   int exitcode = system(editor.c_str());
   auto captured_errno = errno;
   if (0 == exitcode)
-    std::cout << "Editing complete.\n";
+    clr::println("Editing complete.");
   else {
-    std::cout << std::format("Editing failed with exit code {}.\n", exitcode);
-    if (-1 == exitcode) std::cout << std::strerror(captured_errno) << '\n';
+    clr::println("Editing failed with exit code {}.", exitcode);
+    if (-1 == exitcode) clr::println("{}", std::strerror(captured_errno));
     File::remove(file.str());
     return CmdEdit::editResult::error;
   }
@@ -696,7 +714,7 @@ ARE_THESE_REALLY_HARMFUL:
   // Update task based on what can be parsed back out of the file, but only
   // if changes were made.
   if (before_orig != after) {
-    std::cout << "Edits were detected.\n";
+    clr::println("Edits were detected.");
     std::string problem = "";
     auto oops = false;
 
@@ -711,7 +729,8 @@ ARE_THESE_REALLY_HARMFUL:
     }
 
     if (oops) {
-      std::cerr << "Error: " << problem << '\n';
+      std::fflush(stdout);
+      clr::println(stderr, "Error: {}", problem);
 
       File::remove(file.str());
 
@@ -725,7 +744,7 @@ ARE_THESE_REALLY_HARMFUL:
     } else
       changes = true;
   } else {
-    std::cout << "No edits were detected.\n";
+    clr::println("No edits were detected.");
     changes = false;
   }
 

@@ -33,6 +33,7 @@
 #include <Lexer.h>
 #include <format.h>
 
+#include <tjg/color.hpp>
 #include <format>
 #include <sstream>
 
@@ -67,7 +68,7 @@ int CmdUrgency::execute(not_null<styled_text*> output) {
   // Display urgency for the selected tasks.
   std::stringstream out;
   for (auto& task : filtered) {
-    out << std::format("task {} urgency {:.6g}", task.identifier(), task.urgency()) << '\n';
+    tjg::color::println(out, "task {} urgency {:.6g}", task.identifier(), task.urgency());
   }
 
   *output = out.str();

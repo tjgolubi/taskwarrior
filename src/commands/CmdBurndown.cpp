@@ -39,8 +39,11 @@
 #include <limits>
 #include <map>
 #include <optional>
+#include <tjg/color.hpp>
 #include <sstream>
 #include <unordered_map>
+
+namespace clr = tjg::color;
 
 // Helper macro.
 #define LOC(y, x) (((y) * (_width + 1)) + (x))
@@ -460,17 +463,17 @@ std::string Chart::render() {
     if (pos + 1 < grid.size()) {
       char c1 = grid[pos], c2 = grid[pos + 1];
       if (c1 == 'P' && c2 == 'P') {
-        result += use_color ? tjg::color::wrap_sgr(color_pending, "  ") : " X";
+        result += use_color ? clr::wrap_sgr(color_pending, "  ") : " X";
         pos += 2;
         continue;
       }
       if (c1 == 'S' && c2 == 'S') {
-        result += use_color ? tjg::color::wrap_sgr(color_started, "  ") : " +";
+        result += use_color ? clr::wrap_sgr(color_started, "  ") : " +";
         pos += 2;
         continue;
       }
       if (c1 == 'D' && c2 == 'D') {
-        result += use_color ? tjg::color::wrap_sgr(color_done, "  ") : " .";
+        result += use_color ? clr::wrap_sgr(color_done, "  ") : " .";
         pos += 2;
         continue;
       }
@@ -763,9 +766,10 @@ void Chart::calculateRates() {
   // A: People are going to want to know how the rates and the completion date
   //    are calculated.  This may also help debugging.
   std::stringstream peak_message;
-  peak_message << "Chart::calculateRates Maximum of " << _peak_count << " pending tasks on "
-               << (Datetime(_peak_day).toISO()) << ", with currently " << _current_count
-               << " pending tasks";
+  clr::print(
+      peak_message,
+      "Chart::calculateRates Maximum of {} pending tasks on {}, with currently {} pending tasks",
+      _peak_count, (Datetime(_peak_day).toISO()), _current_count);
   Context::getContext().debug(peak_message.str());
 
   // If there are no current pending tasks, then it is meaningless to find
@@ -784,9 +788,10 @@ void Chart::calculateRates() {
     _net_fix_rate = static_cast<float>(fix_rate * 86400);
 
     std::stringstream rate_message;
-    rate_message << "Chart::calculateRates Net reduction is " << (_peak_count - _current_count)
-                 << " tasks in " << Duration(now.toEpoch() - _peak_day).formatISO() << " = "
-                 << _net_fix_rate << " tasks/d";
+    clr::print(rate_message,
+               "Chart::calculateRates Net reduction is {} tasks in {} = {:.6g} tasks/d",
+               (_peak_count - _current_count), Duration(now.toEpoch() - _peak_day).formatISO(),
+               _net_fix_rate);
     Context::getContext().debug(rate_message.str());
 
     Duration delta(static_cast<time_t>(_current_count / fix_rate));
@@ -802,8 +807,8 @@ void Chart::calculateRates() {
     _completion = end.toString(format) + " (" + delta.formatVague() + ')';
 
     std::stringstream completion_message;
-    completion_message << "Chart::calculateRates (" << _current_count << " tasks / "
-                       << _net_fix_rate << ") = " << delta.format() << " --> " << end.toISO();
+    clr::print(completion_message, "Chart::calculateRates ({} tasks / {:.6g}) = {} --> {}",
+               _current_count, _net_fix_rate, delta.format(), end.toISO());
     Context::getContext().debug(completion_message.str());
   } else {
     _completion = "No convergence";
@@ -846,7 +851,7 @@ unsigned Chart::burndown_size(unsigned ntasks) {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-static int runBurndown(char period, tjg::color::styled_text& output) {
+static int runBurndown(char period, clr::styled_text& output) {
   Chart chart(period);   // size the chart
   chart.generateBars();  // create the bar map from today backwards
 

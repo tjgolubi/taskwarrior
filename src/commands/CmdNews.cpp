@@ -39,6 +39,7 @@
 #include <util.h>
 
 #include <tjg/color.hpp>
+#include <cstdio>
 
 #include <cmath>
 #include <csignal>
@@ -46,6 +47,8 @@
 #include <iterator>
 #include <format>
 #include <print>
+
+namespace clr = tjg::color;
 
 namespace { // Color alias and escape constants
 
@@ -90,11 +93,11 @@ static void signal_handler(int s) {
         footnote = Style::Parse(Context::getContext().config.get("color.footnote"));
     }
 
-    std::cout << "\n\nCome back and read about new features later!\n";
+    clr::println("\n\nCome back and read about new features later!");
 
-    tjg::color::println(std::cout, footnote, "{}",
-        "\nIf you enjoy Taskwarrior, please consider supporting the project at:\n"
-        "    https://github.com/sponsors/GothenburgBitFactory/");
+    clr::println(footnote, "{}",
+                 "\nIf you enjoy Taskwarrior, please consider supporting the project at:\n"
+                 "    https://github.com/sponsors/GothenburgBitFactory/");
     exit(1);
   }
 }
@@ -103,9 +106,10 @@ void wait_for_enter() {
   signal(SIGINT, signal_handler);
 
   std::string dummy;
-  std::cout << "\nPress enter to continue.." << std::flush;
+  clr::print("\nPress enter to continue..");
+  std::fflush(stdout);
   std::getline(std::cin, dummy);
-  std::cout << ansi_erase_line << ansi_up << ansi_erase_line;
+  clr::print("{}{}{}", ansi_erase_line, ansi_up, ansi_erase_line);
 
   signal(SIGINT, SIG_DFL);
 }
@@ -140,33 +144,33 @@ void NewsItem::render() {
     if (config.has("color.footnote")) footnote = Style::Parse(config.get("color.footnote"));
   }
 
-  tjg::color::println(std::cout, tjg::color::underlay(bold, header), "{} ({})", _title,
-                                                         std::string(_version));
+  clr::println(clr::underlay(bold, header), "{} ({})", _title, std::string(_version));
   if (_background.size()) {
     if (_bg_title.empty()) _bg_title = "Background";
 
-    tjg::color::println(std::cout, Color{}, "\n  {}\n{}", tjg::color::styled(_bg_title, underline), _background);
+    clr::println(Color{}, "\n  {}\n{}", clr::styled(_bg_title, underline), _background);
   }
 
   wait_for_enter();
 
-  std::cout << "  ";
-  tjg::color::println(std::cout, underline, "What changed in {}?", std::string(_version));
-  if (_punchline.size()) tjg::color::println(std::cout, footnote, "{}", _punchline);
+  clr::print("  ");
+  clr::println(underline, "What changed in {}?", std::string(_version));
+  if (_punchline.size()) clr::println(footnote, "{}", _punchline);
 
-  if (_update.size()) std::cout << _update << '\n';
+  if (_update.size()) clr::println("{}", _update);
 
   wait_for_enter();
 
   if (_reasoning.size()) {
-    tjg::color::println(std::cout, Color{}, "  {}", tjg::color::styled("What was the motivation behind this feature?", underline));
-    std::cout << _reasoning << '\n';
+    clr::println(Color{}, "  {}",
+                 clr::styled("What was the motivation behind this feature?", underline));
+    clr::println("{}", _reasoning);
     wait_for_enter();
   }
 
   if (_actions.size()) {
-    tjg::color::println(std::cout, Color{}, "  {}", tjg::color::styled("What do I have to do?", underline));
-    std::cout << _actions << '\n';
+    clr::println(Color{}, "  {}", clr::styled("What do I have to do?", underline));
+    clr::println("{}", _actions);
     wait_for_enter();
   }
 }
@@ -619,22 +623,23 @@ int CmdNews::execute(not_null<styled_text*> output) {
                              [&](const NewsItem& n) { return n._version <= news_version; }),
               items.end());
 
-  auto bold = tjg::color::bold();
+  auto bold = clr::bold();
   if (items.empty()) {
-    tjg::color::println(std::cout, bold, "You are up to date!");
+    clr::println(bold, "You are up to date!");
   } else {
     // Print release notes
-    tjg::color::println(std::cout, bold, "\n"
-               "================================================\n"
-               "Taskwarrior {} through {} Release Highlights\n"
-               "================================================",
-               std::string{news_version}, std::string{current_version});
+    clr::println(bold,
+                 "\n"
+                 "================================================\n"
+                 "Taskwarrior {} through {} Release Highlights\n"
+                 "================================================",
+                 std::string{news_version}, std::string{current_version});
 
     for (unsigned short i = 0; i < items.size(); i++) {
-      std::print(std::cout, "\n({}/{}) ", i + 1, items.size());
+      clr::print("\n({}/{}) ", i + 1, items.size());
       items[i].render();
     }
-    std::cout << "Thank you for catching up on the new features!\n";
+    clr::println("Thank you for catching up on the new features!");
   }
   wait_for_enter();
 

@@ -33,6 +33,7 @@
 #include <format.h>
 #include <util.h>
 
+#include <tjg/color.hpp>
 #include <format>
 #include <sstream>
 
@@ -95,8 +96,8 @@ int CmdReports::execute(not_null<styled_text*> output) {
     view.set(row, 1, Context::getContext().commands[report]->description());
   }
 
-  out << optionalBlankLine() << view.render() << optionalBlankLine()
-      << std::format("{} reports\n", reports.size());
+  tjg::color::print(out, "{}{}{}{}", optionalBlankLine(), view.render(), optionalBlankLine(),
+                    std::format("{} reports\n", reports.size()));
 
   *output = out.str();
   return 0;

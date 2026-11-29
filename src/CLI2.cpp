@@ -43,6 +43,8 @@
 #include <sstream>
 #include <format>
 
+namespace clr = tjg::color;
+
 // Overridden by rc.abbreviation.minimum.
 int CLI2::minimumMatchLength = 3;
 
@@ -615,10 +617,10 @@ const std::vector<std::string> CLI2::getWords() {
     if (a.hasTag("MISCELLANEOUS")) words.push_back(a.attribute("raw"));
 
   if (Context::getContext().config.getInteger("debug.parser") >= 2) {
-    auto colorOrigArgs = Color{tjg::color::gray{10}, tjg::color::gray{4}};
+    auto colorOrigArgs = Color{clr::gray{10}, clr::gray{4}};
     std::string message = " ";
     for (const auto& word : words)
-      tjg::color::format_to(std::back_inserter(message), colorOrigArgs, "{} ", word);
+      clr::format_to(std::back_inserter(message), colorOrigArgs, "{} ", word);
     Context::getContext().debug("CLI2::getWords" + message);
   }
 
@@ -696,16 +698,15 @@ std::string CLI2::getCommand(bool canonical) const {
 const std::string CLI2::dump(const std::string& title) const {
   auto out = std::string{};
   auto append = std::back_inserter(out);
-  std::format_to(append, "{}\n  _original_args\n    ",
-                 tjg::color::styled(title, tjg::color::bold()));
+  std::format_to(append, "{}\n  _original_args\n    ", clr::styled(title, clr::bold()));
 
-  auto colorArgs   = Color{tjg::color::gray{10}, tjg::color::gray{4}};
-  auto colorFilter = Color{tjg::color::term_color::black, tjg::color::cube{3,1,1}};
+  auto colorArgs = Color{clr::gray{10}, clr::gray{4}};
+  auto colorFilter = Color{clr::term_color::black, clr::cube{3, 1, 1}};
   for (auto i = _original_args.begin(); i != _original_args.end(); ++i) {
     if (i != _original_args.begin()) out += ' ';
 
     auto ts = i->hasTag("ORIGINAL") ? colorArgs : colorFilter;
-    tjg::color::format_to(append, ts, "{}", i->attribute("raw"));
+    clr::format_to(append, ts, "{}", i->attribute("raw"));
   }
 
   out += '\n';
@@ -719,9 +720,9 @@ const std::string CLI2::dump(const std::string& title) const {
     out += "  _id_ranges\n    ";
     for (const auto& range : _id_ranges) {
       if (range.first != range.second)
-        tjg::color::format_to(append, colorArgs, "{}-{} ", range.first, range.second);
+        clr::format_to(append, colorArgs, "{}-{} ", range.first, range.second);
       else
-        tjg::color::format_to(append, colorArgs, "{} ", range.first);
+        clr::format_to(append, colorArgs, "{} ", range.first);
     }
 
     out += '\n';
@@ -729,8 +730,7 @@ const std::string CLI2::dump(const std::string& title) const {
 
   if (_uuid_list.size()) {
     out += "  _uuid_list\n    ";
-    for (const auto& uuid : _uuid_list)
-      tjg::color::format_to(append, colorArgs, "{} ", uuid);
+    for (const auto& uuid : _uuid_list) clr::format_to(append, colorArgs, "{} ", uuid);
 
     out += '\n';
   }

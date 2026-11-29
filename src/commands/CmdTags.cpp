@@ -36,9 +36,12 @@
 #include <format.h>
 #include <util.h>
 
+#include <tjg/color.hpp>
 #include <sstream>
 #include <vector>
 #include <format>
+
+namespace clr = tjg::color;
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdTags::CmdTags() {
@@ -93,7 +96,7 @@ int CmdTags::execute(not_null<styled_text*> output) {
     view.add("Count", false);
     setHeaderUnderline(view);
 
-    auto bold = tjg::color::bold(Context::getContext().color());
+    auto bold = clr::bold(Context::getContext().color());
 
     bool special = false;
     for (auto& i : unique) {
@@ -108,7 +111,7 @@ int CmdTags::execute(not_null<styled_text*> output) {
       view.set(row, 1, i.second, special ? bold : Color{});
     }
 
-    out << optionalBlankLine() << view.render() << optionalBlankLine();
+    clr::print(out, "{}{}{}", optionalBlankLine(), view.render(), optionalBlankLine());
 
     if (unique.size() == 1)
       Context::getContext().footnote("1 tag");
@@ -120,7 +123,7 @@ int CmdTags::execute(not_null<styled_text*> output) {
     else
       Context::getContext().footnote(std::format("({} tasks)", quantity));
 
-    out << '\n';
+    clr::println(out, "");
   } else {
     Context::getContext().footnote("No tags.");
     rc = 1;
@@ -207,7 +210,7 @@ int CmdCompletionTags::execute(not_null<styled_text*> output) {
   // If you update the above list, update src/commands/CmdInfo.cpp and src/Task.cpp as well.
 
   std::stringstream out;
-  for (auto& it : unique) out << it.first << '\n';
+  for (auto& it : unique) clr::println(out, "{}", it.first);
 
   *output = out.str();
   return 0;

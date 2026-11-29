@@ -34,6 +34,7 @@
 #include <format.h>
 #include <shared.h>
 
+#include <tjg/color.hpp>
 #include <format>
 #include <iostream>
 
@@ -113,7 +114,7 @@ int CmdPrepend::execute(not_null<styled_text*>) {
         }
       }
     } else {
-      std::cout << "Task not prepended.\n";
+      tjg::color::println("Task not prepended.");
       rc = 1;
       if (_permission_quit) break;
     }

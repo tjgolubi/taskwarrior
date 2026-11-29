@@ -28,6 +28,7 @@
 #include <cmake.h>
 // cmake.h include header must come first
 
+#include <tjg/color.hpp>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -99,15 +100,14 @@ bool Version::operator!=(const Version& other) const {
 Version::operator std::string() const {
   std::ostringstream output;
   if (is_valid()) {
-    output << major << '.' << minor << '.' << patch;
+    tjg::color::print(output, "{}.{}.{}", major, minor, patch);
   } else {
-    output << "(invalid version)";
+    tjg::color::print(output, "(invalid version)");
   }
   return output.str();
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 std::ostream& operator<<(std::ostream& os, const Version& version) {
-  os << std::string(version);
-  return os;
+  return os << std::string(version);
 }

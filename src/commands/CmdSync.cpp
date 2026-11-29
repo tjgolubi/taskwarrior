@@ -36,9 +36,12 @@
 #include <taskchampion-cpp/lib.h>
 #include <util.h>
 
+#include <tjg/color.hpp>
 #include <format>
 #include <regex>
 #include <sstream>
+
+namespace clr = tjg::color;
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdSync::CmdSync() {
@@ -78,7 +81,7 @@ int CmdSync::execute(not_null<styled_text*> output) {
   // sync.server.origin is a deprecated synonym for sync.server.url
   std::string server_url = url == "" ? origin : url;
   if (origin != "") {
-    out << "sync.server.origin is deprecated. Use sync.server.url instead.\n";
+    clr::println(out, "sync.server.origin is deprecated. Use sync.server.url instead.");
   }
 
   // redact credentials from `server_url`, if present
@@ -89,7 +92,7 @@ int CmdSync::execute(not_null<styled_text*> output) {
 
   if (server_dir != "") {
     if (verbose) {
-      out << std::format("Syncing with {}", server_dir) << '\n';
+      clr::println(out, "Syncing with {}", server_dir);
     }
     replica->sync_to_local(server_dir, avoid_snapshots);
   } else if (aws_bucket != "") {
@@ -128,7 +131,7 @@ int CmdSync::execute(not_null<styled_text*> output) {
     }
 
     if (verbose) {
-      out << std::format("Syncing with AWS bucket {}", aws_bucket) << '\n';
+      clr::println(out, "Syncing with AWS bucket {}", aws_bucket);
     }
 
     if (using_profile) {
@@ -150,7 +153,7 @@ int CmdSync::execute(not_null<styled_text*> output) {
       throw std::string("sync.encryption_secret is required");
     }
     if (verbose) {
-      out << std::format("Syncing with GCP bucket {}", gcp_bucket) << '\n';
+      clr::println(out, "Syncing with GCP bucket {}", gcp_bucket);
     }
     replica->sync_to_gcp(gcp_bucket, gcp_credential_path, encryption_secret, avoid_snapshots);
 
@@ -159,7 +162,7 @@ int CmdSync::execute(not_null<styled_text*> output) {
       throw std::string("sync.server.client_id and sync.encryption_secret are required");
     }
     if (verbose) {
-      out << std::format("Syncing with sync server at {}", safe_server_url) << '\n';
+      clr::println(out, "Syncing with sync server at {}", safe_server_url);
     }
     replica->sync_to_remote(server_url, tc::uuid_from_string(client_id), encryption_secret,
                             avoid_snapshots);
@@ -177,9 +180,9 @@ int CmdSync::execute(not_null<styled_text*> output) {
     }
     if (verbose) {
       if (git_remote != "") {
-        out << std::format("Syncing with git remote {}", git_remote) << '\n';
+        clr::println(out, "Syncing with git remote {}", git_remote);
       } else {
-        out << std::format("Syncing with local git repository at {}", git_local_path) << '\n';
+        clr::println(out, "Syncing with local git repository at {}", git_local_path);
       }
     }
     replica->sync_to_git(git_local_path, git_branch, git_remote, git_local_only, encryption_secret,
@@ -194,11 +197,11 @@ int CmdSync::execute(not_null<styled_text*> output) {
   }
 
   if (verbose) {
-    out << "Success!\n";
+    clr::println(out, "Success!");
     // Taskchampion does not provide a measure of the number of operations received from
     // the server, but we can give some indication of the number sent.
     if (num_local_operations) {
-      out << std::format("Sent {} local operations to the server", num_local_operations) << '\n';
+      clr::println(out, "Sent {} local operations to the server", num_local_operations);
     }
   }
 

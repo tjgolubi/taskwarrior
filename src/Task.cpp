@@ -31,6 +31,7 @@
 #include <assert.h>
 #include <stdlib.h>
 
+#include <tjg/color.hpp>
 #include <format>
 #include <sstream>
 #include <string>
@@ -61,6 +62,8 @@
 #include <Variant.h>
 #include <dependency.h>
 #include <feedback.h>
+
+namespace clr = tjg::color;
 
 #define APPROACHING_INFINITY 1000  // Close enough.  This isn't rocket surgery.
 
@@ -706,14 +709,14 @@ void Task::parseJSON(const json::object* root_obj) {
           }
 
           std::stringstream name;
-          name << "annotation_" << ann_timestamp;
+          clr::print(name, "annotation_{}", ann_timestamp);
 
           // Increment the entry timestamp in case of a conflict. Same
           // behaviour as CmdAnnotate.
           while (annos.find(name.str()) != annos.end()) {
             name.str("");  // Clear
             ann_timestamp++;
-            name << "annotation_" << ann_timestamp;
+            clr::print(name, "annotation_{}", ann_timestamp);
           }
 
           annos.emplace(name.str(), json::decode(what->_data));
@@ -726,8 +729,8 @@ void Task::parseJSON(const json::object* root_obj) {
       else {
 #ifdef PRODUCT_TASKWARRIOR
         std::stringstream message;
-        message << "Task::parseJSON found orphan '" << i.first << "' with value '" << i.second
-                << "' --> preserved\n";
+        clr::println(message, "Task::parseJSON found orphan '{}' with value '{}' --> preserved",
+                     i.first, static_cast<const void*>(i.second));
         Context::getContext().debug(message.str());
 #endif
         auto text = i.second->dump();
@@ -788,7 +791,7 @@ void Task::parseLegacy(const std::string& line) {
     default:
 #ifdef PRODUCT_TASKWARRIOR
       std::stringstream message;
-      message << "Invalid fileformat at line '" << line << '\'';
+      clr::print(message, "Invalid fileformat at line '{}'", line);
       Context::getContext().debug(message.str());
 #endif
       throw std::string("Unrecognized Taskwarrior file format or blank line in data.");
@@ -801,11 +804,11 @@ void Task::parseLegacy(const std::string& line) {
 ////////////////////////////////////////////////////////////////////////////////
 std::string Task::composeJSON(bool decorate /*= false*/) {
   std::stringstream out;
-  out << '{';
+  clr::print(out, "{{");
 
   // ID inclusion is optional, but not a good idea, because it remains correct
   // only until the next gc.
-  if (decorate) out << "\"id\":" << id << ',';
+  if (decorate) clr::print(out, "\"id\":{},", id);
 
   // First the non-annotations.
   int attributes_written = 0;
@@ -828,12 +831,10 @@ std::string Task::composeJSON(bool decorate /*= false*/) {
       time_t epoch = get_date(i.first);
       if (epoch != 0) {
         Datetime d(i.second);
-        if (attributes_written) out << ',';
+        if (attributes_written) clr::print(out, ",");
 
-        out << '"' << (i.first == "modification" ? "modified" : i.first)
-            << "\":\""
-            // Date was deleted, do not export parsed empty string
-            << (i.second == "" ? "" : d.toISO()) << '"';
+        clr::print(out, "\"{}\":\"{}\"", (i.first == "modification" ? "modified" : i.first),
+                   (i.second == "" ? "" : d.toISO()));
 
         ++attributes_written;
       }
@@ -846,19 +847,19 @@ std::string Task::composeJSON(bool decorate /*= false*/) {
         }
     */
     else if (type == "numeric") {
-      if (attributes_written) out << ',';
+      if (attributes_written) clr::print(out, ",");
 
-      out << '"' << i.first << "\":" << i.second;
+      clr::print(out, "\"{}\":{}", i.first, i.second);
 
       ++attributes_written;
     }
 
     // Everything else is a quoted value.
     else {
-      if (attributes_written) out << ',';
+      if (attributes_written) clr::print(out, ",");
 
-      out << '"' << i.first << "\":\"" << (type == "string" ? json::encode(i.second) : i.second)
-          << '"';
+      clr::print(out, "\"{}\":\"{}\"", i.first,
+                 (type == "string" ? json::encode(i.second) : i.second));
 
       ++attributes_written;
     }
@@ -866,60 +867,60 @@ std::string Task::composeJSON(bool decorate /*= false*/) {
 
   // Now the annotations, if any.
   if (annotation_count) {
-    out << ',' << "\"annotations\":[";
+    clr::print(out, ",\"annotations\":[");
 
     int annotations_written = 0;
     for (auto& i : data) {
       if (!i.first.compare(0, 11, "annotation_", 11)) {
-        if (annotations_written) out << ',';
+        if (annotations_written) clr::print(out, ",");
 
         Datetime d(i.first.substr(11));
-        out << R"({"entry":")" << d.toISO() << R"(","description":")" << json::encode(i.second)
-            << "\"}";
+        clr::print(out, "{}{}{}{}\"}}", R"({"entry":")", d.toISO(), R"(","description":")",
+                   json::encode(i.second));
 
         ++annotations_written;
       }
     }
 
-    out << ']';
+    clr::print(out, "]");
   }
 
   auto tags = getTags();
   if (tags.size() > 0) {
-    out << ',' << "\"tags\":[";
+    clr::print(out, ",\"tags\":[");
 
     int count = 0;
     for (const auto& tag : tags) {
-      if (count++) out << ',';
+      if (count++) clr::print(out, ",");
 
-      out << '"' << tag << '"';
+      clr::print(out, "\"{}\"", tag);
     }
 
-    out << ']';
+    clr::print(out, "]");
     ++attributes_written;
   }
 
   auto depends = getDependencyUUIDs();
   if (depends.size() > 0) {
-    out << ',' << "\"depends\":[";
+    clr::print(out, ",\"depends\":[");
 
     int count = 0;
     for (const auto& dep : depends) {
-      if (count++) out << ',';
+      if (count++) clr::print(out, ",");
 
-      out << '"' << dep << '"';
+      clr::print(out, "\"{}\"", dep);
     }
 
-    out << ']';
+    clr::print(out, "]");
     ++attributes_written;
   }
 
 #ifdef PRODUCT_TASKWARRIOR
   // Include urgency.
-  if (decorate) out << ',' << "\"urgency\":" << urgency();
+  if (decorate) clr::print(out, ",\"urgency\":{:.6g}", urgency());
 #endif
 
-  out << '}';
+  clr::print(out, "}}");
   return out.str();
 }
 
@@ -1276,7 +1277,7 @@ bool Task::isTagAttr(const std::string& attr) { return attr.compare(0, 4, "tag_"
 ////////////////////////////////////////////////////////////////////////////////
 std::string Task::tag2Attr(const std::string& tag) {
   std::stringstream tag_attr;
-  tag_attr << "tag_" << tag;
+  clr::print(tag_attr, "tag_{}", tag);
   return tag_attr.str();
 }
 
@@ -1304,7 +1305,7 @@ bool Task::isDepAttr(const std::string& attr) { return attr.compare(0, 4, "dep_"
 ////////////////////////////////////////////////////////////////////////////////
 std::string Task::dep2Attr(const std::string& tag) {
   std::stringstream tag_attr;
-  tag_attr << "dep_" << tag;
+  clr::print(tag_attr, "dep_{}", tag);
   return tag_attr.str();
 }
 
@@ -2165,32 +2166,31 @@ std::string Task::diff(const Task& after) const {
   std::stringstream out;
   for (auto& name : beforeOnly) {
     if (isAnnotationAttr(name)) {
-      out << "  - " << std::format("Annotation {} will be removed.", name) << "\n";
+      clr::println(out, "  - {}", std::format("Annotation {} will be removed.", name));
     } else if (isTagAttr(name)) {
-      out << "  - " << std::format("Tag {} will be removed.", attr2Tag(name)) << "\n";
+      clr::println(out, "  - {}", std::format("Tag {} will be removed.", attr2Tag(name)));
     } else if (isDepAttr(name)) {
-      out << "  - " << std::format("Dependency on {} will be removed.", attr2Dep(name)) << "\n";
+      clr::println(out, "  - {}", std::format("Dependency on {} will be removed.", attr2Dep(name)));
     } else if (name == "depends" || name == "tags") {
       // do nothing for legacy attributes
     } else {
-      out << "  - " << std::format("{} will be deleted.", Lexer::ucFirst(name)) << "\n";
+      clr::println(out, "  - {}", std::format("{} will be deleted.", Lexer::ucFirst(name)));
     }
   }
 
   for (auto& name : afterOnly) {
     if (isAnnotationAttr(name)) {
-      out << std::format("Annotation of {} will be added.\n", after.get(name));
+      clr::println(out, "Annotation of {} will be added.", after.get(name));
     } else if (isTagAttr(name)) {
-      out << std::format("Tag {} will be added.\n", attr2Tag(name));
+      clr::println(out, "Tag {} will be added.", attr2Tag(name));
     } else if (isDepAttr(name)) {
-      out << std::format("Dependency on {} will be added.\n", attr2Dep(name));
+      clr::println(out, "Dependency on {} will be added.", attr2Dep(name));
     } else if (name == "depends" || name == "tags") {
       // do nothing for legacy attributes
     } else
-      out << "  - "
-          << std::format("{} will be set to '{}'.", Lexer::ucFirst(name),
-                         renderAttribute(name, after.get(name)))
-          << "\n";
+      clr::println(out, "  - {}",
+                   std::format("{} will be set to '{}'.", Lexer::ucFirst(name),
+                               renderAttribute(name, after.get(name))));
   }
 
   for (auto& name : beforeAtts) {
@@ -2204,17 +2204,17 @@ std::string Task::diff(const Task& after) const {
       } else if (isTagAttr(name) || isDepAttr(name)) {
         // ignore new attributes
       } else if (isAnnotationAttr(name)) {
-        out << std::format("Annotation will be changed to {}.\n", after.get(name));
+        clr::println(out, "Annotation will be changed to {}.", after.get(name));
       } else
-        out << "  - "
-            << std::format("{} will be changed from '{}' to '{}'.", Lexer::ucFirst(name),
-                           renderAttribute(name, get(name)), renderAttribute(name, after.get(name)))
-            << "\n";
+        clr::println(
+            out, "  - {}",
+            std::format("{} will be changed from '{}' to '{}'.", Lexer::ucFirst(name),
+                        renderAttribute(name, get(name)), renderAttribute(name, after.get(name))));
     }
   }
 
   // Shouldn't just say nothing.
-  if (out.str().length() == 0) out << "  - No changes will be made.\n";
+  if (out.str().length() == 0) clr::println(out, "  - No changes will be made.");
 
   return out.str();
 }

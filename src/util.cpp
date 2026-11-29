@@ -50,10 +50,14 @@
 #include <utf8.h>
 #include <util.h>
 
+#include <tjg/color.hpp>
+#include <cstdio>
 #include <iostream>
 #include <string>
 #include <vector>
 #include <format>
+
+namespace clr = tjg::color;
 
 #define STRING_UTIL_CONFIRM_YES "yes"
 #define STRING_UTIL_CONFIRM_YES_U "Yes"
@@ -68,7 +72,7 @@ static const char* noline = "";
 ////////////////////////////////////////////////////////////////////////////////
 static void signal_handler(int s) {
   if (s == SIGINT) {
-    std::cout << "\n\nInterrupted: No changes made.\n";
+    clr::println("\n\nInterrupted: No changes made.");
     exit(1);
   }
 }
@@ -87,8 +91,8 @@ int confirm4(const std::string& question) {
   signal(SIGINT, signal_handler);
 
   do {
-    std::cout << question << " (" << options[1] << '/' << options[2] << '/' << options[4] << '/'
-              << options[5] << ") ";
+    clr::print("{} ({}/{}/{}/{}) ", question, options[1], options[2], options[4], options[5]);
+    std::fflush(stdout);
 
     std::string answer{""};
     std::getline(std::cin, answer);
@@ -248,14 +252,14 @@ void setHeaderUnderline(Table& table) {
     const auto header_style =
                   Style::Parse(Context::getContext().config.get("color.label"));
     if (fontunderline) {
-      table.colorHeader(tjg::color::underline(header_style));
+      table.colorHeader(clr::underline(header_style));
     } else {
       table.colorHeader(header_style);
       table.underlineHeaders();
     }
   } else {
     if (fontunderline)
-      table.colorHeader(tjg::color::emphasis::underline);
+      table.colorHeader(clr::emphasis::underline);
     else
       table.underlineHeaders();
   }

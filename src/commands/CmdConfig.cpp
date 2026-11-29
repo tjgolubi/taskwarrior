@@ -34,6 +34,7 @@
 #include <shared.h>
 
 #include <algorithm>
+#include <tjg/color.hpp>
 #include <format>
 #include <sstream>
 
@@ -199,9 +200,9 @@ int CmdConfig::execute(not_null<styled_text*> output) {
 
       // Show feedback depending on whether .taskrc has been rewritten
       if (change) {
-        out << std::format("Config file {} modified.", Context::getContext().config.file()) << '\n';
+        tjg::color::println(out, "Config file {} modified.", Context::getContext().config.file());
       } else
-        out << "No changes made.\n";
+        tjg::color::println(out, "No changes made.");
     } else
       throw std::string("Specify the name of a config variable to modify.");
 

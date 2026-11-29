@@ -35,6 +35,7 @@
 #include <util.h>
 
 #include <algorithm>
+#include <tjg/color.hpp>
 #include <sstream>
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -130,7 +131,7 @@ int CmdCompletionCommands::execute(not_null<styled_text*> output) {
   std::sort(commands.begin(), commands.end());
 
   std::stringstream out;
-  for (const auto& c : commands) out << c << '\n';
+  for (const auto& c : commands) tjg::color::println(out, "{}", c);
 
   *output = out.str();
   return 0;
@@ -191,8 +192,8 @@ int CmdZshCommands::execute(not_null<styled_text*> output) {
   // Emit the commands in order.
   std::stringstream out;
   for (const auto& zc : commands)
-    out << zc._command << ':' << Command::categoryNames.at(zc._category) << ':' << zc._description
-        << '\n';
+    tjg::color::println(out, "{}:{}:{}", zc._command, Command::categoryNames.at(zc._category),
+                        zc._description);
 
   *output = out.str();
   return 0;
