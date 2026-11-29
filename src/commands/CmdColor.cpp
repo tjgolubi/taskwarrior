@@ -157,9 +157,8 @@ int CmdColor::execute(not_null<styled_text*> output) {
 
       out += "\nBasic colors\n";
       for (int i = 0; i < 8; ++i) {
-        out += "  ";
-        out += styled_text{color_names[i], fg(colors[i])};
         out += " ";
+        out += styled_text{std::format(" {} ", color_names[i]), fg(colors[i])};
       }
       out += "\n";
 
@@ -167,9 +166,9 @@ int CmdColor::execute(not_null<styled_text*> output) {
       for (int i = 0; i < 8; ++i) {
         // Use white text before green, then black text for the remaining backgrounds.
         if (i == 3) base.fg(Term::black);
-        out += "  ";
-        out += styled_text{color_names[i], underlay(bg(colors[i]), base)};
         out += " ";
+        out += styled_text{std::format(" {} ", color_names[i]),
+                           underlay(bg(colors[i]), base)};
       }
       out += "\n\n";
 
@@ -180,11 +179,10 @@ int CmdColor::execute(not_null<styled_text*> output) {
 
       out += "Effects\n";
       for (int i = 0; i < 6; ++i) {
-        out += "  ";
-        base = (i == 3 || i == 4) ? Color{Term::black} : Color{};
-        out += styled_text{color_specs[i],
-                           underlay(Style::Parse(color_specs[i]), base)};
         out += " ";
+        base = (i == 3 || i == 4) ? Color{Term::black} : Color{};
+        out += styled_text{std::format(" {} ", color_specs[i]),
+                           underlay(Style::Parse(color_specs[i]), base)};
       }
       out += "\n\n";
 
@@ -251,9 +249,10 @@ int CmdColor::execute(not_null<styled_text*> output) {
       out += "\n\nTry running 'task color white on red'.\n\n";
     }
   } else {
-    out += std::format("{}\n", tjg::color::wrapped(
+    out += std::format("{:{}}\n", tjg::color::wrapped(
 "Color is currently turned off in your .taskrc file.  "
-"To enable color, remove the line 'color=off', or change the 'off' to 'on'."));
+"To enable color, remove the line 'color=off', or change the 'off' to 'on'."),
+           Context::getContext().getWidth());
     rc = 1;
   }
 
