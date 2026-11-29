@@ -140,7 +140,7 @@ int CmdColor::execute(not_null<styled_text*> output) {
 
     // Show all supported colors.  Possibly show some unsupported ones too.
     else {
-      using Term     = tjg::color::term_color;
+      using Term = tjg::color::term_color;
 
       constexpr auto bold_red   = tjg::color::fg(Term::red)  .bold();
       constexpr auto bold_green = tjg::color::fg(Term::green).bold();
@@ -157,31 +157,34 @@ int CmdColor::execute(not_null<styled_text*> output) {
 
       out += "\nBasic colors\n";
       for (int i = 0; i < 8; ++i) {
+        out += "  ";
+        out += styled_text{color_names[i], fg(colors[i])};
         out += " ";
-        out += styled_text{std::format(" {} ", color_names[i]), Color{colors[i]}};
       }
       out += "\n";
 
-      auto base = Color{Term::white};
+      auto base = fg(Term::white);
       for (int i = 0; i < 8; ++i) {
         // Use white text before green, then black text for the remaining backgrounds.
         if (i == 3) base.fg(Term::black);
+        out += "  ";
+        out += styled_text{color_names[i], underlay(bg(colors[i]), base)};
         out += " ";
-        out += styled_text{std::format(" {} ", color_names[i]), underlay(bg(colors[i]), base)};
       }
       out += "\n\n";
 
-      const std::string color_specs[6] = {
+      const std::string_view color_specs[6] = {
         "red", "bold red", "underline on blue", "on green", "on bright green",
         "inverse"
       };
 
       out += "Effects\n";
       for (int i = 0; i < 6; ++i) {
-        out += " ";
+        out += "  ";
         base = (i == 3 || i == 4) ? Color{Term::black} : Color{};
-        out += styled_text{std::format(" {} ", color_specs[i]),
+        out += styled_text{color_specs[i],
                            underlay(Style::Parse(color_specs[i]), base)};
+        out += " ";
       }
       out += "\n\n";
 
@@ -248,8 +251,9 @@ int CmdColor::execute(not_null<styled_text*> output) {
       out += "\n\nTry running 'task color white on red'.\n\n";
     }
   } else {
-    out += "Color is currently turned off in your .taskrc file.  To enable color, remove the line "
-           "'color=off', or change the 'off' to 'on'.\n";
+    out += std::format("{}\n", tjg::color::wrapped(
+"Color is currently turned off in your .taskrc file.  "
+"To enable color, remove the line 'color=off', or change the 'off' to 'on'."));
     rc = 1;
   }
 
