@@ -34,7 +34,7 @@
 class CmdDiagnostics : public Command {
  public:
   CmdDiagnostics();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

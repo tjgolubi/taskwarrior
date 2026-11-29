@@ -34,13 +34,13 @@
 class CmdProjects : public Command {
  public:
   CmdProjects();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 class CmdCompletionProjects : public Command {
  public:
   CmdCompletionProjects();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

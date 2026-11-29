@@ -34,7 +34,7 @@
 class CmdHelp : public Command {
  public:
   CmdHelp();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 
  private:
   std::string composeUsage() const;

@@ -75,7 +75,7 @@ CmdShow::CmdShow() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdShow::execute(std::string& output) {
+int CmdShow::execute(not_null<styled_text*> output) {
   int rc = 0;
   std::stringstream out;
 
@@ -396,7 +396,7 @@ int CmdShow::execute(std::string& output) {
              "is unreadable.\n";
   }
 
-  output = out.str();
+  *output = out.str();
   return rc;
 }
 
@@ -411,7 +411,7 @@ CmdShowRaw::CmdShowRaw() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdShowRaw::execute(std::string& output) {
+int CmdShowRaw::execute(not_null<styled_text*> output) {
   // Get all the settings and sort alphabetically by name.
   auto all = Context::getContext().config.all();
   std::sort(all.begin(), all.end());
@@ -420,7 +420,7 @@ int CmdShowRaw::execute(std::string& output) {
   std::stringstream out;
   for (auto& i : all) out << i << '=' << Context::getContext().config.get(i) << '\n';
 
-  output = out.str();
+  *output = out.str();
   return 0;
 }
 

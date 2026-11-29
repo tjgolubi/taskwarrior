@@ -35,7 +35,7 @@
 class CmdImportV2 : public Command {
  public:
   CmdImportV2();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 
  private:
   int import(const std::vector<std::map<std::string, std::string>>& task_data);

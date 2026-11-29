@@ -65,7 +65,7 @@ CmdSummary::CmdSummary() {
 // Project  Remaining  Avg Age  Complete  0%                  100%
 // A               12      13d       55%  XXXXXXXXXXXXX-----------
 // B              109   3d 12h       10%  XXX---------------------
-int CmdSummary::execute(std::string& output) {
+int CmdSummary::execute(not_null<styled_text*> output) {
   int rc = 0;
   bool showAllProjects = Context::getContext().config.getBoolean("summary.all.projects");
 
@@ -185,7 +185,7 @@ int CmdSummary::execute(std::string& output) {
     rc = 1;
   }
 
-  output = out.str();
+  *output = out.str();
   return rc;
 }
 

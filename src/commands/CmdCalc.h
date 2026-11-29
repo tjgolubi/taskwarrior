@@ -34,7 +34,7 @@
 class CmdCalc : public Command {
  public:
   CmdCalc();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

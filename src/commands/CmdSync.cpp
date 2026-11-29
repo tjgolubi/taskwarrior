@@ -56,7 +56,7 @@ CmdSync::CmdSync() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdSync::execute(std::string& output) {
+int CmdSync::execute(not_null<styled_text*> output) {
   int status = 0;
 
   Context& context = Context::getContext();
@@ -201,7 +201,7 @@ int CmdSync::execute(std::string& output) {
     }
   }
 
-  output = out.str();
+  *output = out.str();
   return status;
 }
 

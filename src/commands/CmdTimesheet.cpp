@@ -74,7 +74,7 @@ bool CmdTimesheet::uses_context() const {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdTimesheet::execute(std::string& output) {
+int CmdTimesheet::execute(not_null<styled_text*> output) {
   int rc = 0;
 
   // Detect a filter.
@@ -193,7 +193,7 @@ int CmdTimesheet::execute(std::string& output) {
   if (Context::getContext().verbose("affected"))
     std::println(out, "{} completed, {} started.", num_completed, num_started);
 
-  output = out.str();
+  *output = out.str();
   return rc;
 }
 

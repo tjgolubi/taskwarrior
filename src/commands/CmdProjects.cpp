@@ -55,7 +55,7 @@ CmdProjects::CmdProjects() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdProjects::execute(std::string& output) {
+int CmdProjects::execute(not_null<styled_text*> output) {
   int rc = 0;
 
   // Get all the tasks.
@@ -128,7 +128,7 @@ int CmdProjects::execute(std::string& output) {
     rc = 1;
   }
 
-  output = out.str();
+  *output = out.str();
   return rc;
 }
 
@@ -149,7 +149,7 @@ CmdCompletionProjects::CmdCompletionProjects() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdCompletionProjects::execute(std::string& output) {
+int CmdCompletionProjects::execute(not_null<styled_text*> output) {
   // Get all the tasks.
   auto tasks = Context::getContext().tdb2.pending_tasks();
 
@@ -167,7 +167,7 @@ int CmdCompletionProjects::execute(std::string& output) {
   for (auto& task : filtered) unique[task.get("project")] = 0;
 
   for (auto& project : unique)
-    if (project.first.length()) output += project.first + '\n';
+    if (project.first.length()) *output += project.first + '\n';
 
   return 0;
 }

@@ -34,7 +34,7 @@
 class CmdPrepend : public Command {
  public:
   CmdPrepend();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

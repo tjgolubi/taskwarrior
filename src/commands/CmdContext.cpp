@@ -58,7 +58,7 @@ CmdContext::CmdContext() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdContext::execute(std::string& output) {
+int CmdContext::execute(not_null<styled_text*> output) {
   std::stringstream out;
 
   // Get the non-attribute, non-fancy command line arguments.
@@ -83,7 +83,7 @@ int CmdContext::execute(std::string& output) {
     out << "Use 'task context none' to unset the current context.\n";
   }
 
-  output = out.str();
+  *output = out.str();
   return 0;
 }
 
@@ -428,8 +428,8 @@ CmdCompletionContext::CmdCompletionContext() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdCompletionContext::execute(std::string& output) {
-  for (auto& context : CmdContext::getContexts()) output += context + '\n';
+int CmdCompletionContext::execute(not_null<styled_text*> output) {
+  for (auto& context : CmdContext::getContexts()) *output += context + '\n';
 
   return 0;
 }

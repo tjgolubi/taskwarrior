@@ -34,7 +34,7 @@
 class CmdTimesheet : public Command {
  public:
   CmdTimesheet();
-  int execute(std::string&) override;
+  int execute(not_null<styled_text*>) override;
   bool uses_context() const override;
 };
 

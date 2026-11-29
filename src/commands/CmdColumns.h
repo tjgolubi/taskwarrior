@@ -34,13 +34,13 @@
 class CmdColumns : public Command {
  public:
   CmdColumns();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 class CmdCompletionColumns : public Command {
  public:
   CmdCompletionColumns();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

@@ -56,7 +56,7 @@ CmdGet::CmdGet() {
 //
 // It is an error to specify no DOM references.
 // It is not an error for a DOM reference to resolve to a blank value.
-int CmdGet::execute(std::string& output) {
+int CmdGet::execute(not_null<styled_text*> output) {
   std::vector<std::string> results;
   for (auto& arg : Context::getContext().cli2._args) {
     switch (arg._lextype) {
@@ -81,8 +81,8 @@ int CmdGet::execute(std::string& output) {
 
   if (results.size() == 0) throw std::string("No DOM reference specified.");
 
-  output = join(" ", results);
-  output += '\n';
+  *output = join(" ", results);
+  *output += "\n";
   return 0;
 }
 

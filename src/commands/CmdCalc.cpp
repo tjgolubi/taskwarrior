@@ -46,7 +46,7 @@ CmdCalc::CmdCalc() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdCalc::execute(std::string& output) {
+int CmdCalc::execute(not_null<styled_text*> output) {
   // Configurable infix/postfix
   bool infix{true};
   if (Context::getContext().config.get("expressions") == "postfix") infix = false;
@@ -67,7 +67,7 @@ int CmdCalc::execute(std::string& output) {
   else
     e.evaluatePostfixExpression(expression, result);
 
-  output = (std::string)result + '\n';
+  *output = (std::string)result + '\n';
   return 0;
 }
 

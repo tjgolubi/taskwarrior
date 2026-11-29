@@ -53,7 +53,7 @@ CmdAppend::CmdAppend() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdAppend::execute(std::string&) {
+int CmdAppend::execute(not_null<styled_text*>) {
   int rc = 0;
   int count = 0;
 

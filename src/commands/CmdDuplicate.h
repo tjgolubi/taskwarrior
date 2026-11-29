@@ -34,7 +34,7 @@
 class CmdDuplicate : public Command {
  public:
   CmdDuplicate();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

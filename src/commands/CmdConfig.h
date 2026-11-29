@@ -36,13 +36,13 @@ class CmdConfig : public Command {
   CmdConfig();
   static bool setConfigVariable(const std::string&, const std::string&, bool confirmation = false);
   static int unsetConfigVariable(const std::string&, bool confirmation = false);
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 class CmdCompletionConfig : public Command {
  public:
   CmdCompletionConfig();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

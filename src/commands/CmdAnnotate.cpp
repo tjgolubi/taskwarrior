@@ -53,7 +53,7 @@ CmdAnnotate::CmdAnnotate() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdAnnotate::execute(std::string&) {
+int CmdAnnotate::execute(not_null<styled_text*>) {
   int rc = 0;
   int count = 0;
 

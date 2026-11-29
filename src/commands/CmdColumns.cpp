@@ -53,7 +53,7 @@ CmdColumns::CmdColumns() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdColumns::execute(std::string& output) {
+int CmdColumns::execute(not_null<styled_text*> output) {
   // Obtain the arguments from the description.  That way, things like '--'
   // have already been handled.
   auto words = Context::getContext().cli2.getWords();
@@ -104,7 +104,7 @@ int CmdColumns::execute(std::string& output) {
   formats.set(row, 0, "");
   formats.set(row, 3, "indicator");
 
-  output = optionalBlankLine() + formats.render() + '\n' +
+  *output = optionalBlankLine() + formats.render() + '\n' +
            "* Means default format, and therefore optional.  For example, 'due' and "
            "'due.formatted' are equivalent.\n";
 
@@ -128,7 +128,7 @@ CmdCompletionColumns::CmdCompletionColumns() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdCompletionColumns::execute(std::string& output) {
+int CmdCompletionColumns::execute(not_null<styled_text*> output) {
   // Include all columns.
   std::vector<std::string> names;
   for (const auto& col : Context::getContext().columns) names.push_back(col.first);
@@ -136,7 +136,7 @@ int CmdCompletionColumns::execute(std::string& output) {
   std::sort(names.begin(), names.end());
 
   // Render only the column names.
-  for (const auto& name : names) output += name + '\n';
+  for (const auto& name : names) *output += name + '\n';
 
   return 0;
 }

@@ -34,7 +34,7 @@
 class CmdUnique : public Command {
  public:
   CmdUnique();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

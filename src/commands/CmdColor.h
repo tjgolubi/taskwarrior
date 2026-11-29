@@ -34,7 +34,7 @@
 class CmdColor : public Command {
  public:
   CmdColor();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

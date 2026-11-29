@@ -35,7 +35,7 @@
 class CmdSync : public Command {
  public:
   CmdSync();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

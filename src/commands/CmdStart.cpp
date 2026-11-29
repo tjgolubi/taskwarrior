@@ -56,7 +56,7 @@ CmdStart::CmdStart() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdStart::execute(std::string&) {
+int CmdStart::execute(not_null<styled_text*>) {
   int rc = 0;
   int count = 0;
 

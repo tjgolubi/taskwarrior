@@ -120,7 +120,7 @@ void CmdPurge::handleChildren(Task& task, std::vector<Task>& tasks) {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdPurge::execute(std::string&) {
+int CmdPurge::execute(not_null<styled_text*>) {
   int rc = 0;
   std::vector<Task> tasks;
   bool matched_deleted = false;

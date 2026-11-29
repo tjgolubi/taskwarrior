@@ -54,7 +54,7 @@ CmdStop::CmdStop() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdStop::execute(std::string&) {
+int CmdStop::execute(not_null<styled_text*>) {
   int rc = 0;
   int count = 0;
 

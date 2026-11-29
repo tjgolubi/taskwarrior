@@ -34,13 +34,13 @@
 class CmdShow : public Command {
  public:
   CmdShow();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 class CmdShowRaw : public Command {
  public:
   CmdShowRaw();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

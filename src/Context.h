@@ -54,7 +54,7 @@ class Context {
 
   int initialize(int, const char**);  // all startup
   int run();
-  int dispatch(std::string&);  // command handler dispatch
+  int dispatch(not_null<Command::styled_text*>);  // command handler dispatch
 
   int getWidth();   // determine terminal width
   int getHeight();  // determine terminal height

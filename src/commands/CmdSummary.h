@@ -34,7 +34,7 @@
 class CmdSummary : public Command {
  public:
   CmdSummary();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

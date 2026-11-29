@@ -34,7 +34,7 @@
 class CmdAppend : public Command {
  public:
   CmdAppend();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

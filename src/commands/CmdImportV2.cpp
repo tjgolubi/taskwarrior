@@ -55,7 +55,7 @@ CmdImportV2::CmdImportV2() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdImportV2::execute(std::string&) {
+int CmdImportV2::execute(not_null<styled_text*>) {
   std::vector<std::map<std::string, std::string>> task_data;
 
   std::string location = (Context::getContext().data_dir);

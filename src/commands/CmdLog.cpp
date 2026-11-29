@@ -49,7 +49,7 @@ CmdLog::CmdLog() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdLog::execute(std::string& output) {
+int CmdLog::execute(not_null<styled_text*> output) {
   // Apply the command line modifications to the new task.
   Task task;
   task.modify(Task::modReplace, true);
@@ -67,7 +67,7 @@ int CmdLog::execute(std::string& output) {
     Context::getContext().footnote(onProjectChange(task));
 
   if (Context::getContext().verbose("new-uuid"))
-    output = ::format("Logged task {1}.\n", task.get("uuid"));
+    *output = ::format("Logged task {1}.\n", task.get("uuid"));
 
   return 0;
 }

@@ -57,7 +57,7 @@ CmdTags::CmdTags() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdTags::execute(std::string& output) {
+int CmdTags::execute(not_null<styled_text*> output) {
   int rc = 0;
   std::stringstream out;
 
@@ -126,7 +126,7 @@ int CmdTags::execute(std::string& output) {
     rc = 1;
   }
 
-  output = out.str();
+  *output = out.str();
   return rc;
 }
 
@@ -147,7 +147,7 @@ CmdCompletionTags::CmdCompletionTags() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdCompletionTags::execute(std::string& output) {
+int CmdCompletionTags::execute(not_null<styled_text*> output) {
   // Get all the tasks.
   auto tasks = Context::getContext().tdb2.pending_tasks();
 
@@ -209,7 +209,7 @@ int CmdCompletionTags::execute(std::string& output) {
   std::stringstream out;
   for (auto& it : unique) out << it.first << '\n';
 
-  output = out.str();
+  *output = out.str();
   return 0;
 }
 

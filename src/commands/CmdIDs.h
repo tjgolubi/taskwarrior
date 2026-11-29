@@ -34,7 +34,7 @@
 class CmdIDs : public Command {
  public:
   CmdIDs();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 
  private:
   std::string compressIds(const std::vector<int>&);
@@ -43,31 +43,31 @@ class CmdIDs : public Command {
 class CmdCompletionIds : public Command {
  public:
   CmdCompletionIds();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 class CmdZshCompletionIds : public Command {
  public:
   CmdZshCompletionIds();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 class CmdUUIDs : public Command {
  public:
   CmdUUIDs();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 class CmdCompletionUuids : public Command {
  public:
   CmdCompletionUuids();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 class CmdZshCompletionUuids : public Command {
  public:
   CmdZshCompletionUuids();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

@@ -34,25 +34,25 @@
 class CmdBurndownAnnual : public Command {
  public:
   CmdBurndownAnnual();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 class CmdBurndownMonthly : public Command {
  public:
   CmdBurndownMonthly();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 class CmdBurndownWeekly : public Command {
  public:
   CmdBurndownWeekly();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 class CmdBurndownDaily : public Command {
  public:
   CmdBurndownDaily();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

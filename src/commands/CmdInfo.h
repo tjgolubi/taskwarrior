@@ -38,7 +38,7 @@
 class CmdInfo : public Command {
  public:
   CmdInfo();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 
  private:
   void urgencyTerm(Table&, const std::string&, float, float) const;

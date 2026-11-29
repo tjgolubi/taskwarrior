@@ -52,7 +52,7 @@ CmdExport::CmdExport() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdExport::execute(std::string& output) {
+int CmdExport::execute(not_null<styled_text*> output) {
   int rc = 0;
 
   auto words = Context::getContext().cli2.getWords();
@@ -124,25 +124,25 @@ int CmdExport::execute(std::string& output) {
   bool json_array = Context::getContext().config.getBoolean("json.array");
 
   // Compose output.
-  if (json_array) output += "[\n";
+  if (json_array) *output += "[\n";
 
   int counter = 0;
   for (auto& t : sequence) {
     auto task = filtered[t];
     if (counter) {
-      if (json_array) output += ',';
-      output += '\n';
+      if (json_array) *output += ",";
+      *output += "\n";
     }
 
-    output += task.composeJSON(true);
+    *output += task.composeJSON(true);
 
     ++counter;
     if (limit && counter >= limit) break;
   }
 
-  if (filtered.size()) output += '\n';
+  if (filtered.size()) *output += "\n";
 
-  if (json_array) output += "]\n";
+  if (json_array) *output += "]\n";
 
   Context::getContext().time_render_us += timer.total_us();
   return rc;

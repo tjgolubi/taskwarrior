@@ -34,7 +34,7 @@
 class CmdModify : public Command {
  public:
   CmdModify();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
   void checkConsistency(Task& before, Task& after);
   int modifyAndUpdate(Task& before, Task& after,
                       std::map<std::string, std::string>* projectChanges = nullptr);

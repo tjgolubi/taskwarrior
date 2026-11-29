@@ -49,7 +49,7 @@ CmdExec::CmdExec() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdExec::execute(std::string&) {
+int CmdExec::execute(not_null<styled_text*>) {
   std::string command = join(" ", Context::getContext().cli2.getWords());
 
   if (command.empty()) {

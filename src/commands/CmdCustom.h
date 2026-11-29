@@ -35,7 +35,7 @@ class CmdCustom : public Command {
  public:
   CmdCustom(const std::string&, const std::string&, const std::string&);
   bool uses_context() const override;
-  int execute(std::string&) override;
+  int execute(not_null<styled_text*>) override;
 
  private:
   void validateReportColumns(std::vector<std::string>&);

@@ -35,7 +35,7 @@
 class CmdEdit : public Command {
  public:
   CmdEdit();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 
  private:
   std::string findValue(const std::string&, const std::string&);

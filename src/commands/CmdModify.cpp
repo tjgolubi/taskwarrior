@@ -58,7 +58,7 @@ CmdModify::CmdModify() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdModify::execute(std::string&) {
+int CmdModify::execute(not_null<styled_text*>) {
   auto rc = 0;
 
   // Apply filter.

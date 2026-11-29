@@ -36,7 +36,7 @@
 class CmdImport : public Command {
  public:
   CmdImport();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 
  private:
   std::unordered_map<std::string, unsigned int> uuid_occurrences;

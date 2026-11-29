@@ -58,7 +58,7 @@ CmdDenotate::CmdDenotate() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdDenotate::execute(std::string&) {
+int CmdDenotate::execute(not_null<styled_text*>) {
   auto rc = 0;
   auto count = 0;
   auto sensitive = Context::getContext().config.getBoolean("search.case.sensitive");

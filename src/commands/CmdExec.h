@@ -34,7 +34,7 @@
 class CmdExec : public Command {
  public:
   CmdExec();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

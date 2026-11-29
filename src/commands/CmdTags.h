@@ -34,13 +34,13 @@
 class CmdTags : public Command {
  public:
   CmdTags();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 class CmdCompletionTags : public Command {
  public:
   CmdCompletionTags();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

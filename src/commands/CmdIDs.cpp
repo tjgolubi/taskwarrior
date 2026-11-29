@@ -54,7 +54,7 @@ CmdIDs::CmdIDs() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdIDs::execute(std::string& output) {
+int CmdIDs::execute(not_null<styled_text*> output) {
   // Apply filter.
   Filter filter;
   std::vector<Task> filtered;
@@ -66,7 +66,7 @@ int CmdIDs::execute(std::string& output) {
     if (task.id) ids.push_back(task.id);
 
   std::sort(ids.begin(), ids.end());
-  output = compressIds(ids) + '\n';
+  *output = compressIds(ids) + '\n';
 
   Context::getContext().headers.clear();
   return 0;
@@ -134,7 +134,7 @@ CmdCompletionIds::CmdCompletionIds() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdCompletionIds::execute(std::string& output) {
+int CmdCompletionIds::execute(not_null<styled_text*> output) {
   // Apply filter.
   Filter filter;
   std::vector<Task> filtered;
@@ -146,7 +146,7 @@ int CmdCompletionIds::execute(std::string& output) {
       ids.push_back(task.id);
 
   std::sort(ids.begin(), ids.end());
-  output = join("\n", ids) + '\n';
+  *output = join("\n", ids) + '\n';
 
   Context::getContext().headers.clear();
   return 0;
@@ -169,7 +169,7 @@ CmdZshCompletionIds::CmdZshCompletionIds() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdZshCompletionIds::execute(std::string& output) {
+int CmdZshCompletionIds::execute(not_null<styled_text*> output) {
   // Apply filter.
   Filter filter;
   std::vector<Task> filtered;
@@ -181,7 +181,7 @@ int CmdZshCompletionIds::execute(std::string& output) {
       out << task.id << ':' << str_replace(task.get("description"), ":", zshColonReplacement)
           << '\n';
 
-  output = out.str();
+  *output = out.str();
 
   Context::getContext().headers.clear();
   return 0;
@@ -204,7 +204,7 @@ CmdUUIDs::CmdUUIDs() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdUUIDs::execute(std::string& output) {
+int CmdUUIDs::execute(not_null<styled_text*> output) {
   // Apply filter.
   Filter filter;
   std::vector<Task> filtered;
@@ -215,7 +215,7 @@ int CmdUUIDs::execute(std::string& output) {
   for (auto& task : filtered) uuids.push_back(task.get("uuid"));
 
   std::sort(uuids.begin(), uuids.end());
-  output = join(" ", uuids) + '\n';
+  *output = join(" ", uuids) + '\n';
 
   Context::getContext().headers.clear();
   return 0;
@@ -238,7 +238,7 @@ CmdCompletionUuids::CmdCompletionUuids() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdCompletionUuids::execute(std::string& output) {
+int CmdCompletionUuids::execute(not_null<styled_text*> output) {
   // Apply filter.
   Filter filter;
   std::vector<Task> filtered;
@@ -249,7 +249,7 @@ int CmdCompletionUuids::execute(std::string& output) {
   for (auto& task : filtered) uuids.push_back(task.get("uuid"));
 
   std::sort(uuids.begin(), uuids.end());
-  output = join("\n", uuids) + '\n';
+  *output = join("\n", uuids) + '\n';
 
   Context::getContext().headers.clear();
   return 0;
@@ -272,7 +272,7 @@ CmdZshCompletionUuids::CmdZshCompletionUuids() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdZshCompletionUuids::execute(std::string& output) {
+int CmdZshCompletionUuids::execute(not_null<styled_text*> output) {
   // Apply filter.
   Filter filter;
   std::vector<Task> filtered;
@@ -283,7 +283,7 @@ int CmdZshCompletionUuids::execute(std::string& output) {
     out << task.get("uuid") << ':' << str_replace(task.get("description"), ":", zshColonReplacement)
         << '\n';
 
-  output = out.str();
+  *output = out.str();
 
   Context::getContext().headers.clear();
   return 0;

@@ -51,7 +51,7 @@ CmdZshAttributes::CmdZshAttributes() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdZshAttributes::execute(std::string& output) {
+int CmdZshAttributes::execute(not_null<styled_text*> output) {
   // Get a list of all columns, sort them.
   auto columns = Context::getContext().getColumns();
   std::sort(columns.begin(), columns.end());
@@ -59,7 +59,7 @@ int CmdZshAttributes::execute(std::string& output) {
   std::stringstream out;
   for (const auto& col : columns) out << col << ':' << col << '\n';
 
-  output = out.str();
+  *output = out.str();
   return 0;
 }
 

@@ -83,7 +83,7 @@ bool CmdCustom::uses_context() const {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdCustom::execute(std::string& output) {
+int CmdCustom::execute(not_null<styled_text*> output) {
   auto rc = 0;
 
   // Load report configuration.
@@ -248,7 +248,7 @@ int CmdCustom::execute(std::string& output) {
   }
 
   feedback_backlog();
-  output = out.str();
+  *output = out.str();
   return rc;
 }
 

@@ -34,13 +34,13 @@
 class CmdVersion : public Command {
  public:
   CmdVersion();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 class CmdCompletionVersion : public Command {
  public:
   CmdCompletionVersion();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

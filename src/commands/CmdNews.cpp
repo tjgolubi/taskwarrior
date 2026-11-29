@@ -598,12 +598,12 @@ void NewsItem::version3_6_0(std::vector<NewsItem>& items) {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdNews::execute(std::string& output) {
+int CmdNews::execute(not_null<styled_text*> output) {
   auto words = Context::getContext().cli2.getWords();
   auto config = Context::getContext().config;
 
   // Supress compiler warning about unused argument
-  output = "";
+  *output = "";
 
   std::vector<NewsItem> items = NewsItem::all();
   Version news_version(Context::getContext().config.get("news.version"));

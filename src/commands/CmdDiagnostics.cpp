@@ -41,10 +41,11 @@
 
 #include <algorithm>
 #include <iomanip>
+#include <print>
 #include <sstream>
+#include <utility>
 #ifdef HAVE_COMMIT
 #include <commit.h>
-#include <print>
 #endif
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -68,20 +69,29 @@ CmdDiagnostics::CmdDiagnostics() {
 //
 // Although this will change over time, initially this command will answer the
 // kind of questions we always have to ask whenever something is wrong.
-int CmdDiagnostics::execute(std::string& output) {
+int CmdDiagnostics::execute(not_null<styled_text*> output) {
   auto bold = tjg::color::bold(Context::getContext().color());
 
+  styled_text report;
   std::stringstream out;
-  out << '\n' << tjg::color::styled(PACKAGE_STRING, bold) << '\n';
+  const auto heading = [&](const char* text) {
+    report += out.str();
+    out.str(std::string{});
+    report += styled_text{text, bold};
+    out << '\n';
+  };
+
+  out << '\n';
+  heading(PACKAGE_STRING);
 
   out << "   Platform: " << osName() << "\n\n";
 
   // Compiler.
-  out << tjg::color::styled("Compiler", bold) << '\n'
+  heading("Compiler");
 #ifdef __VERSION__
-      << "    Version: " << __VERSION__ << '\n'
+  out << "    Version: " << __VERSION__ << '\n';
 #endif
-      << "       Caps:"
+  out << "       Caps:"
 #ifdef __STDC__
       << " +stdc"
 #endif
@@ -109,12 +119,11 @@ int CmdDiagnostics::execute(std::string& output) {
   // Compiler compliance level.
   out << " Compliance: " << cppCompliance() << "\n\n";
 
-  out << tjg::color::styled("Build Features", bold) << '\n'
-
+  heading("Build Features");
 #ifdef HAVE_COMMIT
-      << "     Commit: " << COMMIT << '\n'
+  out << "     Commit: " << COMMIT << '\n';
 #endif
-      << "      CMake: " << CMAKE_VERSION << '\n';
+  out << "      CMake: " << CMAKE_VERSION << '\n';
 
   out << "    libuuid: "
 #ifdef HAVE_UUID_UNPARSE_LOWER
@@ -134,8 +143,8 @@ int CmdDiagnostics::execute(std::string& output) {
 
   // Config: .taskrc found, readable, writable
   File rcFile(Context::getContext().config.file());
-  out << tjg::color::styled("Configuration", bold) << '\n'
-      << "       File: " << rcFile._data << ' ' << (rcFile.exists() ? "(found)" : "(missing)")
+  heading("Configuration");
+  out << "       File: " << rcFile._data << ' ' << (rcFile.exists() ? "(found)" : "(missing)")
       << ", " << rcFile.size() << ' ' << "bytes"
       << ", mode " << std::setbase(8) << rcFile.mode() << '\n';
 
@@ -172,8 +181,8 @@ int CmdDiagnostics::execute(std::string& output) {
     hookLocation += "hooks";
   }
 
-  out << tjg::color::styled("Hooks", bold) << '\n'
-      << "     System: "
+  heading("Hooks");
+  out << "     System: "
       << (Context::getContext().config.getBoolean("hooks") ? "Enabled" : "Disabled") << '\n'
       << "   Location: " << static_cast<std::string>(hookLocation) << '\n';
 
@@ -235,7 +244,7 @@ int CmdDiagnostics::execute(std::string& output) {
   out << '\n';
 
   // Verify UUIDs are all unique.
-  out << tjg::color::styled("Tests", bold) << '\n';
+  heading("Tests");
 
   // Report terminal dimensions.
   out << "   Terminal: " << Context::getContext().getWidth() << 'x'
@@ -269,7 +278,8 @@ int CmdDiagnostics::execute(std::string& output) {
   if (noBrokenRefs) out << "             No broken references found\n";
 
   out << '\n';
-  output = out.str();
+  report += out.str();
+  *output = std::move(report);
   return 0;
 }
 

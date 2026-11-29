@@ -34,19 +34,19 @@
 class CmdCommands : public Command {
  public:
   CmdCommands();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 class CmdCompletionCommands : public Command {
  public:
   CmdCompletionCommands();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 class CmdZshCommands : public Command {
  public:
   CmdZshCommands();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

@@ -34,7 +34,7 @@
 class CmdCompletionAliases : public Command {
  public:
   CmdCompletionAliases();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

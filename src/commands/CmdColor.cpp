@@ -36,7 +36,8 @@
 
 #include <tjg/color.hpp>
 
-#include <sstream>
+#include <format>
+#include <utility>
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdColor::CmdColor() {
@@ -55,7 +56,7 @@ CmdColor::CmdColor() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdColor::execute(std::string& output) {
+int CmdColor::execute(not_null<styled_text*> output) {
   int rc = 0;
 
   // Get the non-attribute, non-fancy command line arguments.
@@ -64,12 +65,12 @@ int CmdColor::execute(std::string& output) {
   for (auto& word : words)
     if (closeEnough("legend", word)) legend = true;
 
-  std::stringstream out;
+  styled_text out;
   if (Context::getContext().color()) {
     // If the description contains 'legend', show all the colors currently in
     // use.
     if (legend) {
-      out << "\nHere are the colors currently in use:\n";
+      out += "\nHere are the colors currently in use:\n";
 
       Table view;
       view.width(Context::getContext().getWidth());
@@ -88,7 +89,7 @@ int CmdColor::execute(std::string& output) {
         }
       }
 
-      out << view.render() << '\n';
+      out += view.render() + '\n';
     }
 
     // If there is something in the description, then assume that is a color,
@@ -114,27 +115,27 @@ int CmdColor::execute(std::string& output) {
         swatch += *word;
       }
 
-      tjg::color::print(out, Color{},
-"\nUse this command to see how colors are displayed by your terminal.\n"
-"\n\n"
-"16-color usage (supports underline, bold text, bright foreground/background):\n"
-"  {}\n"
-"  {}\n"
-"\n"
-"256-color usage (supports underline):\n"
-"  {}\n"
-"  {}\n"
-"  {}\n"
-"  {}\n"
-"\n"
-"Your sample:\n\n"
-"  {}\n\n", tjg::color::styled("task color " + spec1 , style1),
-            tjg::color::styled("task color " + spec2 , style2),
-            tjg::color::styled("task color " + spec3 , style3),
-            tjg::color::styled("task color " + spec4 , style4),
-            tjg::color::styled("task color " + spec5 , style5),
-            tjg::color::styled("task color " + spec6 , style6),
-            tjg::color::styled("task color " + swatch, Style::Parse(swatch)));
+      const auto sample_style = Style::Parse(swatch);
+      const auto add_sample = [&](const std::string& spec, const Color& style) {
+        out += "  ";
+        out += styled_text{"task color " + spec, style};
+        out += "\n";
+      };
+
+      out += "\nUse this command to see how colors are displayed by your terminal.\n\n\n"
+             "16-color usage (supports underline, bold text, bright foreground/background):\n";
+      add_sample(spec1, style1);
+      add_sample(spec2, style2);
+
+      out += "\n256-color usage (supports underline):\n";
+      add_sample(spec3, style3);
+      add_sample(spec4, style4);
+      add_sample(spec5, style5);
+      add_sample(spec6, style6);
+
+      out += "\nYour sample:\n\n";
+      add_sample(swatch, sample_style);
+      out += "\n";
     }
 
     // Show all supported colors.  Possibly show some unsupported ones too.
@@ -154,103 +155,105 @@ int CmdColor::execute(std::string& output) {
         Term::magenta, Term::cyan, Term::yellow, Term::white
       };
 
-      out << "\nBasic colors\n";
+      out += "\nBasic colors\n";
       for (int i = 0; i < 8; ++i) {
-        out << ' ';
-        tjg::color::print(out, Color{colors[i]}, " {} ", color_names[i]);
+        out += " ";
+        out += styled_text{std::format(" {} ", color_names[i]), Color{colors[i]}};
       }
-      out << '\n';
+      out += "\n";
 
       auto base = Color{Term::white};
       for (int i = 0; i < 8; ++i) {
         // Use white text before green, then black text for the remaining backgrounds.
         if (i == 3) base.fg(Term::black);
-        out << ' ';
-        tjg::color::print(out, underlay(bg(colors[i]), base), " {} ", color_names[i]);
+        out += " ";
+        out += styled_text{std::format(" {} ", color_names[i]), underlay(bg(colors[i]), base)};
       }
-      out << "\n\n";
+      out += "\n\n";
 
       const std::string color_specs[6] = {
         "red", "bold red", "underline on blue", "on green", "on bright green",
         "inverse"
       };
 
-      out << "Effects\n";
+      out += "Effects\n";
       for (int i = 0; i < 6; ++i) {
-        out << ' ';
+        out += " ";
         base = (i == 3 || i == 4) ? Color{Term::black} : Color{};
-        tjg::color::print(out, underlay(Style::Parse(color_specs[i]), base),
-                   " {} ", color_specs[i]);
+        out += styled_text{std::format(" {} ", color_specs[i]),
+                           underlay(Style::Parse(color_specs[i]), base)};
       }
-      out << "\n\n";
+      out += "\n\n";
 
       // 16 system colors.
-      out << "color0 - color15" << '\n' << "  0 1 2 . . .\n";
+      out += "color0 - color15\n  0 1 2 . . .\n";
       for (int r = 0; r < 2; ++r) {
-        out << "  ";
+        out += "  ";
         for (int i = 0; i < 8; ++i) {
           auto background = static_cast<Term>(r * 8 + i);
-          tjg::color::print(out, tjg::color::bg(background), "  ");
+          out += styled_text{"  ", tjg::color::bg(background)};
         }
 
-        out << '\n';
+        out += "\n";
       }
 
-      out << "          . . . 15\n\n";
+      out += "          . . . 15\n\n";
 
       // Color cube.
-      out << "Color cube rgb" << tjg::color::styled("0", bold_red)
-          << tjg::color::styled("0", bold_green) << tjg::color::styled("0", bold_blue) << " - rgb"
-          << tjg::color::styled("5", bold_red)   << tjg::color::styled("5", bold_green)
-          << tjg::color::styled("5", bold_blue)  << " (also color16 - color231)" << '\n'
-          << "  "
-          << tjg::color::styled("0            "
+      const auto add_rgb = [&](const char* digit) {
+        out += styled_text{digit, bold_red};
+        out += styled_text{digit, bold_green};
+        out += styled_text{digit, bold_blue};
+      };
+      out += "Color cube rgb";
+      add_rgb("0");
+      out += " - rgb";
+      add_rgb("5");
+      out += " (also color16 - color231)\n  ";
+      out += styled_text{"0            "
                          "1            "
                          "2            "
                          "3            "
                          "4            "
-                         "5", bold_red)
-          << '\n'
-          << "  "
-          << tjg::color::styled("0 1 2 3 4 5  "
+                         "5", bold_red};
+      out += "\n  ";
+      out += styled_text{"0 1 2 3 4 5  "
                          "0 1 2 3 4 5  "
                          "0 1 2 3 4 5  "
                          "0 1 2 3 4 5  "
                          "0 1 2 3 4 5  "
-                         "0 1 2 3 4 5", bold_blue)
-          << '\n';
+                         "0 1 2 3 4 5", bold_blue};
+      out += "\n";
 
       for (int g = 0; g < 6; ++g) {
-        tjg::color::print(out, bold_green, " {}", g);
+        out += styled_text{std::format(" {}", g), bold_green};
         for (int r = 0; r < 6; ++r) {
           for (int b = 0; b < 6; ++b)
-            out << tjg::color::styled("  ", bg(tjg::color::cube{r, g, b}));
-          out << ' ';
+            out += styled_text{"  ", bg(tjg::color::cube{r, g, b})};
+          out += " ";
         }
 
-        out << '\n';
+        out += "\n";
       }
 
-      out << '\n';
+      out += "\n";
 
       // Grey ramp.
-      out << "Gray ramp gray0 - gray23 (also color232 - color255)\n"
-          << "  0 1 2 . . .                             . . . 23\n"
-          << "  ";
+      out += "Gray ramp gray0 - gray23 (also color232 - color255)\n"
+             "  0 1 2 . . .                             . . . 23\n"
+             "  ";
       for (int g = 0; g < 24; ++g)
-        out << tjg::color::styled("  ", bg(tjg::color::gray{g}));
+        out += styled_text{"  ", bg(tjg::color::gray{g})};
 
-      out << "\n\n"
-          << "Try running 'task color white on red'.\n"
-          << '\n';
+      out += "\n\nTry running 'task color white on red'.\n\n";
     }
   } else {
-    out << "Color is currently turned off in your .taskrc file.  To enable color, remove the line "
+    out += "Color is currently turned off in your .taskrc file.  To enable color, remove the line "
            "'color=off', or change the 'off' to 'on'.\n";
     rc = 1;
   }
 
-  output = out.str();
+  *output = std::move(out);
   return rc;
 }
 

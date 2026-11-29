@@ -48,9 +48,9 @@ CmdCompletionAliases::CmdCompletionAliases() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdCompletionAliases::execute(std::string& output) {
+int CmdCompletionAliases::execute(not_null<styled_text*> output) {
   for (const auto& alias : Context::getContext().config)
-    if (alias.first.substr(0, 6) == "alias.") output += alias.first.substr(6) + '\n';
+    if (alias.first.substr(0, 6) == "alias.") *output += alias.first.substr(6) + '\n';
 
   return 0;
 }

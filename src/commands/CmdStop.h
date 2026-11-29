@@ -34,7 +34,7 @@
 class CmdStop : public Command {
  public:
   CmdStop();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

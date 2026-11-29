@@ -53,12 +53,12 @@ CmdHelp::CmdHelp() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdHelp::execute(std::string& output) {
+int CmdHelp::execute(not_null<styled_text*> output) {
   auto words = Context::getContext().cli2.getWords();
   if (words.size() == 1 && closeEnough("usage", words[0]))
-    output = '\n' + composeUsage() + '\n';
+    *output = '\n' + composeUsage() + '\n';
   else
-    output =
+    *output =
         '\n' + composeUsage() + '\n' +
         "Documentation for Taskwarrior can be found using 'man task', 'man taskrc', 'man "
         "task-color', 'man task-sync' or at https://taskwarrior.org\n"

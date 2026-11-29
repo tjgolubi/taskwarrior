@@ -34,7 +34,7 @@
 class CmdUrgency : public Command {
  public:
   CmdUrgency();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

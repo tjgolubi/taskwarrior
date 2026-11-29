@@ -34,7 +34,7 @@
 class CmdZshAttributes : public Command {
  public:
   CmdZshAttributes();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

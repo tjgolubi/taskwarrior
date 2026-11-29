@@ -846,7 +846,7 @@ unsigned Chart::burndown_size(unsigned ntasks) {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-static int runBurndown(char period, std::string& output) {
+static int runBurndown(char period, tjg::color::styled_text& output) {
   Chart chart(period);   // size the chart
   chart.generateBars();  // create the bar map from today backwards
 
@@ -926,7 +926,7 @@ static int runBurndown(char period, std::string& output) {
     _accepts_miscellaneous = false;                                     \
     _category = Command::Category::graphs;                              \
   }                                                                     \
-  int cls_name::execute(std::string& output) { return runBurndown(period_char, output); }
+  int cls_name::execute(not_null<styled_text*> output) { return runBurndown(period_char, *output); }
 
 CMDBURNDOWN_CTOR(CmdBurndownMonthly, 'M', "monthly")
 CMDBURNDOWN_CTOR(CmdBurndownWeekly, 'W', "weekly")

@@ -37,7 +37,7 @@
 class CmdCalendar : public Command {
  public:
   CmdCalendar();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 
  private:
   std::string renderMonths(int, int, const Datetime&, std::vector<Task>&, int);

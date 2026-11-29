@@ -34,7 +34,7 @@
 class CmdAdd : public Command {
  public:
   CmdAdd();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

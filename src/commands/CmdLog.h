@@ -34,7 +34,7 @@
 class CmdLog : public Command {
  public:
   CmdLog();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

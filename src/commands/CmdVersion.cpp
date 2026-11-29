@@ -35,6 +35,7 @@
 #include <Table.h>
 
 #include <sstream>
+#include <utility>
 #ifdef HAVE_COMMIT
 #include <commit.h>
 #endif
@@ -58,7 +59,7 @@ CmdVersion::CmdVersion() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdVersion::execute(std::string& output) {
+int CmdVersion::execute(not_null<styled_text*> output) {
   std::stringstream out;
 
   // Create a table for the disclaimer.
@@ -82,15 +83,18 @@ int CmdVersion::execute(std::string& output) {
 
   auto bold = tjg::color::bold(Context::getContext().color());
 
-  tjg::color::print(out, Color{}, "\n{} {} built for {}\n",
-                    tjg::color::styled(PACKAGE, bold),
-                    tjg::color::styled(VERSION, bold), osName());
-  out << "Copyright (C) 2006 - " << now.year() << " T. Babej, P. Beckingham, F. Hernandez." << '\n'
+  styled_text banner{"\n"};
+  banner += styled_text{PACKAGE, bold};
+  banner += " ";
+  banner += styled_text{VERSION, bold};
+  out << " built for " << osName() << '\n'
+      << "Copyright (C) 2006 - " << now.year() << " T. Babej, P. Beckingham, F. Hernandez." << '\n'
       << '\n'
       << disclaimer.render() << '\n'
       << link.render() << '\n';
 
-  output = out.str();
+  banner += out.str();
+  *output = std::move(banner);
   return 0;
 }
 
@@ -111,13 +115,13 @@ CmdCompletionVersion::CmdCompletionVersion() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdCompletionVersion::execute(std::string& output) {
+int CmdCompletionVersion::execute(not_null<styled_text*> output) {
 #ifdef HAVE_COMMIT
-  output = std::string(VERSION) + std::string(" (") + std::string(COMMIT) + std::string(")");
+  *output = std::string(VERSION) + std::string(" (") + std::string(COMMIT) + std::string(")");
 #else
-  output = VERSION;
+  *output = VERSION;
 #endif
-  output += '\n';
+  *output += "\n";
   return 0;
 }
 

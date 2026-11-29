@@ -53,7 +53,7 @@ CmdPrepend::CmdPrepend() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdPrepend::execute(std::string&) {
+int CmdPrepend::execute(not_null<styled_text*>) {
   int rc = 0;
   int count = 0;
 

@@ -34,7 +34,7 @@
 class CmdAnnotate : public Command {
  public:
   CmdAnnotate();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

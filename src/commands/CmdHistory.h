@@ -37,7 +37,7 @@ template <class HistoryStrategy>
 class CmdHistoryBase : public Command {
  public:
   CmdHistoryBase();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 
  private:
   std::map<time_t, int> groups;          // Represents any timeinterval with data
@@ -46,8 +46,8 @@ class CmdHistoryBase : public Command {
   std::map<time_t, int> deletedGroup;    // Deletions by timeinterval
   int rc;
 
-  void outputTabular(std::string&);
-  void outputGraphical(std::string&);
+  void outputTabular(styled_text&);
+  void outputGraphical(styled_text&);
 };
 
 // Forward-declare strategies implemented in CmdHistory.cpp

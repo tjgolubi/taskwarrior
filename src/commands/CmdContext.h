@@ -35,7 +35,7 @@
 class CmdContext : public Command {
  public:
   CmdContext();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
   std::string joinWords(const std::vector<std::string>&, unsigned int, unsigned int = 0);
   bool validateWriteContext(const std::vector<A2>&, std::string&);
   static std::vector<std::string> getContexts();
@@ -50,7 +50,7 @@ class CmdContext : public Command {
 class CmdCompletionContext : public Command {
  public:
   CmdCompletionContext();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

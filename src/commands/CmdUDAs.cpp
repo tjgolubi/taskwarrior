@@ -56,7 +56,7 @@ CmdUDAs::CmdUDAs() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdUDAs::execute(std::string& output) {
+int CmdUDAs::execute(not_null<styled_text*> output) {
   int rc = 0;
   std::stringstream out;
 
@@ -144,7 +144,7 @@ int CmdUDAs::execute(std::string& output) {
         << '\n';
   }
 
-  output = out.str();
+  *output = out.str();
   return rc;
 }
 
@@ -165,7 +165,7 @@ CmdCompletionUDAs::CmdCompletionUDAs() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdCompletionUDAs::execute(std::string& output) {
+int CmdCompletionUDAs::execute(not_null<styled_text*> output) {
   std::vector<std::string> udas;
   for (auto& name : Context::getContext().config) {
     if (name.first.substr(0, 4) == "uda." && name.first.find(".type") != std::string::npos) {
@@ -176,7 +176,7 @@ int CmdCompletionUDAs::execute(std::string& output) {
 
   if (udas.size()) {
     std::sort(udas.begin(), udas.end());
-    output = join("\n", udas) + '\n';
+    *output = join("\n", udas) + '\n';
   }
 
   return 0;

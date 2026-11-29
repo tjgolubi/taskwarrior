@@ -53,7 +53,7 @@ CmdUndo::CmdUndo() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdUndo::execute(std::string&) {
+int CmdUndo::execute(not_null<styled_text*>) {
   auto& replica = Context::getContext().tdb2.replica();
   rust::Vec<tc::Operation> undo_ops = replica->get_undo_operations();
   if (confirm_revert(Operation::operations(undo_ops))) {

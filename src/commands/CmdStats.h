@@ -34,7 +34,7 @@
 class CmdStats : public Command {
  public:
   CmdStats();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

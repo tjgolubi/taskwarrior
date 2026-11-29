@@ -52,7 +52,7 @@ CmdUrgency::CmdUrgency() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdUrgency::execute(std::string& output) {
+int CmdUrgency::execute(not_null<styled_text*> output) {
   // Apply filter.
   Filter filter;
   std::vector<Task> filtered;
@@ -69,7 +69,7 @@ int CmdUrgency::execute(std::string& output) {
     out << ::format("task {1} urgency {2}", task.identifier(), task.urgency()) << '\n';
   }
 
-  output = out.str();
+  *output = out.str();
   return 0;
 }
 

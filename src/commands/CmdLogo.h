@@ -34,7 +34,7 @@
 class CmdLogo : public Command {
  public:
   CmdLogo();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

@@ -62,7 +62,7 @@ CmdCalendar::CmdCalendar() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdCalendar::execute(std::string& output) {
+int CmdCalendar::execute(not_null<styled_text*> output) {
   int rc = 0;
 
   auto& config = Context::getContext().config;
@@ -342,9 +342,9 @@ int CmdCalendar::execute(std::string& output) {
       args.push_back("-nocal");
       args.push_back(report);
 
-      std::string output;
-      ::execute(executable, args, "", output);
-      out << output;
+      std::string report_output;
+      ::execute(executable, args, "", report_output);
+      out << report_output;
     }
 
     // Table with holiday information
@@ -403,7 +403,7 @@ int CmdCalendar::execute(std::string& output) {
     }
   }
 
-  output = out.str();
+  *output = out.str();
   return rc;
 }
 

@@ -42,6 +42,7 @@
 #include <shared.h>
 #include <stdlib.h>
 #include <taskchampion-cpp/lib.h>
+#include <tjg/color.hpp>
 #include <unistd.h>
 
 #include <algorithm>
@@ -719,11 +720,11 @@ int Context::initialize(int argc, const char** argv) {
 ////////////////////////////////////////////////////////////////////////////////
 int Context::run() {
   int rc;
-  std::string output;
+  Command::styled_text output;
 
   try {
     hooks.onLaunch();
-    rc = dispatch(output);
+    rc = dispatch(not_null{&output});
     hooks.onExit();  // No chance to update data.
 
     timer_total.stop();
@@ -787,7 +788,7 @@ int Context::run() {
   }
 
   // Dump the report output.
-  std::cout << output;
+  tjg::color::print(stdout, "{}", output);
 
   // Dump all footnotes, controlled by 'footnote' verbosity token.
   if (verbose("footnote")) {
@@ -811,7 +812,7 @@ int Context::run() {
 
 ////////////////////////////////////////////////////////////////////////////////
 // Dispatch to the command found by the CLI parser.
-int Context::dispatch(std::string& out) {
+int Context::dispatch(not_null<Command::styled_text*> out) {
   // Autocomplete args against keywords.
   std::string command = cli2.getCommand();
   if (command != "") {

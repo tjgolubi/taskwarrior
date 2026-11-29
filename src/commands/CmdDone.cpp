@@ -56,7 +56,7 @@ CmdDone::CmdDone() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdDone::execute(std::string&) {
+int CmdDone::execute(not_null<styled_text*>) {
   auto rc = 0;
   auto count = 0;
 

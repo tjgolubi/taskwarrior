@@ -34,7 +34,7 @@
 class CmdExport : public Command {
  public:
   CmdExport();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 
  private:
   void validateSortColumns(std::vector<std::string>&);

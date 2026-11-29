@@ -60,7 +60,7 @@ CmdStats::CmdStats() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdStats::execute(std::string& output) {
+int CmdStats::execute(not_null<styled_text*> output) {
   int rc = 0;
   std::stringstream out;
 
@@ -283,7 +283,7 @@ int CmdStats::execute(std::string& output) {
 
   out << optionalBlankLine() << view.render() << optionalBlankLine();
 
-  output = out.str();
+  *output = out.str();
   return rc;
 }
 

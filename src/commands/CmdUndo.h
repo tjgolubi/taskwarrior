@@ -36,7 +36,7 @@
 class CmdUndo : public Command {
  public:
   CmdUndo();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 
  private:
   bool confirm_revert(const std::vector<Operation>&);

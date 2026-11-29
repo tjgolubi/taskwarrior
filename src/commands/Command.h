@@ -32,8 +32,13 @@
 #include <map>
 #include <string>
 
+#include <not_null.h>
+#include <tjg/color/styled_text.hpp>
+
 class Command {
  public:
+  using styled_text = tjg::color::styled_text;
+
   enum class Category {
     unassigned,
     // In presentation ("usefulness") order: frequently-used categories first.
@@ -67,7 +72,7 @@ class Command {
   bool accepts_modifications() const;
   bool accepts_miscellaneous() const;
   Category category() const;
-  virtual int execute(std::string&) = 0;
+  virtual int execute(not_null<styled_text*>) = 0;
 
  protected:
   bool permission(const std::string&, unsigned int);

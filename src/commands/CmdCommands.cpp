@@ -54,7 +54,7 @@ CmdCommands::CmdCommands() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdCommands::execute(std::string& output) {
+int CmdCommands::execute(not_null<styled_text*> output) {
   Table view;
   view.width(Context::getContext().getWidth());
   view.add("Command");
@@ -100,7 +100,7 @@ int CmdCommands::execute(std::string& output) {
     view.set(row, 10, command.second->description());
   }
 
-  output = optionalBlankLine() + view.render() + optionalBlankLine() + '\n';
+  *output = optionalBlankLine() + view.render() + optionalBlankLine() + '\n';
 
   return 0;
 }
@@ -121,7 +121,7 @@ CmdCompletionCommands::CmdCompletionCommands() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdCompletionCommands::execute(std::string& output) {
+int CmdCompletionCommands::execute(not_null<styled_text*> output) {
   // Get a list of all commands.
   std::vector<std::string> commands;
   for (const auto& command : Context::getContext().commands) commands.push_back(command.first);
@@ -132,7 +132,7 @@ int CmdCompletionCommands::execute(std::string& output) {
   std::stringstream out;
   for (const auto& c : commands) out << c << '\n';
 
-  output = out.str();
+  *output = out.str();
   return 0;
 }
 
@@ -173,7 +173,7 @@ bool ZshCommand::operator<(const struct ZshCommand& other) const {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdZshCommands::execute(std::string& output) {
+int CmdZshCommands::execute(not_null<styled_text*> output) {
   // Get a list of all command descriptions, sorted by category and then
   // alphabetically by command name.
 
@@ -194,7 +194,7 @@ int CmdZshCommands::execute(std::string& output) {
     out << zc._command << ':' << Command::categoryNames.at(zc._category) << ':' << zc._description
         << '\n';
 
-  output = out.str();
+  *output = out.str();
   return 0;
 }
 

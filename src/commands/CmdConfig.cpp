@@ -149,7 +149,7 @@ int CmdConfig::unsetConfigVariable(const std::string& name, bool confirmation /*
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdConfig::execute(std::string& output) {
+int CmdConfig::execute(not_null<styled_text*> output) {
   auto rc = 0;
   std::stringstream out;
 
@@ -203,7 +203,7 @@ int CmdConfig::execute(std::string& output) {
     } else
       throw std::string("Specify the name of a config variable to modify.");
 
-    output = out.str();
+    *output = out.str();
   } else
     throw std::string("Specify the name of a config variable to modify.");
 
@@ -227,11 +227,11 @@ CmdCompletionConfig::CmdCompletionConfig() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdCompletionConfig::execute(std::string& output) {
+int CmdCompletionConfig::execute(not_null<styled_text*> output) {
   auto configs = Context::getContext().config.all();
   std::sort(configs.begin(), configs.end());
 
-  for (const auto& config : configs) output += config + '\n';
+  for (const auto& config : configs) *output += config + '\n';
 
   return 0;
 }

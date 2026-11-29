@@ -53,7 +53,7 @@ CmdDuplicate::CmdDuplicate() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdDuplicate::execute(std::string&) {
+int CmdDuplicate::execute(not_null<styled_text*>) {
   auto rc = 0;
   auto count = 0;
 

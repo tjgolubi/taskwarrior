@@ -52,7 +52,7 @@ CmdReports::CmdReports() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdReports::execute(std::string& output) {
+int CmdReports::execute(not_null<styled_text*> output) {
   std::vector<std::string> reports;
 
   // Add custom reports.
@@ -97,7 +97,7 @@ int CmdReports::execute(std::string& output) {
   out << optionalBlankLine() << view.render() << optionalBlankLine()
       << ::format("{1} reports\n", reports.size());
 
-  output = out.str();
+  *output = out.str();
   return 0;
 }
 

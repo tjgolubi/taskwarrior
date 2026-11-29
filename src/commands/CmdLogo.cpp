@@ -48,7 +48,7 @@ CmdLogo::CmdLogo() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdLogo::execute(std::string& output) {
+int CmdLogo::execute(not_null<styled_text*> output) {
   static const char* data[] = {".........ABDEF",
                                ".......BDILNMM",
                                ".....ACJNLHFEE",
@@ -83,39 +83,39 @@ int CmdLogo::execute(std::string& output) {
     throw std::string("The logo command requires that color support is enabled.");
 
   std::string indent(Context::getContext().config.getInteger("indent.report"), ' ');
-  output += optionalBlankLine();
+  *output += optionalBlankLine();
 
   for (int line = 0; data[line][0]; ++line) {
-    output += indent;
+    *output += indent;
 
     for (int c = 0; c < 14; ++c) {
       int value = (int)data[line][c];
       if (value == '.')
-        output += "  ";
+        *output += "  ";
       else {
         value += 167;
         char block[24];
         snprintf(block, 24, "\033[48;5;%dm  \033[0m", value);
-        output += block;
+        *output += block;
       }
     }
 
     for (int c = 13; c >= 0; --c) {
       int value = data[line][c];
       if (value == '.')
-        output += "  ";
+        *output += "  ";
       else {
         value += 167;
         char block[24];
         snprintf(block, 24, "\033[48;5;%dm  \033[0m", value);
-        output += block;
+        *output += block;
       }
     }
 
-    output += '\n';
+    *output += "\n";
   }
 
-  output += optionalBlankLine();
+  *output += optionalBlankLine();
   return 0;
 }
 

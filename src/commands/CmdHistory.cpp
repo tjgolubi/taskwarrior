@@ -68,7 +68,7 @@ CmdHistoryBase<HistoryStrategy>::CmdHistoryBase() {
 
 ////////////////////////////////////////////////////////////////////////////////
 template <class HistoryStrategy>
-void CmdHistoryBase<HistoryStrategy>::outputGraphical(std::string& output) {
+void CmdHistoryBase<HistoryStrategy>::outputGraphical(styled_text& output) {
   auto widthOfBar = Context::getContext().getWidth() - HistoryStrategy::labelWidth;
 
   // Now build the view.
@@ -173,7 +173,7 @@ void CmdHistoryBase<HistoryStrategy>::outputGraphical(std::string& output) {
 
 ////////////////////////////////////////////////////////////////////////////////
 template <class HistoryStrategy>
-void CmdHistoryBase<HistoryStrategy>::outputTabular(std::string& output) {
+void CmdHistoryBase<HistoryStrategy>::outputTabular(styled_text& output) {
   Table view;
   setHeaderUnderline(view);
   view.width(Context::getContext().getWidth());
@@ -286,7 +286,7 @@ class MonthlyHistoryStrategy {
 
 ////////////////////////////////////////////////////////////////////////////////
 template <class HistoryStrategy>
-int CmdHistoryBase<HistoryStrategy>::execute(std::string& output) {
+int CmdHistoryBase<HistoryStrategy>::execute(not_null<styled_text*> output) {
   rc = 0;
 
   // TODO is this necessary?
@@ -329,9 +329,9 @@ int CmdHistoryBase<HistoryStrategy>::execute(std::string& output) {
 
   // Now build the view.
   if (HistoryStrategy::graphical)
-    this->outputGraphical(output);
+    this->outputGraphical(*output);
   else
-    this->outputTabular(output);
+    this->outputTabular(*output);
 
   return rc;
 }

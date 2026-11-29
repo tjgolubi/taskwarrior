@@ -34,7 +34,7 @@
 class CmdDelete : public Command {
  public:
   CmdDelete();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

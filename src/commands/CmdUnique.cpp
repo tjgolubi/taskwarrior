@@ -52,7 +52,7 @@ CmdUnique::CmdUnique() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdUnique::execute(std::string& output) {
+int CmdUnique::execute(not_null<styled_text*> output) {
   // Apply filter.
   Filter filter;
   filter.disableSafety();
@@ -83,7 +83,7 @@ int CmdUnique::execute(std::string& output) {
   }
 
   // Generate list of values.
-  for (auto& value : values) output += value + '\n';
+  for (auto& value : values) *output += value + '\n';
 
   Context::getContext().headers.clear();
   return 0;

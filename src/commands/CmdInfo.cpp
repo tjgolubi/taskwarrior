@@ -73,7 +73,7 @@ CmdInfo::CmdInfo() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdInfo::execute(std::string& output) {
+int CmdInfo::execute(not_null<styled_text*> output) {
   auto rc = 0;
 
   // Apply filter.
@@ -588,7 +588,7 @@ int CmdInfo::execute(std::string& output) {
     if (journal.rows() > 0) out << journal.render() << '\n';
   }
 
-  output = out.str();
+  *output = out.str();
   return rc;
 }
 

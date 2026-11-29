@@ -34,13 +34,13 @@
 class CmdUDAs : public Command {
  public:
   CmdUDAs();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 class CmdCompletionUDAs : public Command {
  public:
   CmdCompletionUDAs();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 };
 
 #endif

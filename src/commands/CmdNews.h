@@ -66,7 +66,7 @@ class NewsItem {
 class CmdNews : public Command {
  public:
   CmdNews();
-  int execute(std::string&);
+  int execute(not_null<styled_text*>);
 
   static bool should_nag();
 };

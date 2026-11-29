@@ -48,7 +48,7 @@ CmdCount::CmdCount() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-int CmdCount::execute(std::string& output) {
+int CmdCount::execute(not_null<styled_text*> output) {
   // Apply filter.
   Filter filter;
   std::vector<Task> filtered;
@@ -57,7 +57,7 @@ int CmdCount::execute(std::string& output) {
   // Find number of matching tasks.  Skip recurring parent tasks.
   int count = std::count_if(filtered.begin(), filtered.end(),
                             [](const auto& task) { return task.getStatus() != Task::recurring; });
-  output = ::format(count) + '\n';
+  *output = ::format(count) + '\n';
   return 0;
 }
 
