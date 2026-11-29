@@ -49,10 +49,10 @@
 
 namespace { // Color alias and escape constants
 
-constexpr auto ansi_erase_right = std::string_view{"\x1b[K"};
-constexpr auto ansi_erase_left  = std::string_view{"\x1b[1K"};
-constexpr auto ansi_erase_line  = std::string_view{"\x1b[2K"};
-constexpr auto ansi_up          = std::string_view{"\x1b[A"};
+[[maybe_unused]] constexpr auto ansi_erase_right = std::string_view{"\x1b[K"};
+[[maybe_unused]] constexpr auto ansi_erase_left  = std::string_view{"\x1b[1K"};
+[[maybe_unused]] constexpr auto ansi_erase_line  = std::string_view{"\x1b[2K"};
+[[maybe_unused]] constexpr auto ansi_up          = std::string_view{"\x1b[A"};
 
 } // local
 

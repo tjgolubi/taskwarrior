@@ -83,7 +83,7 @@ void CmdHistoryBase<HistoryStrategy>::outputGraphical(styled_text& output) {
   auto color_add    = Style::Parse(Context::getContext().config.get("color.history.add"));
   auto color_done   = Style::Parse(Context::getContext().config.get("color.history.done"));
   auto color_delete = Style::Parse(Context::getContext().config.get("color.history.delete"));
-  auto label        = Style::Parse(Context::getContext().config.get("color.label"));
+  // auto label     = Style::Parse(Context::getContext().config.get("color.label"));
 
   // Determine the longest line, and the longest "added" line.
   auto maxAddedLine = 0;
