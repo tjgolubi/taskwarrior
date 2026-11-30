@@ -164,7 +164,8 @@ int TEST_NAME(int, char**) {
     t.diag(e);
   }
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

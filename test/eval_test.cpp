@@ -167,7 +167,8 @@ int TEST_NAME(int, char**) {
   t.is(result.type(), Variant::type_duration, "infix '- 2days' --> duration");
   t.is(result.get_duration(), -86400 * 2, "infix '- 2days' --> -86400 * 2");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

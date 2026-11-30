@@ -243,7 +243,8 @@ int TEST_NAME(int, char**) {
   t.is(v55.type(), Variant::type_duration, "1200 + 1200 --> duration");
   t.is(v55.get_duration(), 2400, "1200 + 1200 --> 2400");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

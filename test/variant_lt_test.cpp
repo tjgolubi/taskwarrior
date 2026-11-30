@@ -190,7 +190,8 @@ int TEST_NAME(int, char**) {
   t.is(v55.type(), Variant::type_boolean, "1200 < 1200 --> boolean");
   t.is(v55.get_bool(), false, "1200 < 1200 --> false");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

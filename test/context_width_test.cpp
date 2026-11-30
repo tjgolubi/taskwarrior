@@ -70,5 +70,6 @@ int TEST_NAME(int, char**) {
     context.terminal_height = 24;
     test.is(context.getWidth(), item.expected, item.name);
   }
-  return 0;
+  test.print_results();
+  return !test.success();
 }

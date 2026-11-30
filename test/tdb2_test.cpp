@@ -73,7 +73,7 @@ int TEST_NAME(int, char**) {
     t.is((int)num_local_changes, 0, "TDB2 Read empty backlog");
 
     // Add a task.
-    Task task(R"([description:"description" name:"value"])");
+    Task task(R"({"description":"description","name":"value"})");
     context.tdb2.add(task);
 
     pending = context.tdb2.pending_tasks();
@@ -84,7 +84,7 @@ int TEST_NAME(int, char**) {
     t.is((int)pending.size(), 1, "TDB2 after add, 1 pending task");
     t.is((int)completed.size(), 0, "TDB2 after add, 0 completed tasks");
     t.is((int)num_reverts_possible, 1, "TDB2 after add, 1 revert possible");
-    t.is((int)num_local_changes, 6, "TDB2 after add, 6 local changes");
+    t.is((int)num_local_changes, 7, "TDB2 after add, 7 local changes");
 
     task.set("description", "This is a test");
     context.tdb2.modify(task);
@@ -98,11 +98,11 @@ int TEST_NAME(int, char**) {
     t.is((int)completed.size(), 0, "TDB2 after set, 0 completed tasks");
     t.is((int)num_reverts_possible, 1, "TDB2 after set, 1 revert possible");
 
-    // At this point, there may be 7 or 8 local changes, depending on whether
-    // the `modified` property changed between the `add` and `modify`
-    // invocation. That only happens if the clock ticks over to the next second
-    // between those invocations.
-    t.ok(num_local_changes == 7 || num_local_changes == 8, "TDB2 after set, 7 or 8 local changes");
+    // The description update also makes TaskChampion record a modified timestamp.
+    // Taskwarrior records its own modified update if the second has changed
+    // since add(), bringing the total from 9 to 10.
+    t.ok(num_local_changes == 9 || num_local_changes == 10,
+         "TDB2 after set, 9 or 10 local changes");
 
     // Reset for reuse.
     cleardb();
@@ -128,7 +128,8 @@ int TEST_NAME(int, char**) {
   unlink("./undo.data");
   unlink("./backlog.data");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

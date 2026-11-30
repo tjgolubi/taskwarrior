@@ -73,7 +73,8 @@ int TEST_NAME(int, char**) {
   test.is((int)minimum, 6, "id:333333 --> ColID::measure minimum 6");
   test.is((int)maximum, 6, "id:333333 --> ColID::measure maximum 6");
 
-  return 0;
+  test.print_results();
+  return !test.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

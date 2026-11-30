@@ -90,7 +90,8 @@ int TEST_NAME(int, char**) {
   test.ok(json.has("dep_92a40a34-37f3-4785-8ca1-ff89cfbfd105"), "json array dep attr");
   test.ok(json.has("dep_e08e35fa-e42b-4de0-acc4-518fca8f6365"), "json array dep attr");
 
-  return 0;
+  test.print_results();
+  return !test.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////
