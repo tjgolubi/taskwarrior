@@ -76,11 +76,11 @@ static void signal_handler(int s) {
         footnote = Color(Context::getContext().config.get("color.footnote"));
     }
 
-    std::cout << "\n\nCome back and read about new features later!\n";
+    std::println("\n\nCome back and read about new features later!");
 
-    std::cout << footnote.colorize(
+    std::println("{}", footnote.colorize(
         "\nIf you enjoy Taskwarrior, please consider supporting the project at:\n"
-        "    https://github.com/sponsors/GothenburgBitFactory/\n");
+        "    https://github.com/sponsors/GothenburgBitFactory/"));
     exit(1);
   }
 }
@@ -92,7 +92,7 @@ void wait_for_enter() {
   std::print("\nPress enter to continue..");
   std::fflush(stdout);
   std::getline(std::cin, dummy);
-  std::print("\33[2K\033[A\33[2K");  // Erase current line, move up, and erase again
+  std::print("\x1b[2K\x1b[A\x1b[2K");  // Erase current line, move up, and erase again
 
   signal(SIGINT, SIG_DFL);
 }
@@ -135,9 +135,7 @@ void NewsItem::render() {
     if (_bg_title.empty()) _bg_title = "Background";
 
     std::println("\n  {}", underline.colorize(_bg_title));
-    std::fflush(stdout);
     std::println("{}", _background);
-    std::fflush(stdout);
   }
 
   wait_for_enter();
@@ -153,13 +151,11 @@ void NewsItem::render() {
   if (_reasoning.size()) {
     std::println("  {}{}",
                  underline.colorize("What was the motivation behind this feature?\n"), _reasoning);
-    std::fflush(stdout);
     wait_for_enter();
   }
 
   if (_actions.size()) {
     std::println("  {}{}", underline.colorize("What do I have to do?\n"), _actions);
-    std::fflush(stdout);
     wait_for_enter();
   }
 }
