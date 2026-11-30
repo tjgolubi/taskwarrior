@@ -37,7 +37,7 @@
 #include <shared.h>
 
 #include <format>
-#include <iostream>
+#include <cstdio>
 #include <print>
 
 #define STRING_CMD_DELETE_TASK_R "Deleting recurring task {} '{}'."
@@ -153,12 +153,12 @@ int CmdDelete::execute(std::string&) {
           }
         }
       } else {
-        std::println(std::cout, "Task not deleted.");
+        std::println("Task not deleted.");
         rc = 1;
         if (_permission_quit) break;
       }
     } else {
-      std::println(std::cout, "Task {} '{}' is not deletable.", task.identifier(true),
+      std::println("Task {} '{}' is not deletable.", task.identifier(true),
                    task.get("description"));
       rc = 1;
     }

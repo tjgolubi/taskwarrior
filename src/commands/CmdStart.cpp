@@ -38,7 +38,7 @@
 #include <util.h>
 
 #include <format>
-#include <iostream>
+#include <cstdio>
 #include <print>
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -110,12 +110,12 @@ int CmdStart::execute(std::string&) {
         // Save unmodified task for potential nagging later
         modified.push_back(before);
       } else {
-        std::println(std::cout, "Task not started.");
+        std::println("Task not started.");
         rc = 1;
         if (_permission_quit) break;
       }
     } else {
-      std::println(std::cout, "Task {} '{}' already started.", task.id, task.get("description"));
+      std::println("Task {} '{}' already started.", task.id, task.get("description"));
       rc = 1;
     }
   }

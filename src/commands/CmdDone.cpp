@@ -38,7 +38,7 @@
 #include <util.h>
 
 #include <format>
-#include <iostream>
+#include <cstdio>
 #include <print>
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -111,12 +111,12 @@ int CmdDone::execute(std::string&) {
         // Save unmodified task for potential nagging later
         modified.push_back(before);
       } else {
-        std::println(std::cout, "Task not completed.");
+        std::println("Task not completed.");
         rc = 1;
         if (_permission_quit) break;
       }
     } else {
-      std::println(std::cout, "Task {} '{}' is neither pending nor waiting.", task.identifier(true),
+      std::println("Task {} '{}' is neither pending nor waiting.", task.identifier(true),
                    task.get("description"));
       rc = 1;
     }

@@ -35,6 +35,7 @@
 
 #include <format>
 #include <iostream>
+#include <cstdio>
 #include <print>
 #include <string>
 #include <unordered_map>
@@ -63,7 +64,8 @@ int CmdImport::execute(std::string&) {
   // Get filenames from command line arguments.
   auto words = Context::getContext().cli2.getWords();
   if (!words.size() || (words.size() == 1 && words[0] == "-")) {
-    std::println(std::cout, "Importing '{}'", "STDIN");
+    std::println("Importing '{}'", "STDIN");
+    std::fflush(stdout);
 
     std::string json;
     std::string line;
@@ -76,7 +78,7 @@ int CmdImport::execute(std::string&) {
       File incoming(word);
       if (!incoming.exists()) throw std::format("File '{}' not found.", word);
 
-      std::println(std::cout, "Importing '{}'", word);
+      std::println("Importing '{}'", word);
 
       // Load the file.
       std::string json;
@@ -215,16 +217,16 @@ void CmdImport::importSingleTask(json::object* obj) {
       CmdModify modHelper;
       modHelper.checkConsistency(before, task);
       modHelper.modifyAndUpdate(before, task);
-      std::print(std::cout, " mod  ");
+      std::print(" mod  ");
     } else {
-      std::print(std::cout, " skip ");
+      std::print(" skip ");
     }
   } else {
     Context::getContext().tdb2.add(task);
-    std::print(std::cout, " add  ");
+    std::print(" add  ");
   }
 
-  std::println(std::cout, "{} {}", task.get("uuid"), task.get("description"));
+  std::println("{} {}", task.get("uuid"), task.get("description"));
 }
 
 ////////////////////////////////////////////////////////////////////////////////

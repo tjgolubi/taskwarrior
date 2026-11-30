@@ -51,6 +51,7 @@
 #include <util.h>
 
 #include <iostream>
+#include <cstdio>
 #include <print>
 #include <string>
 #include <vector>
@@ -87,9 +88,9 @@ int confirm4(const std::string& question) {
   signal(SIGINT, signal_handler);
 
   do {
-    std::print(std::cout, "{} ({}/{}/{}/{}) ", question, options[1], options[2], options[4],
+    std::print("{} ({}/{}/{}/{}) ", question, options[1], options[2], options[4],
                options[5]);
-    std::cout.flush();
+    std::fflush(stdout);
 
     std::string answer{""};
     std::getline(std::cin, answer);

@@ -35,7 +35,7 @@
 #include <util.h>
 
 #include <format>
-#include <iostream>
+#include <cstdio>
 #include <print>
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -87,15 +87,14 @@ int CmdDuplicate::execute(std::string&) {
       dup.remove("recur");
       dup.remove("until");
       dup.remove("imask");
-      std::println(std::cout, "Note: task {} was a recurring task.  The duplicated task is not.",
+      std::println("Note: task {} was a recurring task.  The duplicated task is not.",
                    task.identifier());
     }
 
     // When duplicating a parent task, create a new parent task.
     else if (dup.getStatus() == Task::recurring) {
       dup.remove("mask");
-      std::println(std::cout,
-                   "Note: task {} was a parent recurring task.  The duplicated task is too.",
+      std::println("Note: task {} was a parent recurring task.  The duplicated task is too.",
                    task.identifier());
     }
 
@@ -113,15 +112,15 @@ int CmdDuplicate::execute(std::string&) {
 
       auto status = dup.getStatus();
       if (Context::getContext().verbose("new-id") && dup.is_open())
-        std::println(std::cout, "Created task {}.", dup.id);
+        std::println("Created task {}.", dup.id);
 
       else if (Context::getContext().verbose("new-uuid") && status != Task::recurring)
-        std::println(std::cout, "Created task {}.", dup.get("uuid"));
+        std::println("Created task {}.", dup.get("uuid"));
 
       if (Context::getContext().verbose("project"))
         projectChanges[task.get("project")] = onProjectChange(task);
     } else {
-      std::println(std::cout, "Task not duplicated.");
+      std::println("Task not duplicated.");
       rc = 1;
       if (_permission_quit) break;
     }

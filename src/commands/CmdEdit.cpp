@@ -45,7 +45,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <format>
-#include <iostream>
+#include <cstdio>
 #include <print>
 #include <sstream>
 
@@ -678,14 +678,14 @@ ARE_THESE_REALLY_HARMFUL:
   bool changes = false;  // No changes made.
 
   // Launch the editor.
-  std::println(std::cout, "Launching '{}' now...", editor);
+  std::println("Launching '{}' now...", editor);
   int exitcode = system(editor.c_str());
   auto captured_errno = errno;
   if (0 == exitcode)
-    std::println(std::cout, "Editing complete.");
+    std::println("Editing complete.");
   else {
-    std::println(std::cout, "Editing failed with exit code {}.", exitcode);
-    if (-1 == exitcode) std::println(std::cout, "{}", std::strerror(captured_errno));
+    std::println("Editing failed with exit code {}.", exitcode);
+    if (-1 == exitcode) std::println("{}", std::strerror(captured_errno));
     File::remove(file.str());
     return CmdEdit::editResult::error;
   }
@@ -697,7 +697,7 @@ ARE_THESE_REALLY_HARMFUL:
   // Update task based on what can be parsed back out of the file, but only
   // if changes were made.
   if (before_orig != after) {
-    std::println(std::cout, "Edits were detected.");
+    std::println("Edits were detected.");
     std::string problem = "";
     auto oops = false;
 
@@ -712,7 +712,8 @@ ARE_THESE_REALLY_HARMFUL:
     }
 
     if (oops) {
-      std::println(std::cerr, "Error: {}", problem);
+      std::fflush(stdout);
+      std::println(stderr, "Error: {}", problem);
 
       File::remove(file.str());
 
@@ -726,7 +727,7 @@ ARE_THESE_REALLY_HARMFUL:
     } else
       changes = true;
   } else {
-    std::println(std::cout, "No edits were detected.");
+    std::println("No edits were detected.");
     changes = false;
   }
 

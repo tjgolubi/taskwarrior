@@ -35,7 +35,7 @@
 #include <shared.h>
 
 #include <format>
-#include <iostream>
+#include <cstdio>
 #include <print>
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -114,7 +114,7 @@ int CmdAnnotate::execute(std::string&) {
         }
       }
     } else {
-      std::println(std::cout, "Task not annotated.");
+      std::println("Task not annotated.");
       rc = 1;
       if (_permission_quit) break;
     }

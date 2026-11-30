@@ -43,7 +43,7 @@
 
 #include <algorithm>
 #include <format>
-#include <iostream>
+#include <cstdio>
 #include <print>
 #include <sstream>
 #include <vector>
@@ -240,13 +240,14 @@ int CmdCustom::execute(std::string& output) {
   File pending_data = File(location + "/pending.data");
   if (pending_data.exists()) {
     Color warning = Color(Context::getContext().config.get("color.warning"));
-    std::println(std::cerr, "{}",
+    std::fflush(stdout);
+    std::println(stderr, "{}",
                  warning.colorize(std::format("Found existing '*.data' files in {}", location)));
-    std::println(std::cerr,
+    std::println(stderr,
                  "  Taskwarrior's storage format changed in 3.0, requiring a manual migration.");
-    std::println(std::cerr,
+    std::println(stderr,
                  "  See https://taskwarrior.org/docs/upgrade-3/. Run `task import-v2` to import");
-    std::println(std::cerr, "  the tasks into the Taskwarrior-3.x format");
+    std::println(stderr, "  the tasks into the Taskwarrior-3.x format");
   }
 
   feedback_backlog();

@@ -47,7 +47,7 @@
 #include <algorithm>
 #include <format>
 #include <iomanip>
-#include <iostream>
+#include <cstdio>
 #include <print>
 #include <regex>
 #include <sstream>
@@ -670,7 +670,7 @@ int Context::initialize(int argc, const char** argv) {
   }
 
   catch (const std::regex_error& e) {
-    std::println(std::cout, "regex_error caught: {}", e.what());
+    std::println("regex_error caught: {}", e.what());
   } catch (...) {
     error("Unknown error. Please report.");
     rc = 3;
@@ -678,40 +678,41 @@ int Context::initialize(int argc, const char** argv) {
 
   // On initialization failure...
   if (rc) {
+    std::fflush(stdout);
     // Dump all debug messages, controlled by rc.debug.
     if (config.getBoolean("debug")) {
       for (auto& d : debugMessages)
         if (color())
-          std::println(std::cerr, "{}", colorizeDebug(d));
+          std::println(stderr, "{}", colorizeDebug(d));
         else
-          std::println(std::cerr, "{}", d);
+          std::println(stderr, "{}", d);
     }
 
     // Dump all headers, controlled by 'header' verbosity token.
     if (verbose("header")) {
       for (auto& h : headers)
         if (color())
-          std::println(std::cerr, "{}", colorizeHeader(h));
+          std::println(stderr, "{}", colorizeHeader(h));
         else
-          std::println(std::cerr, "{}", h);
+          std::println(stderr, "{}", h);
     }
 
     // Dump all footnotes, controlled by 'footnote' verbosity token.
     if (verbose("footnote")) {
       for (auto& f : footnotes)
         if (color())
-          std::println(std::cerr, "{}", colorizeFootnote(f));
+          std::println(stderr, "{}", colorizeFootnote(f));
         else
-          std::println(std::cerr, "{}", f);
+          std::println(stderr, "{}", f);
     }
 
     // Dump all errors, non-maskable.
     // Colorized as footnotes.
     for (auto& e : errors)
       if (color())
-        std::println(std::cerr, "{}", colorizeFootnote(e));
+        std::println(stderr, "{}", colorizeFootnote(e));
       else
-        std::println(std::cerr, "{}", e);
+        std::println(stderr, "{}", e);
   }
 
   time_init_us += timer_total.total_us();
@@ -770,43 +771,45 @@ int Context::run() {
     rc = 3;
   }
 
+  std::fflush(stdout);
   // Dump all debug messages, controlled by rc.debug.
   if (config.getBoolean("debug")) {
     for (auto& d : debugMessages)
       if (color())
-        std::println(std::cerr, "{}", colorizeDebug(d));
+        std::println(stderr, "{}", colorizeDebug(d));
       else
-        std::println(std::cerr, "{}", d);
+        std::println(stderr, "{}", d);
   }
 
   // Dump all headers, controlled by 'header' verbosity token.
   if (verbose("header")) {
     for (auto& h : headers)
       if (color())
-        std::println(std::cerr, "{}", colorizeHeader(h));
+        std::println(stderr, "{}", colorizeHeader(h));
       else
-        std::println(std::cerr, "{}", h);
+        std::println(stderr, "{}", h);
   }
 
   // Dump the report output.
-  std::print(std::cout, "{}", output);
+  std::print("{}", output);
+  std::fflush(stdout);
 
   // Dump all footnotes, controlled by 'footnote' verbosity token.
   if (verbose("footnote")) {
     for (auto& f : footnotes)
       if (color())
-        std::println(std::cerr, "{}", colorizeFootnote(f));
+        std::println(stderr, "{}", colorizeFootnote(f));
       else
-        std::println(std::cerr, "{}", f);
+        std::println(stderr, "{}", f);
   }
 
   // Dump all errors, non-maskable.
   // Colorized as footnotes.
   for (auto& e : errors)
     if (color())
-      std::println(std::cerr, "{}", colorizeError(e));
+      std::println(stderr, "{}", colorizeError(e));
     else
-      std::println(std::cerr, "{}", e);
+      std::println(stderr, "{}", e);
 
   return rc;
 }
@@ -1250,7 +1253,7 @@ void Context::updateXtermTitle() {
       title += a->attribute("raw");
     }
 
-    std::print(std::cout, "]0;task {} {}", command, title);
+    std::print("]0;task {} {}", command, title);
   }
 }
 

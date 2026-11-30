@@ -40,6 +40,7 @@
 #include <csignal>
 #include <format>
 #include <iostream>
+#include <cstdio>
 #include <print>
 
 /* Adding a new version:
@@ -88,10 +89,10 @@ void wait_for_enter() {
   signal(SIGINT, signal_handler);
 
   std::string dummy;
-  std::print(std::cout, "\nPress enter to continue..");
-  std::cout.flush();
+  std::print("\nPress enter to continue..");
+  std::fflush(stdout);
   std::getline(std::cin, dummy);
-  std::print(std::cout, "\33[2K\033[A\33[2K");  // Erase current line, move up, and erase again
+  std::print("\33[2K\033[A\33[2K");  // Erase current line, move up, and erase again
 
   signal(SIGINT, SIG_DFL);
 }
@@ -128,37 +129,37 @@ void NewsItem::render() {
 
   // TODO: For some reason, bold cannot be blended in 256-color terminals
   // Apply this workaround of colorizing twice.
-  std::print(std::cout, "{}",
+  std::print("{}",
              bold.colorize(header.colorize(std::format("{} ({})\n", _title, _version))));
   if (_background.size()) {
     if (_bg_title.empty()) _bg_title = "Background";
 
-    std::println(std::cout, "\n  {}", underline.colorize(_bg_title));
-    std::cout.flush();
-    std::println(std::cout, "{}", _background);
-    std::cout.flush();
+    std::println("\n  {}", underline.colorize(_bg_title));
+    std::fflush(stdout);
+    std::println("{}", _background);
+    std::fflush(stdout);
   }
 
   wait_for_enter();
 
-  std::print(std::cout, "  {}", underline.colorize(std::format("What changed in {}?\n", _version)));
+  std::print("  {}", underline.colorize(std::format("What changed in {}?\n", _version)));
   if (_punchline.size())
-    std::print(std::cout, "{}", footnote.colorize(std::format("{}\n", _punchline)));
+    std::print("{}", footnote.colorize(std::format("{}\n", _punchline)));
 
-  if (_update.size()) std::println(std::cout, "{}", _update);
+  if (_update.size()) std::println("{}", _update);
 
   wait_for_enter();
 
   if (_reasoning.size()) {
-    std::println(std::cout, "  {}{}",
+    std::println("  {}{}",
                  underline.colorize("What was the motivation behind this feature?\n"), _reasoning);
-    std::cout.flush();
+    std::fflush(stdout);
     wait_for_enter();
   }
 
   if (_actions.size()) {
-    std::println(std::cout, "  {}{}", underline.colorize("What do I have to do?\n"), _actions);
-    std::cout.flush();
+    std::println("  {}{}", underline.colorize("What do I have to do?\n"), _actions);
+    std::fflush(stdout);
     wait_for_enter();
   }
 }
@@ -613,10 +614,10 @@ int CmdNews::execute(std::string& output) {
 
   Color bold = Color("bold");
   if (items.empty()) {
-    std::print(std::cout, "{}", bold.colorize("You are up to date!\n"));
+    std::print("{}", bold.colorize("You are up to date!\n"));
   } else {
     // Print release notes
-    std::print(std::cout, "{}",
+    std::print("{}",
                bold.colorize(std::format("\n"
                                          "================================================\n"
                                          "Taskwarrior {} through {} Release Highlights\n"
@@ -624,10 +625,10 @@ int CmdNews::execute(std::string& output) {
                                          news_version, current_version)));
 
     for (unsigned short i = 0; i < items.size(); i++) {
-      std::print(std::cout, "\n({}/{}) ", i + 1, items.size());
+      std::print("\n({}/{}) ", i + 1, items.size());
       items[i].render();
     }
-    std::println(std::cout, "Thank you for catching up on the new features!");
+    std::println("Thank you for catching up on the new features!");
   }
   wait_for_enter();
 

@@ -37,7 +37,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <iostream>
+#include <cstdio>
 #include <print>
 #include <string>
 
@@ -75,15 +75,13 @@ int main(int argc, char** argv) {
     std::string expression;
     for (int i = 1; i < argc; i++) {
       if (!strcmp(argv[i], "-h") || !strcmp(argv[i], "--help")) {
-        std::println(std::cout,
-                     "\nUsage: {} [options] '<expression>'\n\nOptions:\n  -h|--help         "
+        std::println("\nUsage: {} [options] '<expression>'\n\nOptions:\n  -h|--help         "
                      "Display this usage\n  -d|--debug        Debug mode\n  -i|--infix        "
                      "Infix expression (default)\n  -p|--postfix      Postfix expression\n",
                      argv[0]);
         exit(1);
       } else if (!strcmp(argv[i], "-v") || !strcmp(argv[i], "--version")) {
-        std::println(std::cout,
-                     "\ncalc {} built for {}\nCopyright (C) 2006 - 2021 T. Babej, P. Beckingham, "
+        std::println("\ncalc {} built for {}\nCopyright (C) 2006 - 2021 T. Babej, P. Beckingham, "
                      "F. Hernandez.\n\nTaskwarrior may be copied only under the terms of the MIT "
                      "license, which may be found in the Taskwarrior source kit.\n",
                      VERSION, osName());
@@ -106,19 +104,21 @@ int main(int argc, char** argv) {
       e.evaluatePostfixExpression(expression, result);
 
     // Show any debug output.
-    for (const auto& i : Context::getContext().debugMessages) std::println(std::cout, "{}", i);
+    for (const auto& i : Context::getContext().debugMessages) std::println("{}", i);
 
     // Show the result in string form.
-    std::println(std::cout, "{}", (std::string)result);
+    std::println("{}", (std::string)result);
   }
 
   catch (const std::string& error) {
-    std::println(std::cerr, "{}", error);
+    std::fflush(stdout);
+    std::println(stderr, "{}", error);
     status = -1;
   }
 
   catch (...) {
-    std::println(std::cerr, "Unknown error occured.  Oops.");
+    std::fflush(stdout);
+    std::println(stderr, "Unknown error occured.  Oops.");
     status = -2;
   }
 

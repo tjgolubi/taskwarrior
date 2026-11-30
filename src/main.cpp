@@ -56,7 +56,7 @@ int main(int argc, const char** argv) {
 
   // Lightweight version checking that doesn't require initialization or any I/O.
   if (argc == 2 && !strcmp(argv[1], "--version")) {
-    std::println(std::cout, "{}", VERSION);
+    std::println("{}", VERSION);
   } else {
     try {
       status = Context::getContext().initialize(argc, argv);
@@ -64,12 +64,14 @@ int main(int argc, const char** argv) {
     }
 
     catch (const std::string& error) {
-      std::println(std::cerr, "{}", error);
+      std::fflush(stdout);
+      std::println(stderr, "{}", error);
       status = -1;
     }
 
     catch (rust::Error& err) {
-      std::println(std::cerr, "{}", err.what());
+      std::fflush(stdout);
+      std::println(stderr, "{}", err.what());
       status = -1;
     }
 
@@ -84,11 +86,12 @@ int main(int argc, const char** argv) {
     }
 
     catch (const std::regex_error& e) {
-      std::println(std::cout, "regex_error caught: {}", e.what());
+      std::println("regex_error caught: {}", e.what());
     }
 
     catch (...) {
-      std::println(std::cerr, "Unknown error. Please report.");
+      std::fflush(stdout);
+      std::println(stderr, "Unknown error. Please report.");
       status = -2;
     }
   }

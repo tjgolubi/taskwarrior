@@ -35,7 +35,7 @@
 #include <shared.h>
 
 #include <format>
-#include <iostream>
+#include <cstdio>
 #include <print>
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -114,7 +114,7 @@ int CmdAppend::execute(std::string&) {
         }
       }
     } else {
-      std::println(std::cout, "Task not appended.");
+      std::println("Task not appended.");
       rc = 1;
       if (_permission_quit) break;
     }

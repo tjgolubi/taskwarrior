@@ -33,7 +33,7 @@
 #include <Task.h>
 #include <shared.h>
 
-#include <iostream>
+#include <cstdio>
 #include <print>
 #include <sstream>
 
@@ -61,7 +61,7 @@ int CmdUndo::execute(std::string&) {
     // Note that commit_reversed_operations rebuilds the working set, so that
     // need not be done here.
     if (!replica->commit_reversed_operations(std::move(undo_ops))) {
-      std::print(std::cout, "Could not undo: other operations have occurred.");
+      std::print("Could not undo: other operations have occurred.");
     }
   }
   return 0;
@@ -77,11 +77,11 @@ bool CmdUndo::confirm_revert(const std::vector<Operation>& undo_ops) {
     }
   }
   if (ops_count == 0) {
-    std::println(std::cout, "No operations to undo.");
+    std::println("No operations to undo.");
     return true;
   }
 
-  std::println(std::cout, "The following {} operations would be reverted:", ops_count);
+  std::println("The following {} operations would be reverted:", ops_count);
 
   Table view;
   if (Context::getContext().config.getBoolean("obfuscate")) view.obfuscate();
@@ -136,7 +136,7 @@ bool CmdUndo::confirm_revert(const std::vector<Operation>& undo_ops) {
   int row = view.addRow();
   view.set(row, 0, last_uuid);
   view.set(row, 1, mods.str());
-  std::println(std::cout, "{}", view.render());
+  std::println("{}", view.render());
 
   return !Context::getContext().config.getBoolean("confirmation") ||
          confirm(

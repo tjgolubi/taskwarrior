@@ -35,7 +35,7 @@
 #include <shared.h>
 
 #include <format>
-#include <iostream>
+#include <cstdio>
 #include <print>
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -114,7 +114,7 @@ int CmdPrepend::execute(std::string&) {
         }
       }
     } else {
-      std::println(std::cout, "Task not prepended.");
+      std::println("Task not prepended.");
       rc = 1;
       if (_permission_quit) break;
     }
