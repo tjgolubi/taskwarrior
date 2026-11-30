@@ -48,6 +48,9 @@ add_library (libshared STATIC libshared/src/Color.cpp
                        libshared/src/unicode.cpp
                        libshared/src/utf8.cpp)
 
+target_link_libraries (libshared PUBLIC tjg::tjg)
+target_link_libraries (task libshared)
+
 add_executable (task_executable main.cpp)
 add_executable (calc_executable calc.cpp)
 add_executable (lex_executable lex.cpp)
