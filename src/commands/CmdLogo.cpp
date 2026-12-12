@@ -31,6 +31,8 @@
 #include <Context.h>
 #include <util.h>
 
+#include <tjg/color.hpp>
+
 ////////////////////////////////////////////////////////////////////////////////
 CmdLogo::CmdLogo() {
   _keyword = "logo";
@@ -85,33 +87,31 @@ int CmdLogo::execute(std::string& output) {
   std::string indent(Context::getContext().config.getInteger("indent.report"), ' ');
   output += optionalBlankLine();
 
-  for (int line = 0; data[line][0]; ++line) {
+  namespace clr = tjg::color;
+
+  for (int i = 0; data[i][0]; ++i) {
+    const auto line = data[i];
     output += indent;
 
-    for (int c = 0; c < 14; ++c) {
-      int value = (int)data[line][c];
+    for (int j = 0; j < 14; ++j) {
+      auto value = static_cast<int>(line[j]);
       if (value == '.')
-        output += "  ";
-      else {
-        value += 167;
-        char block[24];
-        snprintf(block, 24, "\033[48;5;%dm  \033[0m", value);
-        output += block;
-      }
+        output += clr::sgr_reset();
+      else
+        output += clr::to_sgr(bg(clr::gray{value - 'A'}));
+      output += "  ";
     }
 
-    for (int c = 13; c >= 0; --c) {
-      int value = data[line][c];
+    for (int j = 13; j >= 0; --j) {
+      auto value = static_cast<int>(line[j]);
       if (value == '.')
-        output += "  ";
-      else {
-        value += 167;
-        char block[24];
-        snprintf(block, 24, "\033[48;5;%dm  \033[0m", value);
-        output += block;
-      }
+        output += clr::sgr_reset();
+      else
+        output += clr::to_sgr(bg(clr::gray{value - 'A'}));
+      output += "  ";
     }
 
+    output += clr::sgr_reset();
     output += '\n';
   }
 

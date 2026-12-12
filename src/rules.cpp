@@ -32,6 +32,8 @@
 #include <rules.h>
 #include <shared.h>
 
+namespace clr = tjg::color;
+
 static std::map<std::string, Color> gsColor;
 static std::vector<std::string> gsPrecedence;
 static Datetime now;
@@ -275,31 +277,23 @@ void autoColorize(Task& task, Color& c) {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-std::string colorizeHeader(const std::string& input) {
-  if (gsColor["color.header"].nontrivial()) return gsColor["color.header"].colorize(input);
-
-  return input;
+clr::styled_text colorizeHeader(const std::string& input) {
+  return clr::styled_text{input, FmColor(gsColor["color.header"])};
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-std::string colorizeFootnote(const std::string& input) {
-  if (gsColor["color.footnote"].nontrivial()) return gsColor["color.footnote"].colorize(input);
-
-  return input;
+clr::styled_text colorizeFootnote(const std::string& input) {
+  return clr::styled_text{input, FmColor(gsColor["color.footnote"])};
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-std::string colorizeError(const std::string& input) {
-  if (gsColor["color.error"].nontrivial()) return gsColor["color.error"].colorize(input);
-
-  return input;
+clr::styled_text colorizeError(const std::string& input) {
+  return clr::styled_text{input, FmColor(gsColor["color.error"])};
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-std::string colorizeDebug(const std::string& input) {
-  if (gsColor["color.debug"].nontrivial()) return gsColor["color.debug"].colorize(input);
-
-  return input;
+clr::styled_text colorizeDebug(const clr::styled_text& input) {
+  return clr::underlay(FmColor(gsColor["color.debug"]), input);
 }
 
 ////////////////////////////////////////////////////////////////////////////////

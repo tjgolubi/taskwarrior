@@ -90,51 +90,6 @@ std::vector<std::string> Lexer::split(const std::string& text) {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-// No L10N - these are for internal purposes.
-const std::string Lexer::typeName(const Lexer::Type& type) {
-  switch (type) {
-    case Lexer::Type::uuid:
-      return "uuid";
-    case Lexer::Type::number:
-      return "number";
-    case Lexer::Type::hex:
-      return "hex";
-    case Lexer::Type::string:
-      return "string";
-    case Lexer::Type::url:
-      return "url";
-    case Lexer::Type::pair:
-      return "pair";
-    case Lexer::Type::set:
-      return "set";
-    case Lexer::Type::separator:
-      return "separator";
-    case Lexer::Type::tag:
-      return "tag";
-    case Lexer::Type::path:
-      return "path";
-    case Lexer::Type::substitution:
-      return "substitution";
-    case Lexer::Type::pattern:
-      return "pattern";
-    case Lexer::Type::op:
-      return "op";
-    case Lexer::Type::dom:
-      return "dom";
-    case Lexer::Type::identifier:
-      return "identifier";
-    case Lexer::Type::word:
-      return "word";
-    case Lexer::Type::date:
-      return "date";
-    case Lexer::Type::duration:
-      return "duration";
-  }
-
-  return "unknown";
-}
-
-////////////////////////////////////////////////////////////////////////////////
 bool Lexer::isIdentifierStart(int c) {
   return c &&  // Include null character check.
          !unicodeWhitespace(c) && !unicodeLatinDigit(c) && !isSingleCharOperator(c) &&
@@ -1126,47 +1081,68 @@ bool Lexer::isOneOf(const std::map<std::string, std::string>& options, bool allo
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-// Static
-std::string Lexer::typeToString(Lexer::Type type) {
-  if (type == Lexer::Type::string)
-    return std::string("\033[38;5;7m\033[48;5;3m") + "string" + "\033[0m";
-  else if (type == Lexer::Type::uuid)
-    return std::string("\033[38;5;7m\033[48;5;10m") + "uuid" + "\033[0m";
-  else if (type == Lexer::Type::hex)
-    return std::string("\033[38;5;7m\033[48;5;14m") + "hex" + "\033[0m";
-  else if (type == Lexer::Type::number)
-    return std::string("\033[38;5;7m\033[48;5;6m") + "number" + "\033[0m";
-  else if (type == Lexer::Type::separator)
-    return std::string("\033[38;5;7m\033[48;5;4m") + "separator" + "\033[0m";
-  else if (type == Lexer::Type::url)
-    return std::string("\033[38;5;7m\033[48;5;4m") + "url" + "\033[0m";
-  else if (type == Lexer::Type::pair)
-    return std::string("\033[38;5;7m\033[48;5;1m") + "pair" + "\033[0m";
-  else if (type == Lexer::Type::set)
-    return std::string("\033[38;5;15m\033[48;5;208m") + "set" + "\033[0m";
-  else if (type == Lexer::Type::tag)
-    return std::string("\033[37;45m") + "tag" + "\033[0m";
-  else if (type == Lexer::Type::path)
-    return std::string("\033[37;102m") + "path" + "\033[0m";
-  else if (type == Lexer::Type::substitution)
-    return std::string("\033[37;102m") + "substitution" + "\033[0m";
-  else if (type == Lexer::Type::pattern)
-    return std::string("\033[37;42m") + "pattern" + "\033[0m";
-  else if (type == Lexer::Type::op)
-    return std::string("\033[38;5;7m\033[48;5;203m") + "op" + "\033[0m";
-  else if (type == Lexer::Type::dom)
-    return std::string("\033[38;5;15m\033[48;5;244m") + "dom" + "\033[0m";
-  else if (type == Lexer::Type::identifier)
-    return std::string("\033[38;5;15m\033[48;5;244m") + "identifier" + "\033[0m";
-  else if (type == Lexer::Type::word)
-    return std::string("\033[38;5;15m\033[48;5;236m") + "word" + "\033[0m";
-  else if (type == Lexer::Type::date)
-    return std::string("\033[38;5;15m\033[48;5;34m") + "date" + "\033[0m";
-  else if (type == Lexer::Type::duration)
-    return std::string("\033[38;5;15m\033[48;5;34m") + "duration" + "\033[0m";
-  else
-    return std::string("\033[37;41m") + "unknown" + "\033[0m";
-}
+namespace {
+
+////////////////////////////////////////////////////////////////////////////////
+// No L10N - these are for internal purposes.
+constexpr std::string_view NameOf(Lexer::Type type) noexcept {
+  using namespace std::string_view_literals;
+  switch (type) {
+    case Lexer::Type::uuid:         return "uuid"sv;
+    case Lexer::Type::number:       return "number"sv;
+    case Lexer::Type::hex:          return "hex"sv;
+    case Lexer::Type::string:       return "string"sv;
+    case Lexer::Type::url:          return "url"sv;
+    case Lexer::Type::pair:         return "pair"sv;
+    case Lexer::Type::set:          return "set"sv;
+    case Lexer::Type::separator:    return "separator"sv;
+    case Lexer::Type::tag:          return "tag"sv;
+    case Lexer::Type::path:         return "path"sv;
+    case Lexer::Type::substitution: return "substitution"sv;
+    case Lexer::Type::pattern:      return "pattern"sv;
+    case Lexer::Type::op:           return "op"sv;
+    case Lexer::Type::dom:          return "dom"sv;
+    case Lexer::Type::identifier:   return "identifier"sv;
+    case Lexer::Type::word:         return "word"sv;
+    case Lexer::Type::date:         return "date"sv;
+    case Lexer::Type::duration:     return "duration"sv;
+    default:                        return "unknown"sv;
+  }
+} // NameOf
+
+tjg::color::text_style StyleOf(Lexer::Type type) {
+  namespace clr = tjg::color;
+  using enum clr::term_color;
+
+  switch (type) {
+    case Lexer::Type::string:       return {white, yellow};
+    case Lexer::Type::uuid:         return {white, bright_green};
+    case Lexer::Type::hex:          return {white, bright_cyan};
+    case Lexer::Type::number:       return {white, cyan};
+    case Lexer::Type::separator:
+    case Lexer::Type::url:          return {white, blue};
+    case Lexer::Type::pair:         return {white, red};
+    case Lexer::Type::set:          return {bright_white, clr::cube{5, 2, 0}};
+    case Lexer::Type::tag:          return {white, magenta};
+    case Lexer::Type::path:
+    case Lexer::Type::substitution: return {white, bright_green};
+    case Lexer::Type::pattern:      return {white, green};
+    case Lexer::Type::op:           return {white, clr::cube{5, 1, 1}};
+    case Lexer::Type::dom:
+    case Lexer::Type::identifier:   return {bright_white, clr::gray{12}};
+    case Lexer::Type::word:         return {bright_white, clr::gray{4}};
+    case Lexer::Type::date:
+    case Lexer::Type::duration:     return {bright_white, clr::cube{0, 3, 0}};
+    default:                        return {white, red};
+  }
+} // StyleOf
+
+} // local
+
+std::string_view Lexer::typeName(Lexer::Type type) { return NameOf(type); }
+
+tjg::color::styled_text Lexer::typeToString(Lexer::Type type)
+  { return tjg::color::styled_text{NameOf(type), StyleOf(type)}; }
 
 ////////////////////////////////////////////////////////////////////////////////
 bool Lexer::isAllDigits(const std::string& text) {

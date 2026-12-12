@@ -37,6 +37,8 @@
 #include <Task.h>
 #include <Timer.h>
 
+#include <tjg/color.hpp>
+
 #include <set>
 
 class CurrentTask;
@@ -69,7 +71,7 @@ class Context {
 
   void header(const std::string&);    // Header message sink
   void footnote(const std::string&);  // Footnote message sink
-  void debug(const std::string&);     // Debug message sink
+  void debug(const tjg::color::styled_text&);     // Debug message sink
   void error(const std::string&);     // Error message sink - non-maskable
 
   void decomposeSortField(const std::string&, std::string&, bool&, bool&);
@@ -103,7 +105,7 @@ class Context {
   std::vector<std::string> headers{};
   std::vector<std::string> footnotes{};
   std::vector<std::string> errors{};
-  std::vector<std::string> debugMessages{};
+  std::vector<tjg::color::styled_text> debugMessages{};
   std::map<std::string, Command*> commands{};
   std::map<std::string, Column*> columns{};
   int terminal_width{0};

@@ -26,68 +26,72 @@
 
 #pragma once
 
+#include <tjg/color.hpp>
+
 #include <string>
 #include <string_view>
 #include <functional>
 
 class UnitTest {
- private:
+private:
   int _planned = 0;
   int _counter = 0;
   int _passed  = 0;
   int _failed  = 0;
   int _skipped = 0;
 
- public:
+public:
   using fail_fn = std::function<std::string()>;
 
   UnitTest() = default;
   UnitTest(const UnitTest&) = default;
   ~UnitTest() = default;
 
-  explicit UnitTest(int);
+  explicit UnitTest(int plan);
 
-  bool success() { return (_failed == 0); }
-
-  void plan(int planned) { *this = UnitTest{planned}; }
-  void planMore(int planned);
+  [[nodiscard]] bool success() const { return (_failed == 0); }
 
 private:
 
+  using tjg::color::styled_text;
+
   template<typename T>
-  void compare(const T& actual, const T& expect,
-               std::string_view name, bool expfail);
+  void compare(const T& actual, const T& expect, const styled_text& name,
+               bool expfail);
 
 public:
-  void ok(bool condition, std::string_view name, bool expfail = false,
+  void plan(int planned) { *this = UnitTest{planned}; }
+  void planMore(int planned);
+
+  void ok(bool condition, const styled_text& name, bool expfail = false,
           fail_fn on_fail = {});
 
-  void notok(bool condition, std::string_view name, bool expfail = false)
+  void notok(bool condition, const styled_text& name, bool expfail = false)
   { ok(!condition, name, expfail); }
 
-  void is(bool actual, bool expect, std::string_view name,
+  void is(bool actual, bool expect, const styled_text& name,
           bool expfail = false);
-  void is(std::size_t actual, std::size_t expect, std::string_view name,
+  void is(std::size_t actual, std::size_t expect, const styled_text& name,
           bool expfail = false);
-  void is(int actual, int expect, std::string_view name,
+  void is(int actual, int expect, const styled_text& name,
           bool expfail = false);
-  void is(double actual, double expect, std::string_view name,
+  void is(double actual, double expect, const styled_text& name,
           bool expfail = false);
-  void is(double actual, double expect, double tolerance, std::string_view name,
+  void is(double actual, double expect, double tolerance, const styled_text& name,
           bool expfail = false);
-  void is(unsigned char actual, unsigned char expect, std::string_view name,
+  void is(unsigned char actual, unsigned char expect, const styled_text& name,
           bool expfail = false);
-  void is(std::string_view actual, std::string_view expect, std::string_view name,
+  void is(std::string_view actual, std::string_view expect, const styled_text& name,
           bool expfail = false);
 
-  void is(const char* actual, const char* expect, std::string_view name,
+  void is(const char* actual, const char* expect, const styled_text& name,
           bool expfail = false)
   { is(std::string_view{actual}, std::string_view{expect}, name, expfail); }
 
-  void diag(std::string_view name);
-  void pass(std::string_view name);
-  void fail(std::string_view name);
-  void skip(std::string_view name);
+  void diag(const styled_text& name);
+  void pass(const styled_text& name);
+  void fail(const styled_text& name);
+  void skip(const styled_text& name);
 
   void print_results();
 }; // UnitTest

@@ -42,6 +42,8 @@
 #include <format>
 #include <sstream>
 
+namespace clr = tjg::color;
+
 // Overridden by rc.abbreviation.minimum.
 int CLI2::minimumMatchLength = 3;
 
@@ -160,38 +162,43 @@ void A2::decompose() {
   }
 }
 
+namespace {
+
+constexpr tjg::color::text_style StyleOf(std::string_view tag) {
+  namespace clr = tjg::color;
+  using namespace std::string_view_literals;
+  using enum clr::term_color;
+  constexpr auto bold = clr::emphasis::bold;
+  if (tag == "BINARY"sv)        return {white, blue,       bold};
+  if (tag == "CMD"sv)           return {white, cyan,       bold};
+  if (tag == "FILTER"sv)        return {white, green,      bold};
+  if (tag == "MODIFICATION"sv)  return {white, yellow,     bold};
+  if (tag == "MISCELLANEOUS"sv) return {white, magenta,    bold};
+  if (tag == "RC"sv)            return {white, red,        bold};
+  if (tag == "CONFIG"sv)        return {white, bright_red, bold};
+  if (tag == "?"sv)             return {clr::gray{23}, clr::gray{0}};
+  return {green};
+} // StyleOf
+
+} // local
+
 ////////////////////////////////////////////////////////////////////////////////
-const std::string A2::dump() const {
+clr::styled_text A2::dump() const {
+
   auto output = Lexer::typeToString(_lextype);
 
   // Dump attributes.
-  std::string atts;
-  for (const auto& a : _attributes) atts += a.first + "='\033[33m" + a.second + "\033[0m' ";
+  namespace clr = tjg::color;
+  constexpr auto yellow = clr::term_color::yellow;
+  auto atts = clr::styled_text{};
+  for (const auto& a : _attributes)
+    atts += a.first + "='" + clr::styled_text{a.second, fg(yellow)} + "' ";
 
   // Dump tags.
-  std::string tags;
-  for (const auto& tag : _tags) {
-    if (tag == "BINARY")
-      tags += "\033[1;37;44m" + tag + "\033[0m ";
-    else if (tag == "CMD")
-      tags += "\033[1;37;46m" + tag + "\033[0m ";
-    else if (tag == "FILTER")
-      tags += "\033[1;37;42m" + tag + "\033[0m ";
-    else if (tag == "MODIFICATION")
-      tags += "\033[1;37;43m" + tag + "\033[0m ";
-    else if (tag == "MISCELLANEOUS")
-      tags += "\033[1;37;45m" + tag + "\033[0m ";
-    else if (tag == "RC")
-      tags += "\033[1;37;41m" + tag + "\033[0m ";
-    else if (tag == "CONFIG")
-      tags += "\033[1;37;101m" + tag + "\033[0m ";
-    else if (tag == "?")
-      tags += "\033[38;5;255;48;5;232m" + tag + "\033[0m ";
-    else
-      tags += "\033[32m" + tag + "\033[0m ";
-  }
-
-  return output + ' ' + atts + tags;
+  auto tags = clr::styled_text{};
+  for (const auto& tag : _tags)
+    tags += clr::styled_text{tag, StyleOf(tag)};
+  return output + " " + atts + tags;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -692,50 +699,51 @@ std::string CLI2::getCommand(bool canonical) const {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-const std::string CLI2::dump(const std::string& title) const {
-  std::stringstream out;
+clr::styled_text CLI2::dump(std::string_view title) const {
+  using clr::styled_text;
 
-  out << "\033[1m" << title << "\033[0m\n"
-      << "  _original_args\n    ";
+  auto out = styled_text{title, clr::emphasis::bold};
 
-  Color colorArgs("gray10 on gray4");
-  Color colorFilter("black on rgb311");
+  out += "\n  _original_args\n    ";
+
+  auto colorArgs   = clr::text_style{clr::gray{10}, clr::gray{4}};
+  auto colorFilter = clr::text_style{clr::term_color::black, clr::cube{3,1,1}};
   for (auto i = _original_args.begin(); i != _original_args.end(); ++i) {
-    if (i != _original_args.begin()) out << ' ';
-
-    if (i->hasTag("ORIGINAL"))
-      out << colorArgs.colorize(i->attribute("raw"));
-    else
-      out << colorFilter.colorize(i->attribute("raw"));
+    if (i != _original_args.begin())
+      out += " ";
+    out += styled_text{i->attribute("raw"),
+                       i->hasTag("ORIGINAL") ? colorArgs : colorFilter};
   }
 
-  out << '\n';
+  out += "\n";
 
   if (_args.size()) {
-    out << "  _args\n";
-    for (const auto& a : _args) out << "    " << a.dump() << '\n';
+    out += "  _args\n";
+    for (const auto& a : _args)
+      out += "    " + a.dump() + "\n";
   }
 
   if (_id_ranges.size()) {
-    out << "  _id_ranges\n    ";
+    out += "  _id_ranges\n    ";
     for (const auto& range : _id_ranges) {
       if (range.first != range.second)
-        out << colorArgs.colorize(range.first + "-" + range.second) << ' ';
+        out += styled_text{range.first + "-" + range.second, colorArgs};
       else
-        out << colorArgs.colorize(range.first) << ' ';
+        out += styled_text{range.first, colorArgs};
+      out += " ";
     }
 
-    out << '\n';
+    out += "\n";
   }
 
   if (_uuid_list.size()) {
-    out << "  _uuid_list\n    ";
-    for (const auto& uuid : _uuid_list) out << colorArgs.colorize(uuid) << ' ';
-
-    out << '\n';
+    out += "  _uuid_list\n    ";
+    for (const auto& uuid : _uuid_list)
+      out += styled_text{uuid, colorArgs} + " ";
+    out += "\n";
   }
 
-  return out.str();
+  return out;
 }
 
 ////////////////////////////////////////////////////////////////////////////////

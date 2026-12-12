@@ -906,7 +906,7 @@ int TEST_NAME(int, char**) {
         // Isolated: "<token>"
         t.ok(isolated.token(token, type), "Isolated Lexer::token(...) --> true");
         t.is(token, result.token, "  token --> " + token, result.expfail_token);
-        t.is((int)type, (int)result.type, "  type --> Lexer::Type::" + Lexer::typeToString(type),
+        t.is((int)type, (int)result.type, "  type --> Lexer::Type::" + std::string{Lexer::typeName(type)},
              result.expfail_type);
       }
     }
@@ -919,7 +919,7 @@ int TEST_NAME(int, char**) {
         // Embedded: "<token>"
         t.ok(embedded.token(token, type), "Embedded Lexer::token(...) --> true");
         t.is(token, result.token, "  token --> " + token, result.expfail_token);
-        t.is((int)type, (int)result.type, "  type --> Lexer::Type::" + Lexer::typeToString(type),
+        t.is((int)type, (int)result.type, "  type --> Lexer::Type::" + std::string{Lexer::typeName(type)},
              result.expfail_type);
       }
     }

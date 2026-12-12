@@ -29,6 +29,8 @@
 #include <FS.h>
 #include <Lexer.h>
 
+#include <tjg/color.hpp>
+
 #include <map>
 #include <string>
 #include <unordered_map>
@@ -46,7 +48,7 @@ class A2 {
   void attribute(const std::string&, const std::string&);
   const std::string attribute(const std::string&) const;
   const std::string getToken() const;
-  const std::string dump() const;
+  tjg::color::styled_text dump() const;
   void decompose();
 
  public:
@@ -81,7 +83,7 @@ class CLI2 {
   bool canonicalize(std::string&, const std::string&, const std::string&);
   std::string getBinary() const;
   std::string getCommand(bool canonical = true) const;
-  const std::string dump(const std::string& title = "CLI2 Parser") const;
+  tjg::color::styled_text dump(std::string_view title = "CLI2 Parser") const;
 
  private:
   void handleArg0();

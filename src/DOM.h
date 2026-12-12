@@ -30,6 +30,7 @@
 #include <Task.h>
 #include <Variant.h>
 
+#include <tjg/color.hpp>
 #include <string>
 
 // 2017-04-22 Deprecated, use DOM::get.
@@ -48,7 +49,7 @@ class DOM {
   Variant get(const std::string&) const;
   int count() const;
   static std::vector<std::string> decomposeReference(const std::string&);
-  std::string dump() const;
+  tjg::color::styled_text dump() const;
 
  private:
   class Node {
@@ -58,8 +59,8 @@ class DOM {
     bool valid(const std::string&) const;
     const DOM::Node* find(const std::string&) const;
     int count() const;
-    std::string dumpNode(const DOM::Node*, int) const;
-    std::string dump() const;
+    tjg::color::styled_text dumpNode(const DOM::Node*, int) const;
+    tjg::color::styled_text dump() const;
 
    public:
     std::string _name{"Unknown"};

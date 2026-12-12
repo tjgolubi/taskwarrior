@@ -27,10 +27,11 @@
 #ifndef INCLUDED_LEXER
 #define INCLUDED_LEXER
 
-#include <cstddef>
+#include <tjg/color.hpp>
 #include <map>
 #include <string>
 #include <vector>
+#include <cstddef>
 
 // Lexer: A UTF8 lexical analyzer for every construct used on the Taskwarrior
 //        command line, with additional recognized types for disambiguation.
@@ -67,10 +68,10 @@ class Lexer {
   ~Lexer() = default;
   bool token(std::string&, Lexer::Type&);
   static std::vector<std::string> split(const std::string&);
-  static std::string typeToString(Lexer::Type);
+  static tjg::color::styled_text typeToString(Lexer::Type);
 
   // Static helpers.
-  static const std::string typeName(const Lexer::Type&);
+  static std::string_view typeName(Lexer::Type);
   static bool isIdentifierStart(int);
   static bool isIdentifierNext(int);
   static bool isSingleCharOperator(int);

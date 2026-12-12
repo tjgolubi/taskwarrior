@@ -529,10 +529,10 @@ std::vector<std::string> DOM::decomposeReference(const std::string& reference) {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-std::string DOM::dump() const {
-  if (_node) return _node->dump();
-
-  return "";
+tjg::color::styled_text DOM::dump() const {
+  if (_node)
+    return _node->dump();
+  return tjg::color::styled_text{};
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -603,30 +603,32 @@ int DOM::Node::count() const {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-std::string DOM::Node::dumpNode(const DOM::Node* node, int depth) const {
-  std::stringstream out;
+tjg::color::styled_text DOM::Node::dumpNode(const DOM::Node* node, int depth) const {
+  auto out = tjg::color::styled_text{};
 
   // Indent.
-  out << std::string(depth * 2, ' ');
+  out += std::string(depth * 2, ' ');
 
-  out << "\033[31m" << node->_name << "\033[0m";
+  out += tjg::color::styled_text{node->_name, fg(tjg::color::term_color::red)};
 
-  if (node->_provider) out << " 0x" << std::hex << (long long)(void*)node->_provider;
+  if (node->_provider)
+    out += std::format("{:p}", (const void*)(node->_provider));
 
-  out << '\n';
+  out += "\n";
 
   // Recurse for branches.
-  for (auto& b : node->_branches) out << dumpNode(b, depth + 1);
+  for (auto& b : node->_branches)
+    out += dumpNode(b, depth + 1);
 
-  return out.str();
+  return out;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-std::string DOM::Node::dump() const {
-  std::stringstream out;
-  out << "DOM::Node (" << count() << " nodes)\n" << dumpNode(this, 1);
-
-  return out.str();
+tjg::color::styled_text DOM::Node::dump() const {
+  auto out = tjg::color::styled_text{};
+  out += std::format("DOM::Node ({} nodes)\n", count());
+  out += dumpNode(this, 1);
+  return out;
 }
 
 ////////////////////////////////////////////////////////////////////////////////

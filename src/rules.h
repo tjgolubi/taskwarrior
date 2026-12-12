@@ -35,12 +35,14 @@
 #include <Datetime.h>
 #include <shared.h>
 
+#include <tjg/color.hpp>
+
 void initializeColorRules();
 void autoColorize(Task& task, Color& c);
-std::string colorizeHeader(const std::string& input);
-std::string colorizeFootnote(const std::string& input);
-std::string colorizeError(const std::string& input);
-std::string colorizeDebug(const std::string& input);
+tjg::color::styled_text colorizeHeader(const std::string& input);
+tjg::color::styled_text colorizeFootnote(const std::string& input);
+tjg::color::styled_text colorizeError(const std::string& input);
+tjg::color::styled_text colorizeDebug(const tjg::color::styled_text& input);
 
 #endif
 

@@ -1310,8 +1310,8 @@ void Context::error(const std::string& input) {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-void Context::debug(const std::string& input) {
-  if (input.length()) debugMessages.push_back(input);
+void Context::debug(const tjg::color::styled_text& input) {
+  if (!input.empty()) debugMessages.push_back(input);
 }
 
 ////////////////////////////////////////////////////////////////////////////////

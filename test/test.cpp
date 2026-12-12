@@ -25,6 +25,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include <test.h>
+#include <tjg/color.hpp>
 #include <string>
 #include <format>
 #include <print>
@@ -33,41 +34,64 @@
 #include <cstdlib>
 #include <unistd.h>
 
+namespace clr = tjg::color;
+using clr::styled_text;
+
 namespace {
 
-///////////////////////////////////////////////////////////////////////////////
-std::string red(std::string_view input) {
-  if (!isatty(fileno(stdout))) return std::string{input};
-  return std::format("\x1b[31m{}\x1b[0m", input);
-}
+class style_guard {
+  clr::text_style& _style;
+  bool&       _sgrEnable;
+  bool&       _forceTty;
+  const clr::text_style _saveStyle;
+  const bool _saveSgr;
+  const bool _saveTty;
 
-///////////////////////////////////////////////////////////////////////////////
-std::string green(std::string_view input) {
-  if (!isatty(fileno(stdout))) return std::string{input};
-  return std::format("\x1b[32m{}\x1b[0m", input);
-}
+ public:
+  style_guard() noexcept
+    : _style    {clr::detail::get_style_state()}
+    , _sgrEnable{clr::detail::get_sgr_enable()}
+    , _forceTty {clr::detail::get_force_tty()}
+    , _saveStyle{_style}
+    , _saveSgr  {_sgrEnable}
+    , _saveTty  {_forceTty}
+  {
+    _style     = clr::text_style{};
+    _sgrEnable = true;
+    _forceTty  = true;
+  }
 
-///////////////////////////////////////////////////////////////////////////////
-std::string yellow(std::string_view input) {
-  if (!isatty(fileno(stdout))) return std::string{input};
-  return std::format("\x1b[33m{}\x1b[0m", input);
-}
+  // Restore shared state on exceptions; partial output may remain.
+  ~style_guard() {
+    _style     = _saveStyle;
+    _sgrEnable = _saveSgr;
+    _forceTty  = _saveTty;
+  }
+
+  style_guard(const style_guard&) = delete;
+  void operator=(const style_guard&) = delete;
+}; // style_guard
+
+const auto pass_style = fg(clr::term_color::green);
+const auto skip_style = fg(clr::term_color::yellow);
+const auto fail_style = fg(clr::term_color::red).bold();
 
 } // local
 
 ///////////////////////////////////////////////////////////////////////////////
 UnitTest::UnitTest(int planned) : _planned{planned}
-{ std::println("1..{}", _planned); }
+{ clr::println("1..{}", _planned); }
 
 ///////////////////////////////////////////////////////////////////////////////
 void UnitTest::print_results() {
+  auto guard = style_guard{};
   if (_counter < _planned) {
-    std::println("# Only {} tests, out of a planned {} were run.",
+    clr::println("# Only {} tests, out of a planned {} were run.",
                  _counter, _planned);
     _skipped += _planned - _counter;
   }
   else if (_counter > _planned) {
-    std::println("# {} tests were run, but only {} were planned.",
+    clr::println("# {} tests were run, but only {} were planned.",
                  _counter, _planned);
   }
 
@@ -77,111 +101,121 @@ void UnitTest::print_results() {
                   / std::max(_planned, _passed + _failed + _skipped);
   }
 
-  std::println("# {} passed, {} failed, {} skipped. {:.3}% passed.",
+  using clr::styled;
+  clr::println("# {} passed, {} failed, {} skipped. {:.3}% passed.",
                _passed, _failed, _skipped, percentPassed);
 } // print_results
 
 ///////////////////////////////////////////////////////////////////////////////
 void UnitTest::planMore(int extra) {
   _planned += extra;
-  std::println("1..{}", _planned);
+  clr::println("1..{}", _planned);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::ok(bool condition, std::string_view name, bool expfail,
+void UnitTest::ok(bool condition, const styled_text& name, bool expfail,
                   fail_fn on_fail)
 {
+  using clr::styled;
+  auto guard = style_guard{};
   ++_counter;
   if (condition && !expfail) {
     ++_passed;
-    std::println("{} {} - {}", green("ok"), _counter, name);
+    clr::println("{} {} - {}", styled("ok", pass_style), _counter, name);
   } else {
     if (condition == expfail) ++_failed;
-    std::print("{} {} - {}", red("not ok"), _counter, name);
-    if (expfail) std::print(" # {}", condition ? "FIXED" : "TODO");
-    if (on_fail) std::print("\n{}", on_fail());
-    std::println();
+    clr::print("{} {} - {}", styled("not ok", fail_style), _counter, name);
+    if (expfail) clr::print(" # {}", condition ? "FIXED" : "TODO");
+    if (on_fail) clr::print("\n{}", on_fail());
+    clr::println();
   }
 }
 
+///////////////////////////////////////////////////////////////////////////////
 template<typename T>
-void UnitTest::compare(const T& actual, const T& expect, std::string_view name,
+void UnitTest::compare(const T& actual, const T& expect, const styled_text& name,
                        bool expfail)
 {
-  auto on_fail = [&]() {
-    return std::format("# expected: {}\n"
-                       "#      got: {}", expect, actual);
-  };
+  auto on_fail = [&]() -> std::string {
+    return std::format("# expected: '{}'\n"
+                       "#      got: '{}'", expect, actual);
+  }; // on_fail
   ok((actual == expect), name, expfail, on_fail);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::is(bool actual, bool expect, std::string_view name, bool expfail)
+void UnitTest::is(bool actual, bool expect, const styled_text& name, bool expfail)
 { compare(actual, expect, name, expfail); }
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::is(std::size_t actual, std::size_t expect, std::string_view name,
+void UnitTest::is(std::size_t actual, std::size_t expect, const styled_text& name,
                   bool expfail)
 { compare(actual, expect, name, expfail); }
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::is(int actual, int expect, std::string_view name, bool expfail)
+void UnitTest::is(int actual, int expect, const styled_text& name, bool expfail)
 { compare(actual, expect, name, expfail); }
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::is(double actual, double expect, std::string_view name,
+void UnitTest::is(double actual, double expect, const styled_text& name,
                   bool expfail)
 { compare(actual, expect, name, expfail); }
 
 ///////////////////////////////////////////////////////////////////////////////
 void UnitTest::is(double actual, double expect, double tolerance,
-                  std::string_view name, bool expfail)
+                  const styled_text& name, bool expfail)
 {
-  auto on_fail = [&]() {
-    return std::format("# expected: {}\n"
-                       "#      got: {}", expect, actual);
-  };
+  auto on_fail = [&]() -> std::string {
+    return std::format("# expected: '{}'\n"
+                       "#      got: '{}'", expect, actual);
+  }; // on_fail
   ok((std::fabs(actual - expect) <= tolerance), name, expfail, on_fail);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 void UnitTest::is(unsigned char actual, unsigned char expect,
-                  std::string_view name, bool expfail)
+                  const styled_text& name, bool expfail)
 { compare(actual, expect, name, expfail); }
 
 ///////////////////////////////////////////////////////////////////////////////
 void UnitTest::is(std::string_view actual, std::string_view expect,
-                  std::string_view name, bool expfail)
+                  const styled_text& name, bool expfail)
 { compare(actual, expect, name, expfail); }
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::diag(std::string_view text) {
-  constexpr auto whitespace = std::string_view{" \t\n\r\f"};
-  auto start = text.find_first_not_of(whitespace);
-  auto end   = text.find_last_not_of (whitespace);
-  if (start != std::string::npos && end != std::string::npos)
-    std::println("# {}", text.substr(start, end - start + 1));
+
+void UnitTest::diag(const styled_text& text) {
+  if (text.empty())
+    return;
+  auto guard = style_guard{};
+  clr::println("# {}", text);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::pass(std::string_view text) {
+void UnitTest::pass(const styled_text& name) {
+  using enum clr::term_color;
+  auto guard = style_guard{};
   ++_counter;
   ++_passed;
-  std::println("{} {} - {}", green("ok"), _counter, text);
+  clr::println("{} {} - {}", clr::styled("ok", pass_style), _counter, name);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::fail(std::string_view text) {
+void UnitTest::fail(const styled_text& name) {
+  using enum clr::term_color;
+  auto guard = style_guard{};
   ++_counter;
   ++_failed;
-  std::println("{} {} - {}", red("not ok"), _counter, text);
+  clr::println("{} {} - {}", clr::styled("not ok", fail_style), _counter, name);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::skip(std::string_view text) {
+void UnitTest::skip(const styled_text& name) {
+  using enum clr::term_color;
+  auto guard = style_guard{};
   ++_counter;
   ++_skipped;
-  std::println("{} {} - {} # skip", yellow("ok"), _counter, text);
+  clr::println("{} {} - {} # skip", clr::styled("ok", skip_style), _counter, name);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
