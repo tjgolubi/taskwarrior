@@ -12,6 +12,13 @@ generator and Release builds. Both TaskWarrior configurations use
 was removed from `test_runner` so libstdc++'s `<print>` can see unlocked stdio
 declarations. Use the recorded {color} and Corrosion pins in [README.md](README.md).
 
+The build configuration now matches across the branches in both repositories.
+This includes TaskWarrior's Docker recipes and `INSTALL`, libshared's required
+C++23 setting, and the CPack source exclusions for `/build/`, `/target/`, and
+`/test/`. A local `ref/AddColor` source archive was checked for the ring build
+script, `target.h`, `constant_time_test.c`, and the nested {color} CMake file.
+The build and test results below are from initialized checkouts.
+
 ## TaskWarrior
 
 From the TaskWarrior root in MSYS Bash, after checking the checkout and pins:
@@ -30,15 +37,13 @@ ctest --test-dir build --output-on-failure -j8 -E '[.]cpp$'
 ```
 
 Both configurations passed **181 of 181** CTest entries, with 33 C++ and 148
-script tests. `ref/AddColor` was rebuilt and tested at `082a5e71b` with matching
-pins and a clean checkout. The `ref/Fmt2Std` full pass preceded its commits.
-`47c838a84` records the tested changes and the Corrosion revision in use.
-Use the following local logs under `build/`.
+script tests. The runs used the committed TaskWarrior tips and their pinned
+libshared and {color} revisions. Use the following local logs under `build/`.
 
 | Configuration | Build log | C++ tests | Script tests |
 | --- | --- | --- | --- |
-| `ref/AddColor` | `addcolor-verify-build.log` | `addcolor-verify-cpp.log` | `addcolor-verify-scripts.log` |
-| `ref/Fmt2Std` | `fmt2std-verify-build.log` | `fmt2std-verify-cpp.log` | `fmt2std-verify-scripts.log` |
+| `ref/AddColor` | `commit-27c6683ea-build.log` | `commit-27c6683ea-cpp.log` | `commit-27c6683ea-scripts.log` |
+| `ref/Fmt2Std` | `commit-ca3bc7464-build.log` | `commit-ca3bc7464-cpp.log` | `commit-ca3bc7464-scripts.log` |
 
 ## Standalone libshared
 
@@ -59,13 +64,10 @@ TMPDIR="$shared_build/test-tmp" PYTHONDONTWRITEBYTECODE=1 \
 ```
 
 Both runs covered 18 suites including the JSON fixtures. `ref/AddColor` at
-`c47800631` reported **11,103 passed, 0 failed, 4 skipped**. `ref/Fmt2Std` reported
-**11,171 passed, 0 failed, 4 skipped** with the changes committed as
-`b76897d44`. Both runs had existing planned-count warnings in datetime and
-UTF-8. Those warnings are separate from the assertion totals. Each build's
-`test/all.log` contains TAP output. The command logs are
-`retest-addcolor-build.log` and `retest-addcolor-tests.log` in the AddColor
-directory and `retest.log` in `build/libshared-fmt2std`.
+`032b0df79` reported **11,075 passed, 0 failed, 4 skipped**. `ref/Fmt2Std` at
+`5b507d205` reported **11,134 passed, 0 failed, 4 skipped**. The test logs are
+`build/libshared-delete-unused/commit-032b0df-tests.log` and
+`build/libshared-fmt2std/commit-5b507d2-tests.log`.
 
 These are local MSYS2 results. The October CI results for the older FmtColor
 integration are historical. See the previous coordination revision

@@ -15,22 +15,22 @@ later. Preserve both configurations until he directs the next change.
 
 | Configuration | TaskWarrior commit | Libshared commit | TaskWarrior tests | Standalone libshared assertions |
 | --- | --- | --- | --- | --- |
-| `ref/AddColor` | `082a5e71b34d4b89ff96e5923139f92bd17691e3` | `c47800631dff72bc9dcc84dc31f349fd54d1cb73` | 33 C++ and 148 scripts passed | 11,103 passed, 0 failed, 4 skipped |
-| `ref/Fmt2Std` | `47c838a843186eec24c6c9d7d408845fc5b324b8` | `b76897d441ed4210dfbf0c4c1c9ac3e74461245d` | 33 C++ and 148 scripts passed | 11,171 passed, 0 failed, 4 skipped |
+| `ref/AddColor` | `27c6683eaba0db8c7427b6530248fde9a77da34b` | `032b0df79f627209d0db1c22e01794efdd351500` | 33 C++ and 148 scripts passed | 11,075 passed, 0 failed, 4 skipped |
+| `ref/Fmt2Std` | `ca3bc7464b10a6950233a5d7fd1d7872a853cc1c` | `5b507d205d58cfb953e23d8126a816dc3f0c228f` | 33 C++ and 148 scripts passed | 11,134 passed, 0 failed, 4 skipped |
 
 Both libshared commits pin `ext/color` at
 `3fa0c46ac168a92773623a967a3f7049f53ae07c`. Both TaskWarrior commits pin
-Corrosion at `39746f63d046d055e04c2ad3668248d7507cfd1e`. At the December 12 ref
-check, TaskWarrior's `ref/AddColor` was two commits ahead of its tracking ref
-and libshared's was one ahead. The TaskWarrior local branch is now
-`ref/Fmt2Std`. The libshared local branch still appears as `Fmt2Std`.
-Both track `origin/ref/Fmt2Std` and are one commit ahead. Check the active
-branches and pins before building from a working checkout.
+Corrosion at `39746f63d046d055e04c2ad3668248d7507cfd1e`. On December 12 the
+GitHub connector confirmed all four tips on `tjgolubi/taskwarrior` and
+`tjgolubi/libshared` matched the tested commits above. Both local checkouts
+were on `ref/Fmt2Std`. Check the active branches and pins before building
+from a working checkout.
 
-`ref/AddColor` keeps string-based command results and uses standard
-`FILE*` printing. `ref/Fmt2Std` carries styled text through command rendering and
-uses {color} printing. See [CppDesign.md](CppDesign.md) for what remains to bring
-together and [BuildAndTest.md](BuildAndTest.md) for the evidence behind the table.
+Both branches use {color} printing and share the build configuration.
+`ref/AddColor` carries command results as strings with embedded ANSI escapes.
+`ref/Fmt2Std` carries styled text through command rendering and applies the
+styles at the output destination. See [CppDesign.md](CppDesign.md) for the
+remaining differences and [BuildAndTest.md](BuildAndTest.md) for the test logs.
 
 ## Paths and history
 

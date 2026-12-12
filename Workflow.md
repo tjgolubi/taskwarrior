@@ -28,6 +28,11 @@ Use MSYS2 Git for `git -C coord status` and `git -C coord diff`.
 Its worktree metadata uses MSYS paths. Keep the coordination worktree outside
 the disposable `build/` tree.
 
+The temporary common-build worktrees for TaskWarrior and libshared have been
+removed. The main checkout and its libshared submodule were both on
+`ref/Fmt2Std` at the December 12 check. The `coord` and `bugs` worktrees are
+still registered.
+
 TaskWarrior and libshared have separate commits. Check both branch names and
 the recorded gitlinks before building, switching, or updating submodules. A
 local build compiles the files on disk and can succeed with mismatched pins.
