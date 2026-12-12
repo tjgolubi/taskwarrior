@@ -72,8 +72,9 @@ static const char* noline = "";
 ////////////////////////////////////////////////////////////////////////////////
 static void signal_handler(int s) {
   if (s == SIGINT) {
-    clr::println(stderr, "\n\nInterrupted: No changes made.");
-    exit(1);
+    constexpr char message[] = "\n\nInterrupted: No changes made.\n";
+    (void)::write(STDERR_FILENO, message, sizeof(message) - 1);
+    _exit(1);
   }
 }
 
