@@ -51,7 +51,6 @@
 
 #include <iostream>
 #include <cstdio>
-#include <print>
 #include <format>
 #include <tjg/color.hpp>
 #include <string>
@@ -70,9 +69,9 @@ static const char* noline = "";
 ////////////////////////////////////////////////////////////////////////////////
 static void signal_handler(int s) {
   if (s == SIGINT) {
-    std::fflush(stdout);
-    std::println (stderr, "\n\nInterrupted: No changes made.");
-    exit(1);
+    constexpr char message[] = "\n\nInterrupted: No changes made.\n";
+    (void)::write(STDERR_FILENO, message, sizeof(message) - 1);
+    _exit(1);
   }
 }
 
