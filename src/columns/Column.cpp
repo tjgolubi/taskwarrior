@@ -56,6 +56,7 @@
 #include <ColWait.h>
 #include <Column.h>
 #include <Context.h>
+#include <clipped.h>
 #include <format.h>
 #include <util.h>
 #include <shared.h>
@@ -329,7 +330,7 @@ void Column::renderInteger(std::vector<std::string>& lines, int width, Color& co
 // All floating point values are right-justified.
 void Column::renderDouble(std::vector<std::string>& lines, int width, Color& color, double value) {
   lines.push_back(clr::wrap_sgr(
-      color, rightJustify(std::format("{:4.3g}", round_for_report(value, 4)), width)));
+      color, rightJustify(std::format("{:4.3g}", tjg::clipped(value)), width)));
 }
 
 ////////////////////////////////////////////////////////////////////////////////

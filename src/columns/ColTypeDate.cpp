@@ -34,6 +34,7 @@
 #include <Eval.h>
 #include <Filter.h>
 #include <Variant.h>
+#include <clipped.h>
 #include <format.h>
 #include <util.h>
 
@@ -50,7 +51,7 @@ ColumnTypeDate::ColumnTypeDate() {
   Datetime now;
   now -= 125;  // So that "age" is non-zero.
   _examples = {now.toString(Context::getContext().config.get("dateformat")),
-               std::format("{:13.12g}", round_for_report(now.toJulian(), 13)),
+               std::format("{:13.12g}", tjg::clipped(now.toJulian())),
                now.toEpochString(),
                now.toISO(),
                Duration(Datetime() - now).formatVague(true),
@@ -80,7 +81,7 @@ void ColumnTypeDate::measure(Task& task, unsigned int& minimum, unsigned int& ma
       Datetime now;
       minimum = maximum = Duration(date - now).formatVague(true).length();
     } else if (_style == "julian") {
-      minimum = maximum = std::format("{:13.12g}", round_for_report(date.toJulian(), 13)).length();
+      minimum = maximum = std::format("{:13.12g}", tjg::clipped(date.toJulian())).length();
     } else if (_style == "epoch") {
       minimum = maximum = date.toEpochString().length();
     } else if (_style == "iso") {
@@ -126,7 +127,7 @@ void ColumnTypeDate::render(std::vector<std::string>& lines, Task& task, int wid
       renderStringRight(lines, width, color, Duration(date - now).formatVague(true));
     } else if (_style == "julian")
       renderStringRight(lines, width, color,
-                        std::format("{:13.12g}", round_for_report(date.toJulian(), 13)));
+                        std::format("{:13.12g}", tjg::clipped(date.toJulian())));
 
     else if (_style == "epoch")
       renderStringRight(lines, width, color, date.toEpochString());

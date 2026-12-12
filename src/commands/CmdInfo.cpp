@@ -37,6 +37,7 @@
 #include <Lexer.h>
 #include <Operation.h>
 #include <feedback.h>
+#include <clipped.h>
 #include <format.h>
 #include <rules.h>
 #include <shared.h>
@@ -392,7 +393,7 @@ int CmdInfo::execute(not_null<styled_text*> output) {
     // Task::urgency
     row = view.addRow();
     view.set(row, 0, "Urgency");
-    view.set(row, 1, Lexer::trimLeft(std::format("{:4.4g}", round_for_report(task.urgency(), 4))));
+    view.set(row, 1, Lexer::trimLeft(std::format("{:4.4g}", tjg::clipped(task.urgency()))));
 
     // Show any UDAs
     auto all = task.all();
@@ -527,7 +528,7 @@ int CmdInfo::execute(not_null<styled_text*> output) {
       urgencyDetails.set(row, 5, rightJustify("------", 6));
       row = urgencyDetails.addRow();
       urgencyDetails.set(
-          row, 5, rightJustify(std::format("{:4.4g}", round_for_report(task.urgency(), 4)), 6));
+          row, 5, rightJustify(std::format("{:4.4g}", tjg::clipped(task.urgency())), 6));
     }
 
     // Create a third table, containing undo log change details.
@@ -605,11 +606,11 @@ void CmdInfo::urgencyTerm(Table& view, const std::string& label, float measure,
   if (value != 0.0) {
     auto row = view.addRow();
     view.set(row, 0, "    " + label);
-    view.set(row, 1, rightJustify(std::format("{:5.3g}", round_for_report(measure, 5)), 6));
+    view.set(row, 1, rightJustify(std::format("{:5.3g}", tjg::clipped(measure)), 6));
     view.set(row, 2, "*");
-    view.set(row, 3, rightJustify(std::format("{:4.2g}", round_for_report(coefficient, 4)), 4));
+    view.set(row, 3, rightJustify(std::format("{:4.2g}", tjg::clipped(coefficient)), 4));
     view.set(row, 4, "=");
-    view.set(row, 5, rightJustify(std::format("{:5.3g}", round_for_report(value, 5)), 6));
+    view.set(row, 5, rightJustify(std::format("{:5.3g}", tjg::clipped(value)), 6));
   }
 }
 
