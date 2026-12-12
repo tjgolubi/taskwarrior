@@ -43,6 +43,7 @@
 #include <stdlib.h>
 #include <taskchampion-cpp/lib.h>
 #include <tjg/color.hpp>
+#include <optional>
 #include <cstdio>
 #include <unistd.h>
 
@@ -681,6 +682,10 @@ int Context::initialize(int argc, const char** argv) {
 
   // On initialization failure...
   if (rc) {
+    clr::sgr_writer<char> forced_writer;
+    std::optional<clr::scoped_style_writer<char>> writer_scope;
+    if (config.getBoolean("_forcecolor")) writer_scope.emplace(forced_writer);
+
     std::fflush(stdout);
     // Dump all debug messages, controlled by rc.debug.
     if (config.getBoolean("debug")) {
@@ -717,6 +722,9 @@ int Context::initialize(int argc, const char** argv) {
 int Context::run() {
   int rc;
   Command::styled_text output;
+  clr::sgr_writer<char> forced_writer;
+  std::optional<clr::scoped_style_writer<char>> writer_scope;
+  if (config.getBoolean("_forcecolor")) writer_scope.emplace(forced_writer);
 
   try {
     hooks.onLaunch();
@@ -939,8 +947,6 @@ bool Context::color() {
     if (config.getBoolean("_forcecolor")) {
       config.set("color", "on");
       use_color = true;
-      clr::detail::enable_sgr(true);
-      clr::detail::force_tty(true);
     }
 
     // No need to go through this again.
