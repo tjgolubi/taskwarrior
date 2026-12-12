@@ -32,13 +32,13 @@
 #include <taskchampion-cpp/lib.h>
 #include <util.h>
 
-#include <print>
+#include <tjg/color.hpp>
 
 namespace {
 
 ////////////////////////////////////////////////////////////////////////////////
 int usage() {
-  std::println(stderr, "USAGE: make_tc_task DATADIR KEY=VALUE ..");
+  tjg::color::println(stderr, "USAGE: make_tc_task DATADIR KEY=VALUE ..");
   return 1;
 }
 
@@ -67,7 +67,7 @@ int main(int argc, const char* argv[]) {
   }
   replica->commit_operations(std::move(operations));
 
-  std::println("{}", std::string{uuid.to_string()});
+  tjg::color::println("{}", std::string{uuid.to_string()});
   return 0;
 }
 

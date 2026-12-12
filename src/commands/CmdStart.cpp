@@ -38,8 +38,8 @@
 #include <util.h>
 
 #include <format>
+#include <tjg/color.hpp>
 #include <cstdio>
-#include <print>
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdStart::CmdStart() {
@@ -110,12 +110,12 @@ int CmdStart::execute(std::string&) {
         // Save unmodified task for potential nagging later
         modified.push_back(before);
       } else {
-        std::println("Task not started.");
+        tjg::color::println("Task not started.");
         rc = 1;
         if (_permission_quit) break;
       }
     } else {
-      std::println("Task {} '{}' already started.", task.id, task.get("description"));
+      tjg::color::println("Task {} '{}' already started.", task.id, task.get("description"));
       rc = 1;
     }
   }

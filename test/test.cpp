@@ -27,7 +27,7 @@
 #include <test.h>
 #include <string>
 #include <format>
-#include <print>
+#include <tjg/color.hpp>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -57,17 +57,17 @@ std::string yellow(std::string_view input) {
 
 ///////////////////////////////////////////////////////////////////////////////
 UnitTest::UnitTest(int planned) : _planned{planned}
-{ std::println("1..{}", _planned); }
+{ tjg::color::println("1..{}", _planned); }
 
 ///////////////////////////////////////////////////////////////////////////////
 void UnitTest::print_results() {
   if (_counter < _planned) {
-    std::println("# Only {} tests, out of a planned {} were run.",
+    tjg::color::println("# Only {} tests, out of a planned {} were run.",
                  _counter, _planned);
     _skipped += _planned - _counter;
   }
   else if (_counter > _planned) {
-    std::println("# {} tests were run, but only {} were planned.",
+    tjg::color::println("# {} tests were run, but only {} were planned.",
                  _counter, _planned);
   }
 
@@ -77,14 +77,14 @@ void UnitTest::print_results() {
                   / std::max(_planned, _passed + _failed + _skipped);
   }
 
-  std::println("# {} passed, {} failed, {} skipped. {:.3}% passed.",
+  tjg::color::println("# {} passed, {} failed, {} skipped. {:.3}% passed.",
                _passed, _failed, _skipped, percentPassed);
 } // print_results
 
 ///////////////////////////////////////////////////////////////////////////////
 void UnitTest::planMore(int extra) {
   _planned += extra;
-  std::println("1..{}", _planned);
+  tjg::color::println("1..{}", _planned);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -94,13 +94,13 @@ void UnitTest::ok(bool condition, std::string_view name, bool expfail,
   ++_counter;
   if (condition && !expfail) {
     ++_passed;
-    std::println("{} {} - {}", green("ok"), _counter, name);
+    tjg::color::println("{} {} - {}", green("ok"), _counter, name);
   } else {
     if (condition == expfail) ++_failed;
-    std::print("{} {} - {}", red("not ok"), _counter, name);
-    if (expfail) std::print(" # {}", condition ? "FIXED" : "TODO");
-    if (on_fail) std::print("\n{}", on_fail());
-    std::println();
+    tjg::color::print("{} {} - {}", red("not ok"), _counter, name);
+    if (expfail) tjg::color::print(" # {}", condition ? "FIXED" : "TODO");
+    if (on_fail) tjg::color::print("\n{}", on_fail());
+    tjg::color::println();
   }
 }
 
@@ -160,28 +160,28 @@ void UnitTest::diag(std::string_view text) {
   auto start = text.find_first_not_of(whitespace);
   auto end   = text.find_last_not_of (whitespace);
   if (start != std::string::npos && end != std::string::npos)
-    std::println("# {}", text.substr(start, end - start + 1));
+    tjg::color::println("# {}", text.substr(start, end - start + 1));
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 void UnitTest::pass(std::string_view text) {
   ++_counter;
   ++_passed;
-  std::println("{} {} - {}", green("ok"), _counter, text);
+  tjg::color::println("{} {} - {}", green("ok"), _counter, text);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 void UnitTest::fail(std::string_view text) {
   ++_counter;
   ++_failed;
-  std::println("{} {} - {}", red("not ok"), _counter, text);
+  tjg::color::println("{} {} - {}", red("not ok"), _counter, text);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 void UnitTest::skip(std::string_view text) {
   ++_counter;
   ++_skipped;
-  std::println("{} {} - {} # skip", yellow("ok"), _counter, text);
+  tjg::color::println("{} {} - {} # skip", yellow("ok"), _counter, text);
 }
 
 ///////////////////////////////////////////////////////////////////////////////

@@ -36,8 +36,8 @@
 #include <shared.h>
 
 #include <format>
+#include <tjg/color.hpp>
 #include <cstdio>
-#include <print>
 
 #define STRING_CMD_MODIFY_TASK_R "Modifying recurring task {} '{}'."
 #define STRING_CMD_MODIFY_RECUR \
@@ -92,7 +92,7 @@ int CmdModify::execute(std::string&) {
           Context::getContext().config.getBoolean("confirmation") &&
           !confirm(std::format("End the iterative series for task {} '{}'?",
                                task.identifier(true), task.get("description")))) {
-        std::println("Task not modified.");
+        tjg::color::println("Task not modified.");
         rc = 1;
         continue;
       }
@@ -103,7 +103,7 @@ int CmdModify::execute(std::string&) {
       if (permission(before.diff(task) + question, filtered.size())) {
         count += modifyAndUpdate(before, task, &projectChanges);
       } else {
-        std::println("Task not modified.");
+        tjg::color::println("Task not modified.");
         rc = 1;
         if (_permission_quit) break;
       }

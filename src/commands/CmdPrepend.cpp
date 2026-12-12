@@ -35,8 +35,8 @@
 #include <shared.h>
 
 #include <format>
+#include <tjg/color.hpp>
 #include <cstdio>
-#include <print>
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdPrepend::CmdPrepend() {
@@ -114,7 +114,7 @@ int CmdPrepend::execute(std::string&) {
         }
       }
     } else {
-      std::println("Task not prepended.");
+      tjg::color::println("Task not prepended.");
       rc = 1;
       if (_permission_quit) break;
     }

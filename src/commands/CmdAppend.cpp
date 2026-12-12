@@ -35,8 +35,8 @@
 #include <shared.h>
 
 #include <format>
+#include <tjg/color.hpp>
 #include <cstdio>
-#include <print>
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdAppend::CmdAppend() {
@@ -114,7 +114,7 @@ int CmdAppend::execute(std::string&) {
         }
       }
     } else {
-      std::println("Task not appended.");
+      tjg::color::println("Task not appended.");
       rc = 1;
       if (_permission_quit) break;
     }

@@ -35,7 +35,7 @@
 #include <cstring>
 #include <iostream>
 #include <new>
-#include <print>
+#include <tjg/color.hpp>
 #include <regex>
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -56,7 +56,7 @@ int main(int argc, const char** argv) {
 
   // Lightweight version checking that doesn't require initialization or any I/O.
   if (argc == 2 && !strcmp(argv[1], "--version")) {
-    std::println("{}", VERSION);
+    tjg::color::println("{}", VERSION);
   } else {
     try {
       status = Context::getContext().initialize(argc, argv);
@@ -65,13 +65,13 @@ int main(int argc, const char** argv) {
 
     catch (const std::string& error) {
       std::fflush(stdout);
-      std::println(stderr, "{}", error);
+      tjg::color::println(stderr, "{}", error);
       status = -1;
     }
 
     catch (rust::Error& err) {
       std::fflush(stdout);
-      std::println(stderr, "{}", err.what());
+      tjg::color::println(stderr, "{}", err.what());
       status = -1;
     }
 
@@ -86,12 +86,12 @@ int main(int argc, const char** argv) {
     }
 
     catch (const std::regex_error& e) {
-      std::println("regex_error caught: {}", e.what());
+      tjg::color::println("regex_error caught: {}", e.what());
     }
 
     catch (...) {
       std::fflush(stdout);
-      std::println(stderr, "Unknown error. Please report.");
+      tjg::color::println(stderr, "Unknown error. Please report.");
       status = -2;
     }
   }

@@ -34,7 +34,7 @@
 #include <shared.h>
 
 #include <cstdio>
-#include <print>
+#include <tjg/color.hpp>
 #include <sstream>
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -61,7 +61,7 @@ int CmdUndo::execute(std::string&) {
     // Note that commit_reversed_operations rebuilds the working set, so that
     // need not be done here.
     if (!replica->commit_reversed_operations(std::move(undo_ops))) {
-      std::print("Could not undo: other operations have occurred.");
+      tjg::color::print("Could not undo: other operations have occurred.");
     }
   }
   return 0;
@@ -77,11 +77,11 @@ bool CmdUndo::confirm_revert(const std::vector<Operation>& undo_ops) {
     }
   }
   if (ops_count == 0) {
-    std::println("No operations to undo.");
+    tjg::color::println("No operations to undo.");
     return true;
   }
 
-  std::println("The following {} operations would be reverted:", ops_count);
+  tjg::color::println("The following {} operations would be reverted:", ops_count);
 
   Table view;
   if (Context::getContext().config.getBoolean("obfuscate")) view.obfuscate();
@@ -136,7 +136,7 @@ bool CmdUndo::confirm_revert(const std::vector<Operation>& undo_ops) {
   int row = view.addRow();
   view.set(row, 0, last_uuid);
   view.set(row, 1, mods.str());
-  std::println("{}", view.render());
+  tjg::color::println("{}", view.render());
 
   return !Context::getContext().config.getBoolean("confirmation") ||
          confirm(

@@ -35,8 +35,8 @@
 #include <util.h>
 
 #include <format>
+#include <tjg/color.hpp>
 #include <cstdio>
-#include <print>
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdDuplicate::CmdDuplicate() {
@@ -87,14 +87,14 @@ int CmdDuplicate::execute(std::string&) {
       dup.remove("recur");
       dup.remove("until");
       dup.remove("imask");
-      std::println("Note: task {} was a recurring task.  The duplicated task is not.",
+      tjg::color::println("Note: task {} was a recurring task.  The duplicated task is not.",
                    task.identifier());
     }
 
     // When duplicating a parent task, create a new parent task.
     else if (dup.getStatus() == Task::recurring) {
       dup.remove("mask");
-      std::println("Note: task {} was a parent recurring task.  The duplicated task is too.",
+      tjg::color::println("Note: task {} was a parent recurring task.  The duplicated task is too.",
                    task.identifier());
     }
 
@@ -112,15 +112,15 @@ int CmdDuplicate::execute(std::string&) {
 
       auto status = dup.getStatus();
       if (Context::getContext().verbose("new-id") && dup.is_open())
-        std::println("Created task {}.", dup.id);
+        tjg::color::println("Created task {}.", dup.id);
 
       else if (Context::getContext().verbose("new-uuid") && status != Task::recurring)
-        std::println("Created task {}.", dup.get("uuid"));
+        tjg::color::println("Created task {}.", dup.get("uuid"));
 
       if (Context::getContext().verbose("project"))
         projectChanges[task.get("project")] = onProjectChange(task);
     } else {
-      std::println("Task not duplicated.");
+      tjg::color::println("Task not duplicated.");
       rc = 1;
       if (_permission_quit) break;
     }

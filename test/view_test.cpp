@@ -37,7 +37,7 @@
 #include <test.h>
 #include <unistd.h>
 
-#include <print>
+#include <tjg/color.hpp>
 
 Context context;
 extern std::string configurationDefaults;
@@ -148,7 +148,7 @@ int TEST_NAME(int, char**) {
     view.intraColorEven(even_color);
 
     // Render the view.
-    std::print("{}", view.render(data, sequence));
+    tjg::color::print("{}", view.render(data, sequence));
     int expected_lines = 5;
     if (!isatty(fileno(stdout))) expected_lines = 6;
 

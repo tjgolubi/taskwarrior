@@ -38,8 +38,8 @@
 #include <util.h>
 
 #include <format>
+#include <tjg/color.hpp>
 #include <cstdio>
-#include <print>
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdDone::CmdDone() {
@@ -111,12 +111,12 @@ int CmdDone::execute(std::string&) {
         // Save unmodified task for potential nagging later
         modified.push_back(before);
       } else {
-        std::println("Task not completed.");
+        tjg::color::println("Task not completed.");
         rc = 1;
         if (_permission_quit) break;
       }
     } else {
-      std::println("Task {} '{}' is neither pending nor waiting.", task.identifier(true),
+      tjg::color::println("Task {} '{}' is neither pending nor waiting.", task.identifier(true),
                    task.get("description"));
       rc = 1;
     }

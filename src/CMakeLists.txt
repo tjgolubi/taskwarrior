@@ -28,7 +28,7 @@ add_library (task STATIC CLI2.cpp
                   rules.cpp
                   sort.cpp
                   util.cpp)
-target_link_libraries(task taskchampion-cpp)
+target_link_libraries(task taskchampion-cpp libshared)
 
 add_library (libshared STATIC libshared/src/Color.cpp
                        libshared/src/Configuration.cpp
@@ -46,8 +46,8 @@ add_library (libshared STATIC libshared/src/Color.cpp
                        libshared/src/unicode.cpp
                        libshared/src/utf8.cpp)
 
+# Shared rendering interfaces expose color styles to consumers.
 target_link_libraries (libshared PUBLIC tjg::tjg)
-target_link_libraries (task libshared)
 
 add_executable (task_executable main.cpp)
 add_executable (calc_executable calc.cpp)

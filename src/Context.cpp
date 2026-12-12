@@ -48,7 +48,7 @@
 #include <format>
 #include <iomanip>
 #include <cstdio>
-#include <print>
+#include <tjg/color.hpp>
 #include <regex>
 #include <sstream>
 
@@ -670,7 +670,7 @@ int Context::initialize(int argc, const char** argv) {
   }
 
   catch (const std::regex_error& e) {
-    std::println("regex_error caught: {}", e.what());
+    tjg::color::println("regex_error caught: {}", e.what());
   } catch (...) {
     error("Unknown error. Please report.");
     rc = 3;
@@ -683,36 +683,36 @@ int Context::initialize(int argc, const char** argv) {
     if (config.getBoolean("debug")) {
       for (auto& d : debugMessages)
         if (color())
-          std::println(stderr, "{}", colorizeDebug(d));
+          tjg::color::println(stderr, "{}", colorizeDebug(d));
         else
-          std::println(stderr, "{}", d);
+          tjg::color::println(stderr, "{}", d);
     }
 
     // Dump all headers, controlled by 'header' verbosity token.
     if (verbose("header")) {
       for (auto& h : headers)
         if (color())
-          std::println(stderr, "{}", colorizeHeader(h));
+          tjg::color::println(stderr, "{}", colorizeHeader(h));
         else
-          std::println(stderr, "{}", h);
+          tjg::color::println(stderr, "{}", h);
     }
 
     // Dump all footnotes, controlled by 'footnote' verbosity token.
     if (verbose("footnote")) {
       for (auto& f : footnotes)
         if (color())
-          std::println(stderr, "{}", colorizeFootnote(f));
+          tjg::color::println(stderr, "{}", colorizeFootnote(f));
         else
-          std::println(stderr, "{}", f);
+          tjg::color::println(stderr, "{}", f);
     }
 
     // Dump all errors, non-maskable.
     // Colorized as footnotes.
     for (auto& e : errors)
       if (color())
-        std::println(stderr, "{}", colorizeFootnote(e));
+        tjg::color::println(stderr, "{}", colorizeFootnote(e));
       else
-        std::println(stderr, "{}", e);
+        tjg::color::println(stderr, "{}", e);
   }
 
   time_init_us += timer_total.total_us();
@@ -776,40 +776,40 @@ int Context::run() {
   if (config.getBoolean("debug")) {
     for (auto& d : debugMessages)
       if (color())
-        std::println(stderr, "{}", colorizeDebug(d));
+        tjg::color::println(stderr, "{}", colorizeDebug(d));
       else
-        std::println(stderr, "{}", d);
+        tjg::color::println(stderr, "{}", d);
   }
 
   // Dump all headers, controlled by 'header' verbosity token.
   if (verbose("header")) {
     for (auto& h : headers)
       if (color())
-        std::println(stderr, "{}", colorizeHeader(h));
+        tjg::color::println(stderr, "{}", colorizeHeader(h));
       else
-        std::println(stderr, "{}", h);
+        tjg::color::println(stderr, "{}", h);
   }
 
   // Dump the report output.
-  std::print("{}", output);
+  tjg::color::print("{}", output);
   std::fflush(stdout);
 
   // Dump all footnotes, controlled by 'footnote' verbosity token.
   if (verbose("footnote")) {
     for (auto& f : footnotes)
       if (color())
-        std::println(stderr, "{}", colorizeFootnote(f));
+        tjg::color::println(stderr, "{}", colorizeFootnote(f));
       else
-        std::println(stderr, "{}", f);
+        tjg::color::println(stderr, "{}", f);
   }
 
   // Dump all errors, non-maskable.
   // Colorized as footnotes.
   for (auto& e : errors)
     if (color())
-      std::println(stderr, "{}", colorizeError(e));
+      tjg::color::println(stderr, "{}", colorizeError(e));
     else
-      std::println(stderr, "{}", e);
+      tjg::color::println(stderr, "{}", e);
 
   return rc;
 }
@@ -1253,7 +1253,7 @@ void Context::updateXtermTitle() {
       title += a->attribute("raw");
     }
 
-    std::print("]0;task {} {}", command, title);
+    tjg::color::print("]0;task {} {}", command, title);
   }
 }
 

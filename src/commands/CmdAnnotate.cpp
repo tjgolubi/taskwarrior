@@ -35,8 +35,8 @@
 #include <shared.h>
 
 #include <format>
+#include <tjg/color.hpp>
 #include <cstdio>
-#include <print>
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdAnnotate::CmdAnnotate() {
@@ -114,7 +114,7 @@ int CmdAnnotate::execute(std::string&) {
         }
       }
     } else {
-      std::println("Task not annotated.");
+      tjg::color::println("Task not annotated.");
       rc = 1;
       if (_permission_quit) break;
     }

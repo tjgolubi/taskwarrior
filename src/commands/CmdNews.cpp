@@ -38,10 +38,11 @@
 
 #include <cmath>
 #include <csignal>
-#include <format>
 #include <iostream>
 #include <cstdio>
 #include <print>
+#include <format>
+#include <tjg/color.hpp>
 
 /* Adding a new version:
  *
@@ -89,10 +90,10 @@ void wait_for_enter() {
   signal(SIGINT, signal_handler);
 
   std::string dummy;
-  std::print("\nPress enter to continue..");
+  tjg::color::print("\nPress enter to continue..");
   std::fflush(stdout);
   std::getline(std::cin, dummy);
-  std::print("\x1b[2K\x1b[A\x1b[2K");  // Erase current line, move up, and erase again
+  tjg::color::print("\x1b[2K\x1b[A\x1b[2K");  // Erase current line, move up, and erase again
 
   signal(SIGINT, SIG_DFL);
 }
@@ -129,33 +130,33 @@ void NewsItem::render() {
 
   // TODO: For some reason, bold cannot be blended in 256-color terminals
   // Apply this workaround of colorizing twice.
-  std::print("{}",
-             bold.colorize(header.colorize(std::format("{} ({})\n", _title, _version))));
+  tjg::color::print("{}",
+                    bold.colorize(header.colorize(std::format("{} ({})\n", _title, _version))));
   if (_background.size()) {
     if (_bg_title.empty()) _bg_title = "Background";
 
-    std::println("\n  {}", underline.colorize(_bg_title));
-    std::println("{}", _background);
+    tjg::color::println("\n  {}", underline.colorize(_bg_title));
+    tjg::color::println("{}", _background);
   }
 
   wait_for_enter();
 
-  std::print("  {}", underline.colorize(std::format("What changed in {}?\n", _version)));
+  tjg::color::print("  {}", underline.colorize(std::format("What changed in {}?\n", _version)));
   if (_punchline.size())
-    std::print("{}", footnote.colorize(std::format("{}\n", _punchline)));
+    tjg::color::print("{}", footnote.colorize(std::format("{}\n", _punchline)));
 
-  if (_update.size()) std::println("{}", _update);
+  if (_update.size()) tjg::color::println("{}", _update);
 
   wait_for_enter();
 
   if (_reasoning.size()) {
-    std::println("  {}{}",
+    tjg::color::println("  {}{}",
                  underline.colorize("What was the motivation behind this feature?\n"), _reasoning);
     wait_for_enter();
   }
 
   if (_actions.size()) {
-    std::println("  {}{}", underline.colorize("What do I have to do?\n"), _actions);
+    tjg::color::println("  {}{}", underline.colorize("What do I have to do?\n"), _actions);
     wait_for_enter();
   }
 }
@@ -610,21 +611,21 @@ int CmdNews::execute(std::string& output) {
 
   Color bold = Color("bold");
   if (items.empty()) {
-    std::print("{}", bold.colorize("You are up to date!\n"));
+    tjg::color::print("{}", bold.colorize("You are up to date!\n"));
   } else {
     // Print release notes
-    std::print("{}",
-               bold.colorize(std::format("\n"
-                                         "================================================\n"
-                                         "Taskwarrior {} through {} Release Highlights\n"
-                                         "================================================\n",
-                                         news_version, current_version)));
+    tjg::color::print("{}", bold.colorize(std::format(
+                               "\n"
+                               "================================================\n"
+                               "Taskwarrior {} through {} Release Highlights\n"
+                               "================================================\n",
+                               news_version, current_version)));
 
     for (unsigned short i = 0; i < items.size(); i++) {
-      std::print("\n({}/{}) ", i + 1, items.size());
+      tjg::color::print("\n({}/{}) ", i + 1, items.size());
       items[i].render();
     }
-    std::println("Thank you for catching up on the new features!");
+    tjg::color::println("Thank you for catching up on the new features!");
   }
   wait_for_enter();
 

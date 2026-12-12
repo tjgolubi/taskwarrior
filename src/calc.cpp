@@ -38,7 +38,7 @@
 #include <string.h>
 
 #include <cstdio>
-#include <print>
+#include <tjg/color.hpp>
 #include <string>
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -75,13 +75,13 @@ int main(int argc, char** argv) {
     std::string expression;
     for (int i = 1; i < argc; i++) {
       if (!strcmp(argv[i], "-h") || !strcmp(argv[i], "--help")) {
-        std::println("\nUsage: {} [options] '<expression>'\n\nOptions:\n  -h|--help         "
+        tjg::color::println("\nUsage: {} [options] '<expression>'\n\nOptions:\n  -h|--help         "
                      "Display this usage\n  -d|--debug        Debug mode\n  -i|--infix        "
                      "Infix expression (default)\n  -p|--postfix      Postfix expression\n",
                      argv[0]);
         exit(1);
       } else if (!strcmp(argv[i], "-v") || !strcmp(argv[i], "--version")) {
-        std::println("\ncalc {} built for {}\nCopyright (C) 2006 - 2021 T. Babej, P. Beckingham, "
+        tjg::color::println("\ncalc {} built for {}\nCopyright (C) 2006 - 2021 T. Babej, P. Beckingham, "
                      "F. Hernandez.\n\nTaskwarrior may be copied only under the terms of the MIT "
                      "license, which may be found in the Taskwarrior source kit.\n",
                      VERSION, osName());
@@ -104,21 +104,21 @@ int main(int argc, char** argv) {
       e.evaluatePostfixExpression(expression, result);
 
     // Show any debug output.
-    for (const auto& i : Context::getContext().debugMessages) std::println("{}", i);
+    for (const auto& i : Context::getContext().debugMessages) tjg::color::println("{}", i);
 
     // Show the result in string form.
-    std::println("{}", (std::string)result);
+    tjg::color::println("{}", (std::string)result);
   }
 
   catch (const std::string& error) {
     std::fflush(stdout);
-    std::println(stderr, "{}", error);
+    tjg::color::println(stderr, "{}", error);
     status = -1;
   }
 
   catch (...) {
     std::fflush(stdout);
-    std::println(stderr, "Unknown error occured.  Oops.");
+    tjg::color::println(stderr, "Unknown error occured.  Oops.");
     status = -2;
   }
 

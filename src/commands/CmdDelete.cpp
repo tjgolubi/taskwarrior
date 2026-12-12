@@ -37,8 +37,8 @@
 #include <shared.h>
 
 #include <format>
+#include <tjg/color.hpp>
 #include <cstdio>
-#include <print>
 
 #define STRING_CMD_DELETE_TASK_R "Deleting recurring task {} '{}'."
 #define STRING_CMD_DELETE_CONFIRM_R \
@@ -153,12 +153,12 @@ int CmdDelete::execute(std::string&) {
           }
         }
       } else {
-        std::println("Task not deleted.");
+        tjg::color::println("Task not deleted.");
         rc = 1;
         if (_permission_quit) break;
       }
     } else {
-      std::println("Task {} '{}' is not deletable.", task.identifier(true),
+      tjg::color::println("Task {} '{}' is not deletable.", task.identifier(true),
                    task.get("description"));
       rc = 1;
     }

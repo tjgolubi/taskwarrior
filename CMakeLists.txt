@@ -30,12 +30,12 @@ if (EXISTS ${CMAKE_SOURCE_DIR}/src/libshared/src AND EXISTS ${CMAKE_SOURCE_DIR}/
   message ("-- Found git submodules")
 else (EXISTS ${CMAKE_SOURCE_DIR}/src/libshared/src)
   message ("-- Cloning git submodules")
-  execute_process (COMMAND git submodule update --init
+  execute_process (COMMAND git submodule update --init --recursive
                    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 endif (EXISTS ${CMAKE_SOURCE_DIR}/src/libshared/src AND EXISTS ${CMAKE_SOURCE_DIR}/src/taskchampion-cpp/corrosion)
 
 if (NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/libshared/ext/color/CMakeLists.txt")
-  message (FATAL_ERROR "Initialize the color submodule with: git submodule update --init --recursive src/libshared")
+  message (FATAL_ERROR "Initialize the color submodule with: git submodule update --init --recursive")
 endif ()
 add_subdirectory (src/libshared/ext/color ext/color)
 

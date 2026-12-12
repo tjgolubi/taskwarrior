@@ -43,8 +43,8 @@
 
 #include <algorithm>
 #include <format>
+#include <tjg/color.hpp>
 #include <cstdio>
-#include <print>
 #include <sstream>
 #include <vector>
 
@@ -241,13 +241,13 @@ int CmdCustom::execute(std::string& output) {
   if (pending_data.exists()) {
     Color warning = Color(Context::getContext().config.get("color.warning"));
     std::fflush(stdout);
-    std::println(stderr, "{}",
+    tjg::color::println(stderr, "{}",
                  warning.colorize(std::format("Found existing '*.data' files in {}", location)));
-    std::println(stderr,
+    tjg::color::println(stderr,
                  "  Taskwarrior's storage format changed in 3.0, requiring a manual migration.");
-    std::println(stderr,
+    tjg::color::println(stderr,
                  "  See https://taskwarrior.org/docs/upgrade-3/. Run `task import-v2` to import");
-    std::println(stderr, "  the tasks into the Taskwarrior-3.x format");
+    tjg::color::println(stderr, "  the tasks into the Taskwarrior-3.x format");
   }
 
   feedback_backlog();

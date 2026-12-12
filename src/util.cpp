@@ -30,7 +30,6 @@
 #include <format.h>
 #include <shared.h>
 
-#include <format>
 // If <iostream> is included, put it after <stdio.h>, because it includes
 // <stdio.h>, and therefore would ignore the _WITH_GETLINE.
 #ifdef FREEBSD
@@ -53,6 +52,8 @@
 #include <iostream>
 #include <cstdio>
 #include <print>
+#include <format>
+#include <tjg/color.hpp>
 #include <string>
 #include <vector>
 
@@ -89,8 +90,8 @@ int confirm4(const std::string& question) {
   signal(SIGINT, signal_handler);
 
   do {
-    std::print("{} ({}/{}/{}/{}) ", question, options[1], options[2], options[4],
-               options[5]);
+    tjg::color::print("{} ({}/{}/{}/{}) ", question, options[1], options[2], options[4],
+                      options[5]);
     std::fflush(stdout);
 
     std::string answer{""};

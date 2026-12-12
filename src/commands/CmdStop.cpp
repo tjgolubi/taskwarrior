@@ -36,8 +36,8 @@
 #include <recur.h>
 
 #include <format>
+#include <tjg/color.hpp>
 #include <cstdio>
-#include <print>
 
 ////////////////////////////////////////////////////////////////////////////////
 CmdStop::CmdStop() {
@@ -98,12 +98,12 @@ int CmdStop::execute(std::string&) {
         if (Context::getContext().verbose("project"))
           projectChanges[task.get("project")] = onProjectChange(task, false);
       } else {
-        std::println("Task not stopped.");
+        tjg::color::println("Task not stopped.");
         rc = 1;
         if (_permission_quit) break;
       }
     } else {
-      std::println("Task {} '{}' not started.", task.identifier(true),
+      tjg::color::println("Task {} '{}' not started.", task.identifier(true),
                    task.get("description"));
       rc = 1;
     }

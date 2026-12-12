@@ -33,10 +33,10 @@
 #include <shared.h>
 #include <util.h>
 
-#include <format>
 #include <iostream>
 #include <cstdio>
-#include <print>
+#include <format>
+#include <tjg/color.hpp>
 #include <string>
 #include <unordered_map>
 
@@ -64,7 +64,7 @@ int CmdImport::execute(std::string&) {
   // Get filenames from command line arguments.
   auto words = Context::getContext().cli2.getWords();
   if (!words.size() || (words.size() == 1 && words[0] == "-")) {
-    std::println("Importing '{}'", "STDIN");
+    tjg::color::println("Importing '{}'", "STDIN");
     std::fflush(stdout);
 
     std::string json;
@@ -78,7 +78,7 @@ int CmdImport::execute(std::string&) {
       File incoming(word);
       if (!incoming.exists()) throw std::format("File '{}' not found.", word);
 
-      std::println("Importing '{}'", word);
+      tjg::color::println("Importing '{}'", word);
 
       // Load the file.
       std::string json;
@@ -217,16 +217,16 @@ void CmdImport::importSingleTask(json::object* obj) {
       CmdModify modHelper;
       modHelper.checkConsistency(before, task);
       modHelper.modifyAndUpdate(before, task);
-      std::print(" mod  ");
+      tjg::color::print(" mod  ");
     } else {
-      std::print(" skip ");
+      tjg::color::print(" skip ");
     }
   } else {
     Context::getContext().tdb2.add(task);
-    std::print(" add  ");
+    tjg::color::print(" add  ");
   }
 
-  std::println("{} {}", task.get("uuid"), task.get("description"));
+  tjg::color::println("{} {}", task.get("uuid"), task.get("description"));
 }
 
 ////////////////////////////////////////////////////////////////////////////////

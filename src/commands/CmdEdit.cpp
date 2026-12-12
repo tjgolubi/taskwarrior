@@ -45,8 +45,8 @@
 #include <cstdlib>
 #include <cstring>
 #include <format>
+#include <tjg/color.hpp>
 #include <cstdio>
-#include <print>
 #include <sstream>
 
 #define STRING_EDIT_START_MOD "Start date modified."
@@ -678,14 +678,14 @@ ARE_THESE_REALLY_HARMFUL:
   bool changes = false;  // No changes made.
 
   // Launch the editor.
-  std::println("Launching '{}' now...", editor);
+  tjg::color::println("Launching '{}' now...", editor);
   int exitcode = system(editor.c_str());
   auto captured_errno = errno;
   if (0 == exitcode)
-    std::println("Editing complete.");
+    tjg::color::println("Editing complete.");
   else {
-    std::println("Editing failed with exit code {}.", exitcode);
-    if (-1 == exitcode) std::println("{}", std::strerror(captured_errno));
+    tjg::color::println("Editing failed with exit code {}.", exitcode);
+    if (-1 == exitcode) tjg::color::println("{}", std::strerror(captured_errno));
     File::remove(file.str());
     return CmdEdit::editResult::error;
   }
@@ -697,7 +697,7 @@ ARE_THESE_REALLY_HARMFUL:
   // Update task based on what can be parsed back out of the file, but only
   // if changes were made.
   if (before_orig != after) {
-    std::println("Edits were detected.");
+    tjg::color::println("Edits were detected.");
     std::string problem = "";
     auto oops = false;
 
@@ -713,7 +713,7 @@ ARE_THESE_REALLY_HARMFUL:
 
     if (oops) {
       std::fflush(stdout);
-      std::println(stderr, "Error: {}", problem);
+      tjg::color::println(stderr, "Error: {}", problem);
 
       File::remove(file.str());
 
@@ -727,7 +727,7 @@ ARE_THESE_REALLY_HARMFUL:
     } else
       changes = true;
   } else {
-    std::println("No edits were detected.");
+    tjg::color::println("No edits were detected.");
     changes = false;
   }
 

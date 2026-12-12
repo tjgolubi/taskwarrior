@@ -38,7 +38,7 @@
 
 #include <format>
 #include <cstdio>
-#include <print>
+#include <tjg/color.hpp>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -70,7 +70,7 @@ std::string renderAttribute(const std::string& name, const std::string& value,
 // Implements:
 //    <string>
 void feedback_affected(const std::string& effect) {
-  if (Context::getContext().verbose("affected")) std::println("{}", effect);
+  if (Context::getContext().verbose("affected")) tjg::color::println("{}", effect);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -79,7 +79,7 @@ void feedback_affected(const std::string& effect) {
 //
 // The 'effect' string should contain a replacement field for the quantity.
 void feedback_affected(std::format_string<int&> effect, int quantity) {
-  if (Context::getContext().verbose("affected")) std::println(effect, quantity);
+  if (Context::getContext().verbose("affected")) tjg::color::println(effect, quantity);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -96,7 +96,7 @@ void feedback_affected(std::format_string<int&> singular, std::format_string<int
 void feedback_affected(std::format_string<const std::string, const std::string> effect,
                        const Task& task) {
   if (Context::getContext().verbose("affected")) {
-    std::println(effect, task.identifier(true), task.get("description"));
+    tjg::color::println(effect, task.identifier(true), task.get("description"));
   }
 }
 
@@ -136,7 +136,7 @@ void feedback_special_tags(const std::string& tag) {
           "report.";
 
     if (msg.length()) {
-      std::println("{}", msg);
+      tjg::color::println("{}", msg);
     }
   }
 }
@@ -158,10 +158,10 @@ void feedback_unblocked(const Task& task) {
       auto blocking = i.getDependencyTasks();
       if (blocking.size() == 0) {
         if (i.id)
-          std::println("Unblocked {} '{}'.", i.id, i.get("description"));
+          tjg::color::println("Unblocked {} '{}'.", i.id, i.get("description"));
         else {
           std::string uuid = i.get("uuid");
-          std::println("Unblocked {} '{}'.", i.get("uuid"), i.get("description"));
+          tjg::color::println("Unblocked {} '{}'.", i.get("uuid"), i.get("description"));
         }
       }
     }
