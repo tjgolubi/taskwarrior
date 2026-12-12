@@ -36,14 +36,12 @@ add_library (libshared STATIC libshared/src/Color.cpp
                        libshared/src/Duration.cpp
                        libshared/src/FS.cpp
                        libshared/src/JSON.cpp
-                       libshared/src/Msg.cpp
                        libshared/src/Pig.cpp
                        libshared/src/RX.cpp
                        libshared/src/Table.cpp
                        libshared/src/Timer.cpp
                        libshared/src/clipped.cpp
                        libshared/src/format.cpp
-                       libshared/src/ip.cpp
                        libshared/src/shared.cpp
                        libshared/src/unicode.cpp
                        libshared/src/utf8.cpp)

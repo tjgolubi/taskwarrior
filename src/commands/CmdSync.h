@@ -28,7 +28,6 @@
 #define INCLUDED_CMDSYNC
 
 #include <Command.h>
-#include <Msg.h>
 
 #include <string>
 
