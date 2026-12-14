@@ -2,9 +2,43 @@
 
 [Document map](README.md) · [Workflow](Workflow.md) · [Integration design](CppDesign.md)
 
-Updated December 12, 2026.
+Updated December 14, 2026.
 
-## Environment
+## December 14 Cloud validation
+
+Both [published branch pairs](README.md) passed all 33 TaskWarrior C++
+tests and 148 script tests. Standalone libshared coverage differed.
+
+| Branch | Suites | Passed assertions | Failed | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| `ref/Fmt2Std` | 18 including 20 Python JSON cases | 11,137 | 0 | 1 |
+| `ref/AddColor` | 17 | 11,058 | 0 | 1 |
+
+Both branches declare 6,661 tests in `datetime.t` and 92 in `utf8.t`.
+The corrected plans were checked separately on `ref/AddColor`.
+
+The first `ref/Fmt2Std` run hit a read-only home directory in `fs.t` and
+16 date failures during 12:34 UTC. The test computes the day rollover
+using 12:34:56 even for inputs with minute precision. The full suite passed
+unchanged after that interval with a writable test home. To repeat the run
+from the Cloud build directory with the JSON fixtures already staged, use
+
+```bash
+cd /workspace/scratch/libshared-build/test
+mkdir -p ../test-home ../test-tmp
+HOME="$PWD/../test-home" TMPDIR="$PWD/../test-tmp" PYTHONDONTWRITEBYTECODE=1 ./run_all --verbose
+```
+
+Cloud logs under `/workspace/scratch/` include `fmt-lib-tests.log` (initial),
+`fmt-lib-retry.log`, `fmt-cpp.log`, and `fmt-scripts.log`.
+
+For the isolated C++17 PRs, TaskWarrior's `test/variant_add_test.cpp`
+passed a syntax check after the date and duration expectations became
+integer literals. All 16 assertions in libshared's `test/list.t.cpp` passed
+with integer expectations for the left-only and right-only elements.
+See [README.md](README.md) for the separate upstream CI results.
+
+## December 12 MSYS2 environment
 
 Validation used MSYS2 GCC 16.2.0 and CMake 4.5 with the Unix Makefiles
 generator and Release builds. Both TaskWarrior configurations use
@@ -12,7 +46,7 @@ generator and Release builds. Both TaskWarrior configurations use
 was removed from `test_runner` so libstdc++'s `<print>` can see unlocked stdio
 declarations. Use the recorded {color} and Corrosion pins in [README.md](README.md).
 
-The build configuration now matches across the branches in both repositories.
+At this baseline the build configuration matched across the branches in both repositories.
 This includes TaskWarrior's Docker recipes and `INSTALL`, libshared's required
 C++23 setting, and the CPack source exclusions for `/build/`, `/target/`, and
 `/test/`. A local `ref/AddColor` source archive was checked for the ring build

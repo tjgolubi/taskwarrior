@@ -2,7 +2,7 @@
 
 [Document map](README.md) · [Workflow](Workflow.md) · [Build and test](BuildAndTest.md)
 
-Updated December 12, 2026.
+Updated December 14, 2026.
 
 ## Shared baseline
 
@@ -40,7 +40,6 @@ detection in `cppCompliance()`.
 | --- | --- | --- |
 | Color representation | Libshared `Color` wrapper and adapters | Libshared `Color` aliases `tjg::color::text_style` |
 | Command result | `std::string&` carries pre-rendered ANSI escapes | `Command::styled_text`, passed as `not_null<styled_text*>`, renders at the destination |
-| `Pig::dump()` | Builds ANSI escapes directly and escapes newlines | Styles matched and unmatched fragments and uses `tjg::backslash_escape` for control characters |
 | `Configuration::set` | Uses `std::to_string` for integers and clipped formatting for floating-point values | Uses plain `std::format` for numeric values |
 
 In `ref/Fmt2Std`, `Context` selects a public `sgr_writer<char>` with a
@@ -51,10 +50,29 @@ selection preserves SGR for redirected output when requested. The old internal
 and diagnostics tests exercised the updated path.
 
 Other diffs remain in the color parser, table and wrapping output, contributor
-docs, test harnesses, and diagnostic printing. Compare rendered output when
-combining these changes. For example, the blue legend sample differs in its
-SGR encoding (`38;5;4` and `34`). The published tips differ in 142 TaskWarrior
-paths, including the libshared gitlink, and 17 libshared paths.
+docs, and diagnostic printing. Compare rendered output when combining these
+changes. For example, the blue legend sample differs in its SGR encoding
+(`38;5;4` and `34`).
+
+## Shared C++ tests and diagnostics on both branches
+
+`Pig::dump()` returns `tjg::color::styled_text`. It escapes the matched and
+unmatched fragments with `tjg::backslash_escape`, styles them separately,
+and appends the cursor position and input length. C++ literals use `\x1b`
+for ESC in terminal sequences and `\x07` for BEL in the window title.
+
+TaskWarrior's `test_runner` compiles `src/libshared/test/test.cpp` and
+includes the matching `test.h`. Maintain the harness in libshared. Keep
+`notok()` for existing callers. The comparison overloads share lazy diagnostic
+construction. `ok()` invokes `on_fail` for a failed condition or a TODO case.
+
+Style the description after the TAP separator. Keep the result keyword,
+number and trailing `# SKIP` or `# TODO` directive free of styling.
+Test authors supply single-line descriptions and TAP-safe callback output.
+The lexer tests escape generated token descriptions with
+`tjg::backslash_escape`. The harness uses default `tjg::trim` in `diag()`.
+Pig tests use `pig.dump().text_view().contains(str)` to search the visible
+text independently of its styling. The dump itself retains the styles.
 
 ## Deferred work
 

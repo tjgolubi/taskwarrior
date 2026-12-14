@@ -1,13 +1,40 @@
 # TaskWarrior / {color} coordination
 
-Updated December 12, 2026.
+Updated December 14, 2026.
 
 Read this file, [Workflow.md](Workflow.md), [CppDesign.md](CppDesign.md), and
 [BuildAndTest.md](BuildAndTest.md) before acting. Terry's latest instructions
 and the checked-out source take precedence. Make changes only on an explicit
 imperative instruction. Statements of intent are discussion.
 
-## Two working configurations
+## December 14 handoff
+
+Both Cloud checkouts are on `ref/Fmt2Std`. Each pushed TaskWarrior commit
+below pins the corresponding libshared commit.
+
+| Branch | TaskWarrior | libshared |
+| --- | --- | --- |
+| `ref/Fmt2Std` | `e0f3ddf1b` | `e8cbabf` |
+| `ref/AddColor` | `70b81c241` | `1d72e3e` |
+
+Both branches share the [C++ test harness and styled Pig dumps](CppDesign.md).
+The {color} and Corrosion pins match the December 12 baseline.
+See [BuildAndTest.md](BuildAndTest.md) for Cloud results.
+
+## Upstream numeric test fixes
+
+The separate `pr/NumStringTest` branches
+isolate two numeric expectation fixes apiece from the broader refactor.
+
+| Upstream PR | Base | Signed-off head | Checks on December 14 |
+| --- | --- | --- | --- |
+| [TaskWarrior #4259](https://github.com/GothenburgBitFactory/taskwarrior/pull/4259) | `develop` | `d00ad8e1c` | 14 passed, 3 skipped |
+| [libshared #146](https://github.com/GothenburgBitFactory/libshared/pull/146) | `master` | `ac6daa8` | 12 passed, including DCO |
+
+Both PRs were open and mergeable with no comments or reviews at the check.
+Keep `try/AddColor` for reference only. The two development lines remain separate.
+
+## December 12 MSYS2 baseline
 
 Both configurations built and passed the full TaskWarrior suite on MSYS2.
 They are parallel lines of development. Terry intends to bring them together
@@ -40,7 +67,7 @@ remaining differences and [BuildAndTest.md](BuildAndTest.md) for the test logs.
 - `^/src/libshared/ext/color` is the pinned {color} submodule. The sibling
   `~/prj/color` is a separate development checkout.
 - `pr/*` branches back submitted upstream pull requests. `try/AddColor`
-  contains work in progress and `ref/Cpp23` is an older development branch.
+  contains historical work in progress and `ref/Cpp23` is an older development branch.
 
 The October `color-dev` integration used nested FmtColor and C++17. Its
 design and CI evidence are recorded in the previous coordination revision

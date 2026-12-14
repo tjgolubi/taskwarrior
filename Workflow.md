@@ -2,7 +2,7 @@
 
 [Document map](README.md) · [Integration design](CppDesign.md) · [Build and test](BuildAndTest.md)
 
-Updated December 12, 2026.
+Updated December 14, 2026.
 
 ## Authorization
 
@@ -32,6 +32,18 @@ The temporary common-build worktrees for TaskWarrior and libshared have been
 removed. The main checkout and its libshared submodule were both on
 `ref/Fmt2Std` at the December 12 check. The `coord` and `bugs` worktrees are
 still registered.
+
+The Cloud checkout at `/workspace/taskwarrior` has no registered coordination
+worktree. Check `git worktree list` in the relevant repository before assuming
+the MSYS2 layout applies. Do not create a worktree or stash without instruction.
+
+Use `git commit -s` for DCO sign-off **only on `pr/*` branches**.
+Use ordinary commits on all other branches, including `ref/*` and `doc/Coord`.
+Keep `try/AddColor` for reference only.
+
+The two `pr/NumStringTest` branches are independent. The TaskWarrior PR
+retains its original libshared pin. Keep the libshared list test fix in its
+own PR.
 
 TaskWarrior and libshared have separate commits. Check both branch names and
 the recorded gitlinks before building, switching, or updating submodules. A
