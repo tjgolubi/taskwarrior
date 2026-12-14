@@ -59,7 +59,7 @@ void ColumnTypeDuration::modify(Task& task, const std::string& value) {
   }
 
   // The duration is first parsed, then stored inside the variant as a `time_t`
-  std::string label = "  [1;37;43mMODIFICATION[0m ";
+  std::string label = "  \x1b[1;37;43mMODIFICATION\x1b[0m ";
   if (evaluatedValue.type() == Variant::type_duration) {
     Context::getContext().debug(label + _name + " <-- " + (std::string)evaluatedValue + " <-- '" +
                                 value + '\'');

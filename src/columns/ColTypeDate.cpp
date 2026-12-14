@@ -177,7 +177,7 @@ void ColumnTypeDate::modify(Task& task, const std::string& value) {
 
   // If v is duration, we need to convert it to date (and implicitly add now),
   // else store as date.
-  std::string label = "  [1;37;43mMODIFICATION[0m ";
+  std::string label = "  \x1b[1;37;43mMODIFICATION\x1b[0m ";
   if (evaluatedValue.type() == Variant::type_duration) {
     Context::getContext().debug(label + _name + " <-- '" +
                                 std::to_string(evaluatedValue.get_duration()) + "' <-- '" +

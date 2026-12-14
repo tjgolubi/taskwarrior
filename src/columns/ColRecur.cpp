@@ -103,7 +103,7 @@ void ColumnRecur::modify(Task& task, const std::string& value) {
 
   if (evaluatedValue.type() == Variant::type_duration) {
     // Store the raw value, for 'recur'.
-    std::string label = "  [1;37;43mMODIFICATION[0m ";
+    std::string label = "  \x1b[1;37;43mMODIFICATION\x1b[0m ";
     Context::getContext().debug(label + _name + " <-- '" + value + '\'');
     task.set(_name, value);
   } else

@@ -1253,7 +1253,7 @@ void Context::updateXtermTitle() {
       title += a->attribute("raw");
     }
 
-    tjg::color::print("]0;task {} {}", command, title);
+    tjg::color::print("\x1b]0;task {} {}\x07", command, title);
   }
 }
 

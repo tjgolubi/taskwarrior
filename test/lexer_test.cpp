@@ -33,6 +33,7 @@
 #include <string.h>
 #include <test.h>
 
+#include <tjg/backslash.hpp>
 #include <tjg/color.hpp>
 #include <vector>
 
@@ -905,7 +906,8 @@ int TEST_NAME(int, char**) {
       if (result.token[0]) {
         // Isolated: "<token>"
         t.ok(isolated.token(token, type), "Isolated Lexer::token(...) --> true");
-        t.is(token, result.token, "  token --> " + token, result.expfail_token);
+        t.is(token, result.token, "  token --> " + tjg::backslash_escape(token),
+             result.expfail_token);
         t.is((int)type, (int)result.type, "  type --> Lexer::Type::" + Lexer::typeToString(type),
              result.expfail_type);
       }
@@ -918,7 +920,8 @@ int TEST_NAME(int, char**) {
       if (result.token[0]) {
         // Embedded: "<token>"
         t.ok(embedded.token(token, type), "Embedded Lexer::token(...) --> true");
-        t.is(token, result.token, "  token --> " + token, result.expfail_token);
+        t.is(token, result.token, "  token --> " + tjg::backslash_escape(token),
+             result.expfail_token);
         t.is((int)type, (int)result.type, "  type --> Lexer::Type::" + Lexer::typeToString(type),
              result.expfail_type);
       }

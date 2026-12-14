@@ -609,7 +609,7 @@ std::string DOM::Node::dumpNode(const DOM::Node* node, int depth) const {
   // Indent.
   out << std::string(depth * 2, ' ');
 
-  out << "\033[31m" << node->_name << "\033[0m";
+  out << "\x1b[31m" << node->_name << "\x1b[0m";
 
   if (node->_provider) out << " 0x" << std::hex << (long long)(void*)node->_provider;
 

@@ -111,7 +111,7 @@ void ColumnTags::render(std::vector<std::string>& lines, Task& task, int width, 
 
 ////////////////////////////////////////////////////////////////////////////////
 void ColumnTags::modify(Task& task, const std::string& value) {
-  std::string label = "  [1;37;43mMODIFICATION[0m ";
+  std::string label = "  \x1b[1;37;43mMODIFICATION\x1b[0m ";
   std::string commasep;
   std::vector<std::string> tags;
 

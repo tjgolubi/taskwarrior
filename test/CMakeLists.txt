@@ -50,9 +50,10 @@ set(test_SRCS
 
 # Build `test_runner` containing all CPP tests, linked once.
 create_test_sourcelist (cpp_test_SRCS cpp_tests.cpp ${test_SRCS})
+include_directories (${CMAKE_CURRENT_SOURCE_DIR}/../src/libshared/test)
 add_executable(test_runner
-  test.h
-  test.cpp
+  ../src/libshared/test/test.h
+  ../src/libshared/test/test.cpp
   tempdir.h
   tempdir.cpp
 
