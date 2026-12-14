@@ -613,7 +613,7 @@ std::string DOM::Node::dumpNode(const DOM::Node* node, int depth) const {
   // Indent.
   clr::print(out, "{}", std::string(depth * 2, ' '));
 
-  clr::print(out, "\033[31m{}\033[0m", node->_name);
+  clr::print(out, "\x1b[31m{}\x1b[0m", node->_name);
 
   if (node->_provider) clr::print(out, " {:#x}", reinterpret_cast<std::uintptr_t>(node->_provider));
 

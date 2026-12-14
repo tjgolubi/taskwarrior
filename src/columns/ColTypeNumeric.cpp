@@ -58,7 +58,7 @@ void ColumnTypeNumeric::modify(Task& task, const std::string& value) {
     evaluatedValue = Variant(value);
   }
 
-  std::string label = "  [1;37;43mMODIFICATION[0m ";
+  std::string label = "  \x1b[1;37;43mMODIFICATION\x1b[0m ";
   Context::getContext().debug(label + _name + " <-- '" + evaluatedValue.get_string() + "' <-- '" +
                               value + '\'');
 

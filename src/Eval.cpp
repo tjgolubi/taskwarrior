@@ -132,13 +132,13 @@ void Eval::evaluateInfixExpression(const std::string& e, Variant& v) const {
   while (l.token(token, type)) tokens.emplace_back(token, type);
 
   // Parse for syntax checking and operator replacement.
-  if (_debug) Context::getContext().debug("[1;37;42mFILTER[0m Infix        " + dump(tokens));
+  if (_debug) Context::getContext().debug("\x1b[1;37;42mFILTER\x1b[0m Infix        " + dump(tokens));
   infixParse(tokens);
-  if (_debug) Context::getContext().debug("[1;37;42mFILTER[0m Infix parsed " + dump(tokens));
+  if (_debug) Context::getContext().debug("\x1b[1;37;42mFILTER\x1b[0m Infix parsed " + dump(tokens));
 
   // Convert infix --> postfix.
   infixToPostfix(tokens);
-  if (_debug) Context::getContext().debug("[1;37;42mFILTER[0m Postfix      " + dump(tokens));
+  if (_debug) Context::getContext().debug("\x1b[1;37;42mFILTER\x1b[0m Postfix      " + dump(tokens));
 
   // Call the postfix evaluator.
   evaluatePostfixStack(tokens, v);
@@ -153,7 +153,7 @@ void Eval::evaluatePostfixExpression(const std::string& e, Variant& v) const {
   Lexer::Type type;
   while (l.token(token, type)) tokens.emplace_back(token, type);
 
-  if (_debug) Context::getContext().debug("[1;37;42mFILTER[0m Postfix      " + dump(tokens));
+  if (_debug) Context::getContext().debug("\x1b[1;37;42mFILTER\x1b[0m Postfix      " + dump(tokens));
 
   // Call the postfix evaluator.
   evaluatePostfixStack(tokens, v);
@@ -164,13 +164,13 @@ void Eval::compileExpression(const std::vector<std::pair<std::string, Lexer::Typ
   _compiled = precompiled;
 
   // Parse for syntax checking and operator replacement.
-  if (_debug) Context::getContext().debug("[1;37;42mFILTER[0m Infix        " + dump(_compiled));
+  if (_debug) Context::getContext().debug("\x1b[1;37;42mFILTER\x1b[0m Infix        " + dump(_compiled));
   infixParse(_compiled);
-  if (_debug) Context::getContext().debug("[1;37;42mFILTER[0m Infix parsed " + dump(_compiled));
+  if (_debug) Context::getContext().debug("\x1b[1;37;42mFILTER\x1b[0m Infix parsed " + dump(_compiled));
 
   // Convert infix --> postfix.
   infixToPostfix(_compiled);
-  if (_debug) Context::getContext().debug("[1;37;42mFILTER[0m Postfix      " + dump(_compiled));
+  if (_debug) Context::getContext().debug("\x1b[1;37;42mFILTER\x1b[0m Postfix      " + dump(_compiled));
 }
 
 ////////////////////////////////////////////////////////////////////////////////

@@ -2010,7 +2010,7 @@ float Task::urgency_blocking() const {
 //
 // It came from the Command base object, but doesn't really belong there either.
 void Task::modify(modType type, bool text_required /* = false */) {
-  std::string label = "  [1;37;43mMODIFICATION[0m ";
+  std::string label = "  \x1b[1;37;43mMODIFICATION\x1b[0m ";
 
   // while reading the parse tree, consider DOM references in the context of
   // this task

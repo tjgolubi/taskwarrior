@@ -1244,7 +1244,7 @@ void Context::updateXtermTitle() {
       title += a->attribute("raw");
     }
 
-    clr::print("]0;task {} {}", command, title);
+    clr::print("\x1b]0;task {} {}\x07", command, title);
   }
 }
 

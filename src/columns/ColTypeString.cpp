@@ -48,7 +48,7 @@ bool ColumnTypeString::validate(const std::string& input) const {
 
 ////////////////////////////////////////////////////////////////////////////////
 void ColumnTypeString::modify(Task& task, const std::string& value) {
-  std::string label = "  [1;37;43mMODIFICATION[0m ";
+  std::string label = "  \x1b[1;37;43mMODIFICATION\x1b[0m ";
 
   // Only if it's a DOM ref, eval it first.
   Lexer lexer(value);

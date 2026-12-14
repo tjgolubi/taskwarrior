@@ -95,7 +95,7 @@ int CmdLogo::execute(not_null<styled_text*> output) {
       else {
         value += 167;
         char block[24];
-        snprintf(block, 24, "\033[48;5;%dm  \033[0m", value);
+        snprintf(block, 24, "\x1b[48;5;%dm  \x1b[0m", value);
         *output += block;
       }
     }
@@ -107,7 +107,7 @@ int CmdLogo::execute(not_null<styled_text*> output) {
       else {
         value += 167;
         char block[24];
-        snprintf(block, 24, "\033[48;5;%dm  \033[0m", value);
+        snprintf(block, 24, "\x1b[48;5;%dm  \x1b[0m", value);
         *output += block;
       }
     }

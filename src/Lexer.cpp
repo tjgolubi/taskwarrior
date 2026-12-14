@@ -1129,43 +1129,43 @@ bool Lexer::isOneOf(const std::map<std::string, std::string>& options, bool allo
 // Static
 std::string Lexer::typeToString(Lexer::Type type) {
   if (type == Lexer::Type::string)
-    return std::string("\033[38;5;7m\033[48;5;3m") + "string" + "\033[0m";
+    return std::string("\x1b[38;5;7m\x1b[48;5;3m") + "string" + "\x1b[0m";
   else if (type == Lexer::Type::uuid)
-    return std::string("\033[38;5;7m\033[48;5;10m") + "uuid" + "\033[0m";
+    return std::string("\x1b[38;5;7m\x1b[48;5;10m") + "uuid" + "\x1b[0m";
   else if (type == Lexer::Type::hex)
-    return std::string("\033[38;5;7m\033[48;5;14m") + "hex" + "\033[0m";
+    return std::string("\x1b[38;5;7m\x1b[48;5;14m") + "hex" + "\x1b[0m";
   else if (type == Lexer::Type::number)
-    return std::string("\033[38;5;7m\033[48;5;6m") + "number" + "\033[0m";
+    return std::string("\x1b[38;5;7m\x1b[48;5;6m") + "number" + "\x1b[0m";
   else if (type == Lexer::Type::separator)
-    return std::string("\033[38;5;7m\033[48;5;4m") + "separator" + "\033[0m";
+    return std::string("\x1b[38;5;7m\x1b[48;5;4m") + "separator" + "\x1b[0m";
   else if (type == Lexer::Type::url)
-    return std::string("\033[38;5;7m\033[48;5;4m") + "url" + "\033[0m";
+    return std::string("\x1b[38;5;7m\x1b[48;5;4m") + "url" + "\x1b[0m";
   else if (type == Lexer::Type::pair)
-    return std::string("\033[38;5;7m\033[48;5;1m") + "pair" + "\033[0m";
+    return std::string("\x1b[38;5;7m\x1b[48;5;1m") + "pair" + "\x1b[0m";
   else if (type == Lexer::Type::set)
-    return std::string("\033[38;5;15m\033[48;5;208m") + "set" + "\033[0m";
+    return std::string("\x1b[38;5;15m\x1b[48;5;208m") + "set" + "\x1b[0m";
   else if (type == Lexer::Type::tag)
-    return std::string("\033[37;45m") + "tag" + "\033[0m";
+    return std::string("\x1b[37;45m") + "tag" + "\x1b[0m";
   else if (type == Lexer::Type::path)
-    return std::string("\033[37;102m") + "path" + "\033[0m";
+    return std::string("\x1b[37;102m") + "path" + "\x1b[0m";
   else if (type == Lexer::Type::substitution)
-    return std::string("\033[37;102m") + "substitution" + "\033[0m";
+    return std::string("\x1b[37;102m") + "substitution" + "\x1b[0m";
   else if (type == Lexer::Type::pattern)
-    return std::string("\033[37;42m") + "pattern" + "\033[0m";
+    return std::string("\x1b[37;42m") + "pattern" + "\x1b[0m";
   else if (type == Lexer::Type::op)
-    return std::string("\033[38;5;7m\033[48;5;203m") + "op" + "\033[0m";
+    return std::string("\x1b[38;5;7m\x1b[48;5;203m") + "op" + "\x1b[0m";
   else if (type == Lexer::Type::dom)
-    return std::string("\033[38;5;15m\033[48;5;244m") + "dom" + "\033[0m";
+    return std::string("\x1b[38;5;15m\x1b[48;5;244m") + "dom" + "\x1b[0m";
   else if (type == Lexer::Type::identifier)
-    return std::string("\033[38;5;15m\033[48;5;244m") + "identifier" + "\033[0m";
+    return std::string("\x1b[38;5;15m\x1b[48;5;244m") + "identifier" + "\x1b[0m";
   else if (type == Lexer::Type::word)
-    return std::string("\033[38;5;15m\033[48;5;236m") + "word" + "\033[0m";
+    return std::string("\x1b[38;5;15m\x1b[48;5;236m") + "word" + "\x1b[0m";
   else if (type == Lexer::Type::date)
-    return std::string("\033[38;5;15m\033[48;5;34m") + "date" + "\033[0m";
+    return std::string("\x1b[38;5;15m\x1b[48;5;34m") + "date" + "\x1b[0m";
   else if (type == Lexer::Type::duration)
-    return std::string("\033[38;5;15m\033[48;5;34m") + "duration" + "\033[0m";
+    return std::string("\x1b[38;5;15m\x1b[48;5;34m") + "duration" + "\x1b[0m";
   else
-    return std::string("\033[37;41m") + "unknown" + "\033[0m";
+    return std::string("\x1b[37;41m") + "unknown" + "\x1b[0m";
 }
 
 ////////////////////////////////////////////////////////////////////////////////

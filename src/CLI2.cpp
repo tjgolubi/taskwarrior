@@ -169,29 +169,29 @@ const std::string A2::dump() const {
 
   // Dump attributes.
   std::string atts;
-  for (const auto& a : _attributes) atts += a.first + "='\033[33m" + a.second + "\033[0m' ";
+  for (const auto& a : _attributes) atts += a.first + "='\x1b[33m" + a.second + "\x1b[0m' ";
 
   // Dump tags.
   std::string tags;
   for (const auto& tag : _tags) {
     if (tag == "BINARY")
-      tags += "\033[1;37;44m" + tag + "\033[0m ";
+      tags += "\x1b[1;37;44m" + tag + "\x1b[0m ";
     else if (tag == "CMD")
-      tags += "\033[1;37;46m" + tag + "\033[0m ";
+      tags += "\x1b[1;37;46m" + tag + "\x1b[0m ";
     else if (tag == "FILTER")
-      tags += "\033[1;37;42m" + tag + "\033[0m ";
+      tags += "\x1b[1;37;42m" + tag + "\x1b[0m ";
     else if (tag == "MODIFICATION")
-      tags += "\033[1;37;43m" + tag + "\033[0m ";
+      tags += "\x1b[1;37;43m" + tag + "\x1b[0m ";
     else if (tag == "MISCELLANEOUS")
-      tags += "\033[1;37;45m" + tag + "\033[0m ";
+      tags += "\x1b[1;37;45m" + tag + "\x1b[0m ";
     else if (tag == "RC")
-      tags += "\033[1;37;41m" + tag + "\033[0m ";
+      tags += "\x1b[1;37;41m" + tag + "\x1b[0m ";
     else if (tag == "CONFIG")
-      tags += "\033[1;37;101m" + tag + "\033[0m ";
+      tags += "\x1b[1;37;101m" + tag + "\x1b[0m ";
     else if (tag == "?")
-      tags += "\033[38;5;255;48;5;232m" + tag + "\033[0m ";
+      tags += "\x1b[38;5;255;48;5;232m" + tag + "\x1b[0m ";
     else
-      tags += "\033[32m" + tag + "\033[0m ";
+      tags += "\x1b[32m" + tag + "\x1b[0m ";
   }
 
   return output + ' ' + atts + tags;
