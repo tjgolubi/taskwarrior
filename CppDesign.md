@@ -2,7 +2,7 @@
 
 [Document map](README.md) · [Workflow](Workflow.md) · [Build and test](BuildAndTest.md)
 
-Updated December 14, 2026.
+Updated December 15, 2026.
 
 ## Shared baseline
 
@@ -62,15 +62,28 @@ and appends the cursor position and input length. C++ literals use `\x1b`
 for ESC in terminal sequences and `\x07` for BEL in the window title.
 
 TaskWarrior's `test_runner` compiles `src/libshared/test/test.cpp` and
-includes the matching `test.h`. Maintain the harness in libshared. Keep
-`notok()` for existing callers. The comparison overloads share lazy diagnostic
-construction. `ok()` invokes `on_fail` for a failed condition or a TODO case.
+includes the matching `test.h`. Libshared's standalone test executables
+compile the same harness with their own entry points. The local
+`sgr_println()` selects a scoped SGR writer for styled output in either
+build, including redirected stdout. Plans and summaries use `std::println`.
 
-Style the description after the TAP separator. Keep the result keyword,
-number and trailing `# SKIP` or `# TODO` directive free of styling.
-Test authors supply single-line descriptions and TAP-safe callback output.
-The lexer tests escape generated token descriptions with
-`tjg::backslash_escape`. The harness uses default `tjg::trim` in `diag()`.
+Assertion names and `fail_fn` results carry `styled_text`. Format the name
+after the TAP separator with `clr::styled()` so the harness result color is
+the enclosing default and the caller's styles remain available. Keep
+the result keyword, number, separator, and trailing directive plain.
+When an expected failure passes, report `not ok … # FIXED` and count it as
+a failure. An assertion that fails as expected reports `not ok … # TODO`.
+Keep `notok()` for existing callers. The comparison overloads construct
+diagnostics lazily.
+
+`diag()` and failure callbacks share the diagnostic printer. It preserves
+styled fragments and adds `# ` to lines that lack a leading `#`. If no
+line is already prefixed, check each right-trimmed line's display width
+and word-wrap at 78 columns before adding the prefix. Table and view
+examples start with a standalone `#` line to preserve their layout.
+Test authors supply single-line descriptions. JSON tests use fixture names,
+trim tests escape control characters in descriptions, and lexer tests use
+`tjg::backslash_escape` for generated token descriptions.
 Pig tests use `pig.dump().text_view().contains(str)` to search the visible
 text independently of its styling. The dump itself retains the styles.
 
@@ -84,4 +97,4 @@ the result should use identical trees or shared history remains open.
 
 The earlier `try/AddColor` rebase produced TaskWarrior WIP commit `da61c39f9`
 with libshared pinned at `c47800631`. Libshared's `try/AddColor` was a separate
-WIP line. The test results in this revision cover the published `ref/*` pairs.
+WIP line. See [BuildAndTest.md](BuildAndTest.md) for the revisions exercised.

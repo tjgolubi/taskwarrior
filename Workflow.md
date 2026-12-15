@@ -2,7 +2,7 @@
 
 [Document map](README.md) · [Integration design](CppDesign.md) · [Build and test](BuildAndTest.md)
 
-Updated December 14, 2026.
+Updated December 15, 2026.
 
 ## Authorization
 
@@ -30,8 +30,8 @@ the disposable `build/` tree.
 
 The temporary common-build worktrees for TaskWarrior and libshared have been
 removed. The main checkout and its libshared submodule were both on
-`ref/Fmt2Std` at the December 12 check. The `coord` and `bugs` worktrees are
-still registered.
+`ref/AddColor` at the December 15 handoff. The `coord` and `bugs` worktrees
+are still registered.
 
 The Cloud checkout at `/workspace/taskwarrior` has no registered coordination
 worktree. Check `git worktree list` in the relevant repository before assuming

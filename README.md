@@ -1,25 +1,26 @@
 # TaskWarrior / {color} coordination
 
-Updated December 14, 2026.
+Updated December 15, 2026.
 
 Read this file, [Workflow.md](Workflow.md), [CppDesign.md](CppDesign.md), and
 [BuildAndTest.md](BuildAndTest.md) before acting. Terry's latest instructions
 and the checked-out source take precedence. Make changes only on an explicit
 imperative instruction. Statements of intent are discussion.
 
-## December 14 handoff
+## December 15 handoff
 
-Both Cloud checkouts are on `ref/Fmt2Std`. Each pushed TaskWarrior commit
-below pins the corresponding libshared commit.
+GitHub confirmed these tips in `tjgolubi/taskwarrior` and `tjgolubi/libshared`.
+Each TaskWarrior commit pins the corresponding libshared commit.
 
 | Branch | TaskWarrior | libshared |
 | --- | --- | --- |
-| `ref/Fmt2Std` | `e0f3ddf1b` | `e8cbabf` |
-| `ref/AddColor` | `70b81c241` | `1d72e3e` |
+| `ref/Fmt2Std` | `316352f93` | `4f3c6da1e` |
+| `ref/AddColor` | `c42eb265d` | `26a00c722` |
 
-Both branches share the [C++ test harness and styled Pig dumps](CppDesign.md).
+Both branches share the [styled C++ TAP harness and diagnostic handling](CppDesign.md).
+Both MSYS2 working checkouts were on `ref/AddColor` at the handoff.
 The {color} and Corrosion pins match the December 12 baseline.
-See [BuildAndTest.md](BuildAndTest.md) for Cloud results.
+See [BuildAndTest.md](BuildAndTest.md) for the revisions exercised on MSYS2 and Cloud.
 
 ## Upstream numeric test fixes
 

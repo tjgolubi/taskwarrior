@@ -2,12 +2,31 @@
 
 [Document map](README.md) · [Workflow](Workflow.md) · [Integration design](CppDesign.md)
 
-Updated December 14, 2026.
+Updated December 15, 2026.
+
+## December 15 MSYS2 harness validation
+
+| Branch | TaskWarrior full suite | Standalone libshared |
+| --- | --- | --- |
+| `ref/AddColor` | 33 C++ and 148 script tests passed. The full run used TaskWarrior `70b81c241` with libshared `b96d45568` checked out. The updated `view_test` passed separately with five assertions and an aligned, colored table in TAP comments. | The final saved `src/libshared/err.txt` before the `clr::styled()` change reports 11,055 passed, 0 failed, and 4 skipped. It contains SGR, with no compiler warnings or stray TAP lines found. An earlier run including 20 Python JSON cases reported 11,075 passed. |
+| `ref/Fmt2Std` | 33 C++ and 148 script tests passed with the updated `view_test` and libshared harness in the working checkouts based on `e0f3ddf1b` and `e8cbabf7d`. | 11,134 passed, 0 failed, and 4 skipped, including the 20 Python JSON cases. The C++ TAP scan found no stray lines. |
+
+These runs preceded the final `clr::styled()` edits on both branches. The
+exact published commit pairs in [README.md](README.md) were verified in Git
+and on GitHub. A full test rerun on those exact pairs remains pending.
+
+| Run | Logs |
+| --- | --- |
+| TaskWarrior `ref/AddColor` | `build/addcolor-b96d455-build.log`, `build/addcolor-b96d455-cpp.log`, `build/addcolor-b96d455-scripts.log`, `build/view-test-tap.log` |
+| TaskWarrior `ref/Fmt2Std` | `build/fmt2std-harness-build.log`, `build/fmt2std-harness-cpp.log`, `build/fmt2std-harness-scripts.log` |
+| Standalone libshared | `src/libshared/err.txt`, `build/libshared-new-harness.Wbe0NT/test.log`, `build/libshared-fmt2std/fmt2std-harness-test.log` |
 
 ## December 14 Cloud validation
 
-Both [published branch pairs](README.md) passed all 33 TaskWarrior C++
-tests and 148 script tests. Standalone libshared coverage differed.
+Both December 14 branch pairs passed all 33 TaskWarrior C++ tests and 148
+script tests. The Cloud run used TaskWarrior/libshared `e0f3ddf1b`/`e8cbabf7d`
+for `ref/Fmt2Std` and `70b81c241`/`1d72e3e` for `ref/AddColor`.
+Standalone libshared coverage differed.
 
 | Branch | Suites | Passed assertions | Failed | Skipped |
 | --- | ---: | ---: | ---: | ---: |
