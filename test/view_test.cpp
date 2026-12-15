@@ -39,15 +39,13 @@
 #include <test.h>
 #include <unistd.h>
 
-#include <iostream>
-
 Context context;
 extern std::string configurationDefaults;
 
 ////////////////////////////////////////////////////////////////////////////////
 int TEST_NAME(int, char**) {
   TempDir tmp;
-  UnitTest t(1);
+  UnitTest t(5);
   Context context;
   Context::setContext(&context);
   context.tdb2.open_replica(tmp.path.string(), true, false);
@@ -150,7 +148,7 @@ int TEST_NAME(int, char**) {
     view.intraColorEven(even_color);
 
     // Render the view.
-    std::cout << view.render(data, sequence);
+    t.diag(tjg::color::styled_text{"#\n"} + view.render(data, sequence));
     int expected_lines = 5;
     if (!isatty(fileno(stdout))) expected_lines = 6;
 
